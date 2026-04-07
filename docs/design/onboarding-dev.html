@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/x-icon" href="../public/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="../public/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../public/apple-touch-icon.png">
+<title>Zeno Dev Kit — Developer Onboarding</title>
+<style>
+  :root {
+    --bg: #0a0e1a; --surface: #131825; --surface2: #1c2333; --surface3: #252d42;
+    --text: #e8ecf4; --muted: #8892a8; --dim: #5a6480;
+    --accent: #6366f1; --accent2: #818cf8; --accent-glow: rgba(99,102,241,0.15);
+    --green: #10b981; --green-bg: rgba(16,185,129,0.1); --green-border: rgba(16,185,129,0.25);
+    --red: #ef4444; --red-bg: rgba(239,68,68,0.08); --red-border: rgba(239,68,68,0.2);
+    --amber: #f59e0b; --amber-bg: rgba(245,158,11,0.1);
+    --blue: #3b82f6; --cyan: #06b6d4;
+    --radius: 16px; --radius-sm: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+  a { color: var(--accent2); text-decoration: none; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  section { padding: 80px 0; }
+  section:nth-child(even) { background: var(--surface); }
+
+  /* ── Nav ── */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(10,14,26,0.9); backdrop-filter: blur(20px); border-bottom: 1px solid var(--surface2); }
+  nav .container { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  nav .logo { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 800; letter-spacing: -0.5px; }
+  nav .logo .logo-z { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 900; color: #fff; }
+  nav .logo .logo-label { color: var(--text); }
+  nav .logo .logo-sub { color: var(--muted); font-weight: 500; font-size: 0.85rem; }
+  nav .nav-links { display: flex; gap: 28px; list-style: none; align-items: center; }
+  nav .nav-links a { color: var(--muted); font-size: 0.85rem; font-weight: 500; transition: color 0.2s; }
+  nav .nav-links a:hover { color: var(--text); }
+  nav .nav-back { display: inline-flex; align-items: center; gap: 6px; background: var(--surface2); border: 1px solid var(--surface3); color: var(--muted); font-size: 0.8rem; font-weight: 600; padding: 6px 14px; border-radius: 100px; transition: all 0.2s; }
+  nav .nav-back:hover { border-color: var(--accent); color: var(--text); }
+  nav .nav-back svg { width: 14px; height: 14px; }
+
+  /* ── Hero ── */
+  .hero { padding: 160px 0 80px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { display: none; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-glow); border: 1px solid rgba(99,102,241,0.3); color: var(--accent2); font-size: 0.78rem; font-weight: 600; padding: 7px 18px; border-radius: 100px; margin-bottom: 32px; letter-spacing: 0.5px; }
+  .hero-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); opacity: 0.7; }
+  .hero h1 { font-size: 4rem; font-weight: 900; letter-spacing: -3px; line-height: 1.05; margin-bottom: 24px; }
+  .hero h1 .gradient { color: var(--accent2); }
+  .hero .subtitle { font-size: 1.15rem; color: var(--muted); max-width: 620px; margin: 0 auto 40px; line-height: 1.7; }
+  .hero-stats { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .hero-stat { display: inline-flex; align-items: center; gap: 8px; background: var(--surface2); border: 1px solid var(--surface3); border-radius: 100px; padding: 9px 20px; font-size: 0.85rem; font-weight: 700; transition: all 0.2s; }
+  .hero-stat:hover { border-color: var(--surface3); }
+  .hero-stat .stat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .hero-stat .stat-dot.purple { background: var(--accent2); }
+  .hero-stat .stat-dot.cyan { background: var(--cyan); }
+  .hero-stat .stat-dot.green { background: var(--green); }
+
+  /* ── Section headers ── */
+  .section-header { text-align: center; margin-bottom: 56px; }
+  .section-tag { display: inline-block; color: var(--accent2); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px; }
+  .section-header h2 { font-size: 2.4rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 12px; }
+  .section-header p { color: var(--muted); font-size: 1rem; max-width: 640px; margin: 0 auto; }
+
+  /* ── Code blocks ── */
+  .code-block { background: #0d1117; border: 1px solid var(--surface3); border-radius: var(--radius); overflow: hidden; margin: 16px 0; }
+  .code-header { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--surface2); border-bottom: 1px solid var(--surface3); }
+  .code-dots { display: flex; gap: 5px; }
+  .code-dots span { width: 10px; height: 10px; border-radius: 50%; }
+  .code-dots .d1 { background: #ef4444; }
+  .code-dots .d2 { background: #f59e0b; }
+  .code-dots .d3 { background: #10b981; }
+  .code-filename { font-size: 0.75rem; font-weight: 600; color: var(--accent2); font-family: 'JetBrains Mono', 'Fira Code', monospace; margin-left: 4px; flex: 1; }
+  .copy-btn { display: flex; align-items: center; gap: 5px; background: var(--surface3); border: 1px solid rgba(255,255,255,0.07); color: var(--muted); font-size: 0.7rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+  .copy-btn:hover { background: var(--surface3); border-color: rgba(255,255,255,0.14); color: var(--text); }
+  .copy-btn.copied { color: var(--green); border-color: var(--green); background: rgba(16,185,129,0.12); }
+  .copy-btn svg { width: 12px; height: 12px; }
+  pre.code-pre { padding: 18px 20px; margin: 0; font-size: 0.8rem; line-height: 1.75; font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace; color: #c9d1d9; overflow-x: auto; white-space: pre; }
+  pre.code-pre .kw { color: #ff7b72; }
+  pre.code-pre .str { color: #a5d6ff; }
+  pre.code-pre .cm { color: #8b949e; font-style: italic; }
+  pre.code-pre .cmd { color: #7ee787; }
+  pre.code-pre .flag { color: #d2a8ff; }
+  pre.code-pre .var { color: #ffa657; }
+  pre.code-pre .num { color: #79c0ff; }
+
+  /* ── Claude Code UI blocks ── */
+  .claude-block { background: #0b0d11; border: 1px solid #1c2030; border-radius: 10px; overflow: hidden; margin: 16px 0; }
+  .cb-header { display: flex; align-items: center; gap: 10px; padding: 9px 16px; background: #0e1016; border-bottom: 1px solid #1c2030; }
+  .cb-icon { width: 14px; height: 14px; flex-shrink: 0; }
+  .cb-title { font-size: 0.69rem; font-weight: 500; color: #474f66; font-family: 'JetBrains Mono', monospace; flex: 1; letter-spacing: 0.2px; }
+  .cb-title strong { color: #6b7494; font-weight: 600; }
+  .cb-body { padding: 14px 20px 18px; }
+  .cb-line { display: flex; align-items: flex-start; gap: 10px; }
+  .cb-caret { color: #3fb950; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; user-select: none; font-family: 'JetBrains Mono', monospace; padding-top: 3px; }
+  .cb-code { font-family: 'JetBrains Mono', monospace; font-size: 0.79rem; color: #c9d1d9; line-height: 1.75; white-space: pre; }
+  .cb-comment { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: #3d4560; font-style: italic; line-height: 1.75; margin-top: 8px; }
+  .cb-spacer { height: 2px; }
+  .cb-cursor { display: inline-block; width: 7px; height: 14px; background: #c9d1d9; opacity: 0.7; vertical-align: -2px; animation: cb-blink 1.2s step-end infinite; }
+  @keyframes cb-blink { 0%, 100% { opacity: 0.7; } 50% { opacity: 0; } }
+
+  /* Inline code */
+  code { background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.18); color: var(--accent2); padding: 2px 7px; border-radius: 5px; font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.82em; }
+
+  /* ── Section 1: Extension ── */
+  .ext-overview { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; margin-bottom: 48px; }
+  .ext-description h3 { font-size: 1.5rem; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.5px; }
+  .ext-description p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px; }
+  .ext-install-box { background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); padding: 28px; }
+  .ext-install-box h4 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+  .ext-install-box .hint { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
+  .install-alt { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--surface3); }
+  .install-alt .alt-label { font-size: 0.75rem; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+
+  .panel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 48px; }
+  .panel-card { background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); padding: 24px; transition: border-color 0.2s, transform 0.2s; position: relative; overflow: hidden; }
+  .panel-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .panel-card::before { display: none; }
+  .panel-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; background: var(--surface3); color: var(--muted); }
+  .panel-icon.ic-purple, .panel-icon.ic-green, .panel-icon.ic-cyan, .panel-icon.ic-amber { background: var(--surface3); color: var(--muted); }
+  .panel-icon svg { width: 22px; height: 22px; }
+  .panel-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+  .panel-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.55; margin-bottom: 12px; }
+  .panel-features { display: flex; flex-wrap: wrap; gap: 6px; }
+  .panel-feat { display: inline-flex; align-items: center; gap: 4px; background: var(--surface3); border-radius: 100px; padding: 3px 10px; font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+  .panel-feat::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+  .screenshot-placeholder { background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--dim); position: relative; overflow: hidden; }
+  .screenshot-placeholder::before { display: none; }
+  .screenshot-placeholder svg { width: 48px; height: 48px; opacity: 0.3; }
+  .screenshot-placeholder .sp-label { font-size: 0.82rem; font-weight: 600; color: var(--dim); }
+  .screenshot-placeholder .sp-sub { font-size: 0.72rem; color: var(--surface3); }
+  .sp-vscode-mockup { position: absolute; bottom: 0; left: 0; right: 0; height: 60%; background: linear-gradient(to top, rgba(13,17,23,0.9), transparent); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 16px; }
+
+  /* Actions preview */
+  .actions-preview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 32px; }
+  .action-group { background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius-sm); padding: 16px; }
+  .action-group-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--dim); margin-bottom: 10px; }
+  .action-item { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .action-item:last-child { border-bottom: none; }
+  .action-item svg { width: 14px; height: 14px; color: var(--muted); flex-shrink: 0; }
+  .action-item span { font-size: 0.78rem; color: var(--muted); }
+
+  /* ── Section 2: Claude Commands ── */
+  .commands-intro { max-width: 700px; margin: 0 auto 48px; text-align: center; }
+  .commands-intro p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; }
+  .commands-intro strong { color: var(--text); }
+
+  .cmd-category { margin-bottom: 48px; }
+  .cmd-category-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .cmd-category-header h3 { font-size: 1.1rem; font-weight: 700; }
+  .cmd-category-badge { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; padding: 3px 10px; border-radius: 100px; }
+  .badge-agents, .badge-workflow, .badge-audit, .badge-module, .badge-docs { background: var(--surface3); color: var(--muted); border: 1px solid rgba(255,255,255,0.07); }
+
+  .cmd-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .cmd-card { background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); padding: 18px 20px; transition: border-color 0.2s; position: relative; }
+  .cmd-card:hover { border-color: rgba(99,102,241,0.3); }
+  .cmd-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .cmd-name { font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.95rem; font-weight: 700; color: var(--text); }
+  .cmd-role-badge { font-size: 0.63rem; font-weight: 700; padding: 2px 8px; border-radius: 100px; white-space: nowrap; flex-shrink: 0; background: var(--surface3); color: var(--dim); border: 1px solid rgba(255,255,255,0.05); letter-spacing: 0.5px; }
+  .role-arch, .role-back, .role-full, .role-ux, .role-ops, .role-sec, .role-qa, .role-pm, .role-orch { background: var(--surface3); color: var(--muted); border: 1px solid rgba(255,255,255,0.05); }
+  .cmd-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
+  .cmd-example { background: #0b0d11; border: 1px solid #1c2030; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; margin: 10px 0 8px; }
+  .cmd-example::before { content: '❯'; color: #3fb950; font-weight: 700; font-size: 0.78rem; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; }
+  .cmd-example span { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: #c9d1d9; flex: 1; }
+  .cmd-example .copy-btn-inline { background: transparent; border: none; color: var(--dim); cursor: pointer; padding: 2px 4px; border-radius: 4px; transition: color 0.2s; font-family: inherit; flex-shrink: 0; }
+  .cmd-example .copy-btn-inline:hover { color: var(--accent2); }
+  .cmd-example .copy-btn-inline svg { width: 12px; height: 12px; display: block; }
+  .cmd-subcommands { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .cmd-sub { background: transparent; border: 1px solid rgba(255,255,255,0.12); border-radius: 100px; padding: 1px 8px; font-size: 0.64rem; font-weight: 500; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .cmd-hint { color: var(--dim); }
+
+  /* ── Section 3: Quick Start ── */
+  .checklist-steps { max-width: 800px; margin: 0 auto; }
+  .checklist-step { display: grid; grid-template-columns: 52px 1fr; gap: 24px; margin-bottom: 36px; align-items: start; }
+  .step-num { width: 44px; height: 44px; border-radius: 10px; background: var(--surface3); border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 700; color: var(--muted); font-family: 'JetBrains Mono', monospace; flex-shrink: 0; }
+  .step-content h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; padding-top: 12px; }
+  .step-content p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+  .step-connector { width: 1px; height: 20px; background: var(--surface3); margin: 0 0 12px 21px; }
+
+  /* ── Section 4: Tips ── */
+  .tips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .tips-box { background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); padding: 28px; }
+  .tips-box h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .tips-box h3 svg { width: 20px; height: 20px; }
+  .tip-item { display: flex; gap: 12px; margin-bottom: 16px; align-items: flex-start; }
+  .tip-item:last-child { margin-bottom: 0; }
+  .tip-bullet { width: 22px; height: 22px; border-radius: 6px; background: var(--surface3); border: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.68rem; font-weight: 700; color: var(--dim); margin-top: 1px; }
+  .tip-text { font-size: 0.88rem; color: var(--muted); line-height: 1.55; }
+  .tip-text strong { color: var(--text); }
+  .tip-text code { font-size: 0.78em; }
+
+  .shortcut-list { display: flex; flex-direction: column; gap: 8px; }
+  .shortcut-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--surface3); border-radius: var(--radius-sm); }
+  .shortcut-desc { font-size: 0.85rem; color: var(--muted); }
+  .shortcut-keys { display: flex; gap: 4px; }
+  .key { background: var(--surface2); border: 1px solid var(--surface3); border-bottom: 2px solid rgba(255,255,255,0.08); border-radius: 5px; padding: 2px 8px; font-size: 0.7rem; font-weight: 700; color: var(--text); font-family: 'JetBrains Mono', monospace; }
+
+  /* ── Footer ── */
+  footer { background: var(--surface); border-top: 1px solid var(--surface2); padding: 40px 0; text-align: center; }
+  footer .footer-logo { display: flex; align-items: center; gap: 8px; justify-content: center; margin-bottom: 12px; }
+  footer .footer-logo .fz { width: 28px; height: 28px; background: var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 900; color: #fff; }
+  footer p { color: var(--dim); font-size: 0.82rem; }
+  footer a { color: var(--muted); transition: color 0.2s; }
+  footer a:hover { color: var(--accent2); }
+
+  /* ── VS Code Mockup ── */
+  .vscode-mockup { background: #1e1e1e; border-radius: var(--radius); border: 1px solid rgba(255,255,255,0.08); overflow: hidden; font-family: -apple-system, 'Segoe WPC', 'Segoe UI', sans-serif; height: 390px; display: flex; flex-direction: column; box-shadow: 0 24px 48px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04); }
+  .vs-titlebar { background: #3c3c3c; height: 30px; display: flex; align-items: center; padding: 0 12px; gap: 6px; flex-shrink: 0; }
+  .vs-titlebar-dot { width: 11px; height: 11px; border-radius: 50%; }
+  .vs-titlebar .d1 { background: #ef4444; } .vs-titlebar .d2 { background: #f59e0b; } .vs-titlebar .d3 { background: #10b981; }
+  .vs-titlebar-title { font-size: 11px; color: #aaaaaa; flex: 1; text-align: center; }
+  .vs-body { display: flex; flex: 1; overflow: hidden; }
+  .vs-activity { width: 48px; background: #333333; display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 2px; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.05); }
+  .vs-act-icon { width: 36px; height: 36px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #6a6a6a; cursor: pointer; transition: color 0.15s; position: relative; }
+  .vs-act-icon.active { color: #ffffff; }
+  .vs-act-icon.active::before { content: ''; position: absolute; left: -4px; top: 6px; bottom: 6px; width: 2px; background: #ffffff; border-radius: 0 2px 2px 0; }
+  .vs-act-icon svg { width: 20px; height: 20px; }
+  .vs-sidebar { background: #252526; width: 100%; overflow-y: auto; overflow-x: hidden; flex: 1; }
+  .vs-sidebar::-webkit-scrollbar { width: 3px; } .vs-sidebar::-webkit-scrollbar-track { background: transparent; } .vs-sidebar::-webkit-scrollbar-thumb { background: #555; border-radius: 2px; }
+  .vs-ptitle { font-size: 11px; font-weight: 600; color: #bbbfc8; padding: 10px 12px 6px; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .vs-ptitle svg { width: 13px; height: 13px; color: #858585; cursor: pointer; }
+  .vs-sec { display: flex; align-items: center; gap: 4px; padding: 5px 8px; cursor: pointer; font-size: 11px; font-weight: 600; color: #cccccc; text-transform: uppercase; letter-spacing: 1px; background: #2d2d30; margin-top: 1px; }
+  .vs-sec svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .vs-svc { display: flex; align-items: center; gap: 6px; padding: 5px 8px 5px 20px; font-size: 12px; color: #cccccc; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.025); transition: background 0.1s; }
+  .vs-svc:hover { background: rgba(255,255,255,0.04); }
+  .vs-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .vs-dot.g { background: #3fb950; box-shadow: 0 0 5px #3fb95066; } .vs-dot.r { background: #f85149; } .vs-dot.y { background: #d29922; }
+  .vs-svc-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; }
+  .vs-svc-st { font-size: 10px; color: #5a6a5a; white-space: nowrap; flex-shrink: 0; }
+  .vs-svc-btns { display: flex; gap: 1px; flex-shrink: 0; opacity: 0; transition: opacity 0.15s; }
+  .vs-svc:hover .vs-svc-btns { opacity: 1; }
+  .vs-svc-btn { width: 17px; height: 17px; border-radius: 3px; background: transparent; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #858585; transition: background 0.1s, color 0.1s; padding: 0; }
+  .vs-svc-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .vs-svc-btn svg { width: 11px; height: 11px; }
+
+  /* ── Security Architecture ── */
+  /* Diagram wrapper */
+  .sad-wrap { background: var(--surface); border: 1px solid var(--surface3); border-radius: var(--radius); padding: 32px 28px; margin-bottom: 32px; position: relative; }
+  .sad-wrap::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--accent2) 30%, var(--accent) 70%, transparent); border-radius: var(--radius) var(--radius) 0 0; }
+  /* Internet row */
+  .sad-internet { display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px dashed rgba(255,255,255,0.1); border-radius: 10px; padding: 10px 20px; flex-wrap: wrap; }
+  .sad-internet svg { width: 16px; height: 16px; color: var(--muted); flex-shrink: 0; }
+  .sad-ichip { font-size: 0.72rem; font-weight: 500; background: var(--surface2); border: 1px solid var(--surface3); border-radius: 100px; padding: 3px 11px; color: var(--muted); }
+  /* Arrow between layers */
+  .sad-down { display: flex; justify-content: center; padding: 6px 0; color: var(--dim); }
+  .sad-down svg { width: 16px; height: 16px; }
+  /* Layer base */
+  .sad-layer { background: var(--surface2); border: 1px solid var(--surface3); border-left: 3px solid var(--surface3); border-radius: 10px; padding: 16px 20px; }
+  .sad-layer-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .sad-layer-ico { width: 30px; height: 30px; border-radius: 8px; background: var(--surface3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--muted); }
+  .sad-layer-ico svg { width: 14px; height: 14px; }
+  .sad-layer-head h4 { font-size: 0.875rem; font-weight: 700; flex: 1; letter-spacing: -0.2px; color: var(--text); }
+  .sad-layer-badge { font-size: 0.6rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; padding: 3px 10px; border-radius: 100px; white-space: nowrap; flex-shrink: 0; background: var(--surface3); color: var(--muted); border: 1px solid rgba(255,255,255,0.06); }
+  .sad-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sad-chip { background: var(--surface3); border: 1px solid rgba(255,255,255,0.06); border-radius: 6px; padding: 4px 10px; font-size: 0.74rem; font-weight: 500; color: var(--muted); }
+  /* Split layouts */
+  .sad-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sad-data-split { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  /* Accent left-border for key layers */
+  .sad-edge { border-left-color: var(--accent2); }
+  .sad-edge .sad-layer-ico { background: var(--accent-glow); color: var(--accent2); }
+  .sad-edge .sad-layer-badge { background: var(--accent-glow); color: var(--accent2); border-color: rgba(99,102,241,0.2); }
+  .sad-auth { border-left-color: var(--accent2); }
+  .sad-auth .sad-layer-ico { background: var(--accent-glow); color: var(--accent2); }
+  .sad-auth .sad-layer-badge { background: var(--accent-glow); color: var(--accent2); border-color: rgba(99,102,241,0.2); }
+  .sad-cicd { border-left-color: rgba(16,185,129,0.5); }
+  .sad-cicd .sad-layer-ico { background: var(--green-bg); color: var(--green); }
+  /* Security metrics */
+  .sec-metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 32px; }
+  .sec-metric { background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius-sm); padding: 18px 12px; text-align: center; transition: border-color 0.2s, transform 0.2s; }
+  .sec-metric:hover { border-color: rgba(99,102,241,0.3); transform: translateY(-2px); }
+  .sec-metric-num { font-size: 1.5rem; font-weight: 900; letter-spacing: -1px; color: var(--text); margin-bottom: 5px; }
+  .sec-metric-label { font-size: 0.67rem; color: var(--muted); font-weight: 500; line-height: 1.45; }
+  /* /cybersec agent */
+  .cybersec-agent { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
+  .cybersec-main { background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); padding: 28px 32px; }
+  .cybersec-main h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.4px; color: var(--text); }
+  .cybersec-main p { font-size: 0.84rem; color: var(--muted); line-height: 1.65; margin-bottom: 18px; }
+  .cybersec-cmds { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cybersec-cmd { background: transparent; border: 1px solid rgba(255,255,255,0.1); border-radius: 100px; padding: 4px 12px; font-size: 0.71rem; font-weight: 600; color: var(--muted); font-family: 'JetBrains Mono', monospace; transition: border-color 0.2s, color 0.2s; }
+  .cybersec-cmd:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+  .cybersec-sev { display: flex; flex-direction: column; gap: 6px; }
+  .sev-row { background: var(--surface2); border: 1px solid var(--surface3); border-radius: 10px; padding: 11px 16px; display: flex; align-items: center; gap: 12px; }
+  .sev-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .sev-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; flex: 1; }
+  .sev-desc { font-size: 0.68rem; color: var(--dim); }
+  .sev-time { font-size: 0.63rem; font-family: 'JetBrains Mono', monospace; color: var(--dim); background: var(--surface3); padding: 2px 8px; border-radius: 100px; white-space: nowrap; }
+  /* Compact dev rules */
+  .sec-compact-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .scr-box { background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); padding: 20px 22px; }
+  .scr-dont { border-top: 1px solid var(--surface3); border-left: 3px solid rgba(239,68,68,0.22); }
+  .scr-do { border-top: 1px solid var(--surface3); border-left: 3px solid rgba(16,185,129,0.18); }
+  .scr-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .scr-dont .scr-title { color: var(--muted); }
+  .scr-do .scr-title { color: var(--muted); }
+  .scr-title svg { width: 13px; height: 13px; }
+  .scr-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 9px; font-size: 0.79rem; color: var(--muted); line-height: 1.5; }
+  .scr-item:last-child { margin-bottom: 0; }
+  .scr-bullet { font-size: 0.65rem; font-weight: 800; margin-top: 3px; flex-shrink: 0; }
+  .scr-red { color: var(--dim); }
+  .scr-green { color: var(--dim); }
+  @media (max-width: 900px) { .sad-split { grid-template-columns: 1fr; } .sad-data-split { grid-template-columns: 1fr; } .sec-metrics { grid-template-columns: repeat(3, 1fr); } .cybersec-agent { grid-template-columns: 1fr; } .sec-compact-rules { grid-template-columns: 1fr; } }
+
+  /* ── Flow SVG diagrams ── */
+  .flow-svg-wrap { background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); padding: 16px; margin-bottom: 32px; }
+  .flow-svg { display: block; width: 100%; }
+
+  /* ── CI/CD Pipeline ── */
+  .pipeline-wrap { background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); padding: 28px 24px 24px; overflow: hidden; position: relative; }
+  .pipeline-wrap::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--green) 0%, var(--cyan) 25%, var(--blue) 50%, #a855f7 75%, var(--accent2) 100%); }
+  .pipeline-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 10px; }
+  .pipeline-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--green-bg); border: 1px solid var(--green-border); border-radius: 100px; padding: 4px 12px; font-size: 0.72rem; font-weight: 700; color: var(--green); }
+  .pipeline-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s ease-in-out infinite; }
+  .pipeline-run-name { font-size: 0.88rem; font-weight: 700; }
+  .pipeline-run-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .pipeline-duration { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--muted); background: var(--surface3); padding: 4px 12px; border-radius: 100px; white-space: nowrap; }
+  .pipeline-track { display: flex; align-items: center; gap: 0; overflow-x: auto; padding-bottom: 4px; }
+  .pipeline-track::-webkit-scrollbar { height: 3px; } .pipeline-track::-webkit-scrollbar-track { background: transparent; } .pipeline-track::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+  .ptrigger { display: flex; align-items: center; gap: 8px; background: rgba(16,185,129,0.07); border: 1px dashed rgba(16,185,129,0.3); border-radius: 10px; padding: 10px 14px; min-width: 110px; flex-shrink: 0; }
+  .ptrigger svg { width: 16px; height: 16px; color: var(--green); flex-shrink: 0; }
+  .ptrigger-name { font-size: 0.72rem; font-weight: 700; color: var(--green); }
+  .ptrigger-sub { font-size: 0.62rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .parrow { display: flex; align-items: center; flex-shrink: 0; padding: 0 2px; color: var(--surface3); }
+  .parrow svg { width: 18px; height: 18px; }
+  .pnode { background: var(--surface3); border: 1px solid rgba(255,255,255,0.055); border-radius: 10px; padding: 11px 13px 20px; min-width: 108px; flex-shrink: 0; transition: border-color 0.2s, transform 0.2s; cursor: default; position: relative; }
+  .pnode:hover { border-color: rgba(255,255,255,0.18); transform: translateY(-3px); }
+  .pnode-ico { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+  .pnode-ico svg { width: 14px; height: 14px; }
+  .pnode-name { font-size: 0.77rem; font-weight: 700; color: var(--text); margin-bottom: 5px; white-space: nowrap; }
+  .pnode-tags { display: flex; flex-direction: column; gap: 2px; }
+  .pnode-tag { font-size: 0.63rem; color: var(--muted); white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+  .pnode-tag::before { content: '·'; color: var(--dim); }
+  .pnode-time { position: absolute; bottom: 7px; right: 9px; font-size: 0.6rem; font-family: 'JetBrains Mono', monospace; color: var(--dim); }
+  .pnode-ok { position: absolute; top: 7px; right: 7px; width: 16px; height: 16px; border-radius: 50%; background: var(--green-bg); border: 1px solid rgba(16,185,129,0.3); display: flex; align-items: center; justify-content: center; }
+  .pnode-ok svg { width: 9px; height: 9px; stroke: var(--green); }
+  .pnode.n-setup { border-top: 2px solid #6b7280; } .pnode.n-setup .pnode-ico { background: rgba(107,114,128,0.15); color: #9ca3af; }
+  .pnode.n-quality { border-top: 2px solid var(--amber); } .pnode.n-quality .pnode-ico { background: var(--amber-bg); color: var(--amber); }
+  .pnode.n-test { border-top: 2px solid var(--cyan); } .pnode.n-test .pnode-ico { background: rgba(6,182,212,0.12); color: var(--cyan); }
+  .pnode.n-build { border-top: 2px solid var(--blue); } .pnode.n-build .pnode-ico { background: rgba(59,130,246,0.12); color: var(--blue); }
+  .pnode.n-push { border-top: 2px solid #a855f7; } .pnode.n-push .pnode-ico { background: rgba(168,85,247,0.12); color: #a855f7; }
+  .pnode.n-deploy { border-top: 2px solid var(--accent2); } .pnode.n-deploy .pnode-ico { background: var(--accent-glow); color: var(--accent2); }
+  .pnode.n-verify { border-top: 2px solid var(--green); } .pnode.n-verify .pnode-ico { background: var(--green-bg); color: var(--green); }
+  .pparallel { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+  .pparallel-label { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--dim); text-align: center; margin-bottom: 2px; }
+  .pipeline-legend { display: flex; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
+  .pl-item { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; color: var(--muted); }
+  .pl-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+  .pipeline-jobs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
+  .pjob { background: var(--surface3); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 16px 18px; }
+  .pjob-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .pjob-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .pjob-name { font-size: 0.84rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .pjob-needs { font-size: 0.7rem; color: var(--dim); margin-left: auto; }
+  .pjob-steps { display: flex; flex-direction: column; gap: 6px; }
+  .pjob-step { display: flex; align-items: center; gap: 7px; font-size: 0.75rem; color: var(--muted); }
+  .pjob-step svg { width: 12px; height: 12px; stroke: var(--green); flex-shrink: 0; }
+  @media (max-width: 900px) { .pipeline-jobs { grid-template-columns: 1fr; } }
+
+  /* ── Reveal animation ── */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    nav .nav-links { display: none; }
+    .hero h1 { font-size: 2.8rem; letter-spacing: -2px; }
+    .ext-overview { grid-template-columns: 1fr; }
+    .panel-grid { grid-template-columns: 1fr; }
+    .cmd-grid { grid-template-columns: 1fr; }
+    .tips-grid { grid-template-columns: 1fr; }
+    .actions-preview { grid-template-columns: 1fr; }
+    .checklist-step { grid-template-columns: 40px 1fr; gap: 16px; }
+    .step-num { width: 40px; height: 40px; font-size: 1rem; }
+  }
+  @media (max-width: 600px) {
+    .container { padding: 0 16px; }
+    section { padding: 56px 0; }
+    .hero { padding: 120px 0 56px; }
+    .hero h1 { font-size: 2.2rem; letter-spacing: -1.5px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Navigation ── -->
+<nav>
+  <div class="container">
+    <div class="logo">
+      <div class="logo-z">Z</div>
+      <span class="logo-label">Zeno</span>
+      <span class="logo-sub">&nbsp;/&nbsp;Dev Kit</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#extension">Extension</a></li>
+      <li><a href="#commands">Commandes</a></li>
+      <li><a href="#quickstart">Quick Start</a></li>
+      <li><a href="#cicd">CI/CD</a></li>
+      <li><a href="#security">Security</a></li>
+      <li><a href="#tips">Tips</a></li>
+    </ul>
+    <a class="nav-back" href="/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Zeno
+    </a>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">Developer Onboarding</div>
+    <h1>
+      <span class="gradient">Zeno Dev Kit</span>
+    </h1>
+    <p class="subtitle">
+      Setup en &lt; 10 minutes. Une extension VS Code, 17 commandes Claude, zéro configuration manuelle.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="stat-dot purple"></span>
+        1 extension VS Code
+      </div>
+      <div class="hero-stat">
+        <span class="stat-dot cyan"></span>
+        17 commandes Claude
+      </div>
+      <div class="hero-stat">
+        <span class="stat-dot green"></span>
+        0 config manuelle
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Section 1: Extension VS Code ── -->
+<section id="extension">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">VS Code</div>
+      <h2>Extension Zeno Admin</h2>
+      <p>Un panneau latéral dédié pour piloter toute la stack de développement sans quitter VS Code.</p>
+    </div>
+
+    <div class="ext-overview reveal">
+      <div class="ext-description">
+        <h3>Tout ce dont tu as besoin, dans ta sidebar</h3>
+        <p>L'extension <strong>Zeno Admin</strong> (<code>zeno-admin-0.1.0.vsix</code>) s'installe en une commande et ajoute une icône dédiée dans la barre d'activité. Elle expose 4 panneaux : services Docker en temps réel, explorateur MongoDB, explorateur Redis, et un launcher d'actions rapides.</p>
+        <p>La connexion MongoDB et Redis utilise les paramètres de <code>.vscode/settings.json</code>, déjà configurés pour le dev local. Rien à configurer.</p>
+
+        <div class="ext-install-box">
+          <h4>Installation (recommandée)</h4>
+          <p class="hint">Via la ligne de commande, depuis la racine du projet :</p>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
+              <span class="code-filename">Terminal</span>
+              <button class="copy-btn" onclick="copyCode(this, 'code --install-extension .vscode/extensions/zeno-admin/zeno-admin-0.1.0.vsix')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+            <pre class="code-pre"><span class="cmd">code</span> <span class="flag">--install-extension</span> <span class="str">.vscode/extensions/zeno-admin/zeno-admin-0.1.0.vsix</span></pre>
+          </div>
+
+          <div class="install-alt">
+            <div class="alt-label">Ou via l'interface VS Code</div>
+            <p style="font-size:0.82rem;color:var(--muted)"><kbd>Ctrl+Shift+P</kbd> → <strong>Extensions: Install from VSIX...</strong> → sélectionne le fichier <code>.vscode/extensions/zeno-admin/zeno-admin-0.1.0.vsix</code></p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="vscode-mockup">
+          <div class="vs-titlebar">
+            <span class="vs-titlebar-dot d1"></span>
+            <span class="vs-titlebar-dot d2"></span>
+            <span class="vs-titlebar-dot d3"></span>
+            <span class="vs-titlebar-title">Zeno Admin — VS Code Extension</span>
+          </div>
+          <div class="vs-body">
+            <div class="vs-activity">
+              <div class="vs-act-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+              </div>
+              <div class="vs-act-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </div>
+              <div class="vs-act-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 9v4a2 2 0 002 2h4"/><path d="M15 9V6"/></svg>
+              </div>
+              <div class="vs-act-icon active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+              </div>
+            </div>
+            <div class="vs-sidebar">
+              <div class="vs-ptitle">
+                Zeno Admin
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </div>
+              <div class="vs-sec">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                Services
+              </div>
+              <div class="vs-svc">
+                <span class="vs-dot g"></span>
+                <span class="vs-svc-name">epitech-app</span>
+                <span class="vs-svc-st">running</span>
+                <div class="vs-svc-btns">
+                  <button type="button" class="vs-svc-btn" aria-label="Stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="4" height="16"/><rect x="16" y="4" width="4" height="16"/></svg></button>
+                  <button type="button" class="vs-svc-btn" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.96"/></svg></button>
+                </div>
+              </div>
+              <div class="vs-svc">
+                <span class="vs-dot g"></span>
+                <span class="vs-svc-name">epitech-api</span>
+                <span class="vs-svc-st">running</span>
+                <div class="vs-svc-btns">
+                  <button type="button" class="vs-svc-btn" aria-label="Stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="4" height="16"/><rect x="16" y="4" width="4" height="16"/></svg></button>
+                  <button type="button" class="vs-svc-btn" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.96"/></svg></button>
+                </div>
+              </div>
+              <div class="vs-svc">
+                <span class="vs-dot g"></span>
+                <span class="vs-svc-name">epitech-traefik</span>
+                <span class="vs-svc-st">running</span>
+                <div class="vs-svc-btns">
+                  <button type="button" class="vs-svc-btn" aria-label="Stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="4" height="16"/><rect x="16" y="4" width="4" height="16"/></svg></button>
+                  <button type="button" class="vs-svc-btn" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.96"/></svg></button>
+                </div>
+              </div>
+              <div class="vs-svc">
+                <span class="vs-dot g"></span>
+                <span class="vs-svc-name">epitech-mongodb</span>
+                <span class="vs-svc-st">running</span>
+                <div class="vs-svc-btns">
+                  <button type="button" class="vs-svc-btn" aria-label="Stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="4" height="16"/><rect x="16" y="4" width="4" height="16"/></svg></button>
+                  <button type="button" class="vs-svc-btn" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.96"/></svg></button>
+                </div>
+              </div>
+              <div class="vs-svc">
+                <span class="vs-dot g"></span>
+                <span class="vs-svc-name">epitech-minio</span>
+                <span class="vs-svc-st">running</span>
+                <div class="vs-svc-btns">
+                  <button type="button" class="vs-svc-btn" aria-label="Stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="4" height="16"/><rect x="16" y="4" width="4" height="16"/></svg></button>
+                  <button type="button" class="vs-svc-btn" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.96"/></svg></button>
+                </div>
+              </div>
+              <div class="vs-svc">
+                <span class="vs-dot g"></span>
+                <span class="vs-svc-name">epitech-redis</span>
+                <span class="vs-svc-st">running</span>
+                <div class="vs-svc-btns">
+                  <button type="button" class="vs-svc-btn" aria-label="Stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="4" height="16"/><rect x="16" y="4" width="4" height="16"/></svg></button>
+                  <button type="button" class="vs-svc-btn" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.96"/></svg></button>
+                </div>
+              </div>
+              <div class="vs-sec" style="margin-top:4px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:rotate(-90deg)"><polyline points="6 9 12 15 18 9"/></svg>
+                Quick Actions
+              </div>
+              <div class="vs-sec">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:rotate(-90deg)"><polyline points="6 9 12 15 18 9"/></svg>
+                MongoDB Explorer
+              </div>
+              <div class="vs-sec">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:rotate(-90deg)"><polyline points="6 9 12 15 18 9"/></svg>
+                Redis Explorer
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;padding:14px 18px;background:var(--surface2);border:1px solid var(--green-border);border-radius:var(--radius-sm);display:flex;align-items:flex-start;gap:10px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <p style="font-size:0.82rem;color:var(--muted);line-height:1.6">Les extensions recommandées (ESLint, Tailwind CSS IntelliSense, MongoDB for VS Code, GitLens) s'installent automatiquement à l'ouverture du projet si tu acceptes la notification VS Code.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel Cards -->
+    <div class="panel-grid reveal">
+      <div class="panel-card p-purple">
+        <div class="panel-icon ic-purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+        </div>
+        <h3>Services</h3>
+        <p>État en temps réel de tous les containers Docker — MongoDB, Redis, MinIO, Traefik, API, App. Indicateurs de statut, restart en un clic, accès direct aux logs.</p>
+        <div class="panel-features">
+          <span class="panel-feat">Status live</span>
+          <span class="panel-feat">View Logs</span>
+          <span class="panel-feat">Restart</span>
+          <span class="panel-feat">Open Shell</span>
+          <span class="panel-feat">Open in Browser</span>
+        </div>
+      </div>
+
+      <div class="panel-card p-green">
+        <div class="panel-icon ic-green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        </div>
+        <h3>MongoDB</h3>
+        <p>Explorateur de collections avec comptage de documents. Prévisualisation de documents directement dans VS Code sans ouvrir Compass ou MongoDB Atlas.</p>
+        <div class="panel-features">
+          <span class="panel-feat">Collections</span>
+          <span class="panel-feat">Doc count</span>
+          <span class="panel-feat">Preview document</span>
+          <span class="panel-feat">Refresh</span>
+        </div>
+      </div>
+
+      <div class="panel-card p-cyan">
+        <div class="panel-icon ic-cyan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h3>Redis</h3>
+        <p>Explorateur de clés Redis. Navigation dans le cache, suppression de clés, suivi des sessions et données en mémoire. Activé via <code>zenoAdmin.redis.enabled</code>.</p>
+        <div class="panel-features">
+          <span class="panel-feat">Browse keys</span>
+          <span class="panel-feat">Delete key</span>
+          <span class="panel-feat">Refresh</span>
+          <span class="panel-feat">Configurable</span>
+        </div>
+      </div>
+
+      <div class="panel-card p-amber">
+        <div class="panel-icon ic-amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>Quick Actions</h3>
+        <p>Launcher de commandes groupées par catégorie : Docker, Development, Deploy, Database, Testing, Monitoring, et les commandes Claude AI intégrées.</p>
+        <div class="panel-features">
+          <span class="panel-feat">Docker</span>
+          <span class="panel-feat">Dev</span>
+          <span class="panel-feat">Deploy</span>
+          <span class="panel-feat">Database</span>
+          <span class="panel-feat">Testing</span>
+          <span class="panel-feat">Claude AI</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions Preview -->
+    <div class="reveal">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-size:0.78rem;">Actions disponibles dans le panneau</h3>
+      <div class="actions-preview">
+        <div class="action-group">
+          <div class="action-group-title">Docker</div>
+          <div class="action-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Start Stack</span></div>
+          <div class="action-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Stop Stack</span></div>
+          <div class="action-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Restart Stack</span></div>
+          <div class="action-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg><span>Stack Status</span></div>
+        </div>
+        <div class="action-group">
+          <div class="action-group-title">Development &amp; Deploy</div>
+          <div class="action-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Start Frontend</span></div>
+          <div class="action-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>Start Backend</span></div>
+          <div class="action-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Pre-flight &amp; Push</span></div>
+          <div class="action-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg><span>Generate OpenAPI</span></div>
+        </div>
+        <div class="action-group">
+          <div class="action-group-title">Claude AI</div>
+          <div class="action-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>New Module</span></div>
+          <div class="action-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Debug Module</span></div>
+          <div class="action-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Update Docs</span></div>
+          <div class="action-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg><span>Team Status</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Extension Deep Dive ── -->
+    <div class="reveal" style="margin-top:64px;">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-size:0.78rem;">Détail des 4 panneaux</h3>
+      <p style="font-size:0.88rem;color:var(--muted);margin-bottom:24px;">Chaque panneau a ses propres actions contextuelles. Voici comment les utiliser au quotidien.</p>
+
+      <!-- Services Panel Detail -->
+      <div style="margin-bottom:36px;">
+        <h4 style="font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" width="20" height="20"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+          Panneau Services
+        </h4>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;">Affiche tous les containers <code>docker compose</code> en temps réel. Rafraîchissement automatique toutes les 10 secondes (configurable).</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px;">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--accent);margin-bottom:6px;">Actions inline (icônes)</div>
+            <ul style="font-size:0.82rem;color:var(--muted);line-height:1.8;margin:0;padding-left:16px;">
+              <li><strong>View Logs</strong> — Ouvre un terminal avec <code>docker compose logs -f --tail=100 &lt;service&gt;</code></li>
+              <li><strong>Open Shell</strong> — Terminal interactif dans le container (détecte bash/sh)</li>
+              <li><strong>Open in Browser</strong> — Ouvre l'URL web du service (si disponible)</li>
+            </ul>
+          </div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px;">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--accent);margin-bottom:6px;">Action clic-droit</div>
+            <ul style="font-size:0.82rem;color:var(--muted);line-height:1.8;margin:0;padding-left:16px;">
+              <li><strong>Restart Service</strong> — Redémarre un container individuel avec confirmation</li>
+            </ul>
+            <div style="font-size:0.78rem;font-weight:700;color:var(--accent);margin-bottom:6px;margin-top:12px;">URLs des services</div>
+            <ul style="font-size:0.82rem;color:var(--muted);line-height:1.8;margin:0;padding-left:16px;">
+              <li><code>epitech-app</code> → http://localhost</li>
+              <li><code>traefik</code> → http://localhost/services/traefik</li>
+              <li><code>minio</code> → http://localhost:9001</li>
+              <li><code>docuseal</code> → http://localhost:3001</li>
+              <li><code>dozzle</code> → http://localhost/services/dozzle</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- MongoDB Panel Detail -->
+      <div style="margin-bottom:36px;">
+        <h4 style="font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" width="20" height="20"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          Panneau MongoDB
+        </h4>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;">Explorateur hiérarchique : <strong>Collections → Documents</strong>. Cliquer sur un document l'ouvre en JSON dans un onglet de prévisualisation.</p>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 18px;margin-bottom:12px;">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--accent);margin-bottom:8px;">Workflow typique</div>
+          <ol style="font-size:0.82rem;color:var(--muted);line-height:1.8;margin:0;padding-left:20px;">
+            <li>Cliquer sur le panneau <strong>MongoDB</strong> pour déplier</li>
+            <li>Chaque collection affiche son nombre de documents : <code>students (142)</code></li>
+            <li>Déplier une collection pour voir les documents (triés par <code>_id</code> décroissant)</li>
+            <li>Chaque document affiche un aperçu (nom, email, titre, ou <code>_id</code>)</li>
+            <li>Cliquer ou utiliser l'icône <strong>Preview</strong> pour ouvrir le JSON complet</li>
+          </ol>
+        </div>
+        <p style="font-size:0.8rem;color:var(--dim);">Limite par défaut : 50 documents par collection. Configurable via <code>zenoAdmin.display.maxDocuments</code>.</p>
+      </div>
+
+      <!-- Redis Panel Detail -->
+      <div style="margin-bottom:36px;">
+        <h4 style="font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" width="20" height="20"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Panneau Redis
+        </h4>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;"><strong>Désactivé par défaut.</strong> Doit être activé manuellement dans les settings VS Code.</p>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 18px;margin-bottom:12px;">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--accent);margin-bottom:8px;">Activer Redis</div>
+          <ol style="font-size:0.82rem;color:var(--muted);line-height:1.8;margin:0;padding-left:20px;">
+            <li>Ouvrir les Settings VS Code (<kbd>Ctrl+,</kbd>)</li>
+            <li>Chercher <code>zenoAdmin.redis.enabled</code></li>
+            <li>Cocher la case (passer à <code>true</code>)</li>
+            <li>Le panneau Redis apparaît avec la liste des clés</li>
+          </ol>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);">Chaque clé affiche son type (string, list, set, hash) et son TTL. Cliquer pour voir la valeur, clic-droit pour supprimer.</p>
+      </div>
+
+      <!-- Quick Actions Full Catalog -->
+      <div style="margin-bottom:36px;">
+        <h4 style="font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" width="20" height="20"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Catalogue complet des Quick Actions (28)
+        </h4>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">Chaque action ouvre un terminal VS Code et exécute la commande correspondante. Les actions sont groupées par catégorie.</p>
+
+        <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:12px;">
+          <!-- Docker -->
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--purple);margin-bottom:8px;">Docker (5)</div>
+            <ul style="font-size:0.8rem;color:var(--muted);line-height:2;margin:0;padding-left:14px;">
+              <li>Start Stack — <code>make up</code></li>
+              <li>Stop Stack — <code>make down</code></li>
+              <li>Restart Stack — <code>make restart</code></li>
+              <li>Stack Status — <code>make status</code></li>
+              <li>Dev Infrastructure — <code>make dev-local</code></li>
+            </ul>
+          </div>
+
+          <!-- Development -->
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--green);margin-bottom:8px;">Development (6)</div>
+            <ul style="font-size:0.8rem;color:var(--muted);line-height:2;margin:0;padding-left:14px;">
+              <li>Start Frontend — <code>npm run dev</code></li>
+              <li>Start Backend — <code>cd server && npm run dev</code></li>
+              <li>Build Production — <code>npm run build</code></li>
+              <li>Rebuild Frontend — <code>docker compose up -d --build epitech-app</code></li>
+              <li>Lint — <code>npm run lint</code></li>
+              <li>Generate OpenAPI — <code>cd server && npm run openapi:generate</code></li>
+            </ul>
+          </div>
+
+          <!-- Deploy -->
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--accent2);margin-bottom:8px;">Deploy (3)</div>
+            <ul style="font-size:0.8rem;color:var(--muted);line-height:2;margin:0;padding-left:14px;">
+              <li>Pre-flight & Push — OpenAPI + build + stage</li>
+              <li>Full Deploy — commit + push to main</li>
+              <li>Open GitHub Actions — ouvre le navigateur</li>
+            </ul>
+          </div>
+
+          <!-- Database -->
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--green);margin-bottom:8px;">Database (4)</div>
+            <ul style="font-size:0.8rem;color:var(--muted);line-height:2;margin:0;padding-left:14px;">
+              <li>Seed Reference Data — <code>make seed-reference-data</code></li>
+              <li>Backup MongoDB — <code>make backup-mongo</code></li>
+              <li>Restore MongoDB — <code>make restore-mongo</code></li>
+              <li>Mongo Shell — <code>make shell-mongo</code></li>
+            </ul>
+          </div>
+
+          <!-- Testing -->
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--amber);margin-bottom:8px;">Testing (5)</div>
+            <ul style="font-size:0.8rem;color:var(--muted);line-height:2;margin:0;padding-left:14px;">
+              <li>Run API Tests — <code>cd server && npm run test</code></li>
+              <li>API Tests (Watch) — <code>npm run test:watch</code></li>
+              <li>API Tests (Coverage) — <code>npm run test:coverage</code></li>
+              <li>Run UI Tests — <code>npm run test</code></li>
+              <li>UI Tests (Watch) — <code>npm run test:watch</code></li>
+            </ul>
+          </div>
+
+          <!-- Monitoring + Claude AI -->
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;">
+            <div style="font-size:0.78rem;font-weight:700;color:#22d3ee;margin-bottom:8px;">Monitoring (2) + Claude AI (5)</div>
+            <ul style="font-size:0.8rem;color:var(--muted);line-height:2;margin:0;padding-left:14px;">
+              <li>Health Check — <code>make health</code></li>
+              <li>Open Dozzle (Logs) — ouvre le navigateur</li>
+              <li style="margin-top:4px;border-top:1px solid var(--border);padding-top:4px;">New Module — <code>claude /new-module</code></li>
+              <li>Debug Module — <code>claude /debug-module</code></li>
+              <li>Update Docs — <code>claude /update-docs</code></li>
+              <li>Team Status — <code>claude /team status</code></li>
+              <li>Code Review — <code>claude /qa review</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Configuration Settings -->
+      <div style="margin-bottom:36px;">
+        <h4 style="font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          Configuration (VS Code Settings)
+        </h4>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">Tous les paramètres sont sous le namespace <code>zenoAdmin.*</code>. La config par défaut fonctionne out-of-the-box pour le dev local.</p>
+
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+            <thead>
+              <tr style="text-align:left;border-bottom:2px solid var(--border);">
+                <th style="padding:8px 12px;color:var(--text);font-weight:700;">Setting</th>
+                <th style="padding:8px 12px;color:var(--text);font-weight:700;">Type</th>
+                <th style="padding:8px 12px;color:var(--text);font-weight:700;">Défaut</th>
+                <th style="padding:8px 12px;color:var(--text);font-weight:700;">Description</th>
+              </tr>
+            </thead>
+            <tbody style="color:var(--muted);">
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:8px 12px;"><code>zenoAdmin.mongo.uri</code></td>
+                <td style="padding:8px 12px;">string</td>
+                <td style="padding:8px 12px;font-size:0.75rem;"><code>mongodb://admin:...@localhost:27018/...</code></td>
+                <td style="padding:8px 12px;">URI de connexion MongoDB</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:8px 12px;"><code>zenoAdmin.redis.enabled</code></td>
+                <td style="padding:8px 12px;">boolean</td>
+                <td style="padding:8px 12px;"><code>false</code></td>
+                <td style="padding:8px 12px;">Active l'explorateur Redis</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:8px 12px;"><code>zenoAdmin.redis.host</code></td>
+                <td style="padding:8px 12px;">string</td>
+                <td style="padding:8px 12px;"><code>127.0.0.1</code></td>
+                <td style="padding:8px 12px;">Host Redis</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:8px 12px;"><code>zenoAdmin.redis.port</code></td>
+                <td style="padding:8px 12px;">number</td>
+                <td style="padding:8px 12px;"><code>6379</code></td>
+                <td style="padding:8px 12px;">Port Redis</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:8px 12px;"><code>zenoAdmin.redis.password</code></td>
+                <td style="padding:8px 12px;">string</td>
+                <td style="padding:8px 12px;"><code>""</code></td>
+                <td style="padding:8px 12px;">Mot de passe Redis (vide = pas d'auth)</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:8px 12px;"><code>zenoAdmin.refresh.interval</code></td>
+                <td style="padding:8px 12px;">number</td>
+                <td style="padding:8px 12px;"><code>10000</code></td>
+                <td style="padding:8px 12px;">Intervalle de rafraîchissement auto des services (ms). <code>0</code> pour désactiver.</td>
+              </tr>
+              <tr>
+                <td style="padding:8px 12px;"><code>zenoAdmin.display.maxDocuments</code></td>
+                <td style="padding:8px 12px;">number</td>
+                <td style="padding:8px 12px;"><code>50</code></td>
+                <td style="padding:8px 12px;">Nombre max de documents MongoDB affichés par collection</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:16px;padding:14px 18px;background:var(--surface2);border:1px solid var(--green-border);border-radius:var(--radius-sm);display:flex;align-items:flex-start;gap:10px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <p style="font-size:0.82rem;color:var(--muted);line-height:1.6">
+            La config par défaut dans <code>.vscode/settings.json</code> est déjà prête pour le dev local avec Docker. Tu n'as rien à modifier sauf si tu utilises des ports ou mots de passe personnalisés. Les changements de config sont pris en compte immédiatement (reconnexion automatique).
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Section 2: Claude Commands ── -->
+<section id="commands">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Claude Code</div>
+      <h2>Les 14 Commandes</h2>
+      <p>Des agents spécialisés, chacun avec un rôle précis. Chaque commande active un persona AI qui connaît le codebase, le stack, et les conventions en profondeur.</p>
+    </div>
+
+    <div class="commands-intro reveal">
+      <p>
+        Ces commandes sont définies dans <code>.claude/commands/</code> et s'utilisent directement dans <strong>Claude Code</strong> (CLI ou VS Code).
+        Pour tout nouveau développement, commence par <code>/new-module</code>. Pour tout bug, commence par <code>/debug-module</code>.
+      </p>
+    </div>
+
+    <!-- Agents de développement -->
+    <div class="cmd-category reveal">
+      <div class="cmd-category-header">
+        <h3>Agents de développement</h3>
+        <span class="cmd-category-badge badge-agents">8 agents</span>
+      </div>
+      <div class="cmd-grid">
+
+        <div class="cmd-card">
+          <div class="cmd-card-head">
+            <span class="cmd-name">/architect</span>
+            <span class="cmd-role-badge role-arch">ARCH</span>
+          </div>
+          <p class="cmd-desc">Architecture système, contrats API, modèles de données. <span class="cmd-hint">→ avant d'écrire du code</span></p>
+          <div class="cmd-example">
+            <span>/architect design student-import</span>
+            <button class="copy-btn-inline" onclick="copyCode(this, '/architect design student-import')" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+          <div class="cmd-subcommands">
+            <span class="cmd-sub">design</span><span class="cmd-sub">api</span><span class="cmd-sub">model</span><span class="cmd-sub">review</span><span class="cmd-sub">audit</span><span class="cmd-sub">diagram</span>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-card-head">
+            <span class="cmd-name">/backend</span>
+            <span class="cmd-role-badge role-back">BACK</span>
+          </div>
+          <p class="cmd-desc">Routes Express, modèles Mongoose, tests, docs Swagger. Propriétaire de <code>/server/</code>.</p>
+          <div class="cmd-example">
+            <span>/backend implement attendance-export</span>
+            <button class="copy-btn-inline" onclick="copyCode(this, '/backend implement attendance-export')" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+          <div class="cmd-subcommands">
+            <span class="cmd-sub">implement</span><span class="cmd-sub">model</span><span class="cmd-sub">route</span><span class="cmd-sub">test</span><span class="cmd-sub">fix</span><span class="cmd-sub">swagger</span><span class="cmd-sub">next</span>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-card-head">
+            <span class="cmd-name">/fullstack</span>
+            <span class="cmd-role-badge role-full">FULL</span>
+          </div>
+          <p class="cmd-desc">Pages React, intégration API via stores, routing. Suit <code>DESIGN_GUIDELINES.md</code> à la lettre.</p>
+          <div class="cmd-example">
+            <span>/fullstack page dataset payments</span>
+            <button class="copy-btn-inline" onclick="copyCode(this, '/fullstack page dataset payments')" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+          <div class="cmd-subcommands">
+            <span class="cmd-sub">implement</span><span class="cmd-sub">page</span><span class="cmd-sub">component</span><span class="cmd-sub">integrate</span><span class="cmd-sub">fix</span><span class="cmd-sub">review</span><span class="cmd-sub">next</span>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-card-head">
+            <span class="cmd-name">/designer</span>
+            <span class="cmd-role-badge role-ux">UX</span>
+          </div>
+          <p class="cmd-desc">Design system, audits UX, composants, accessibilité. Applique <code>DESIGN_GUIDELINES.md</code>.</p>
+          <div class="cmd-example">
+            <span>/designer audit admissions</span>
+            <button class="copy-btn-inline" onclick="copyCode(this, '/designer audit admissions')" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+          <div class="cmd-subcommands">
+            <span class="cmd-sub">audit</span><span class="cmd-sub">component</span><span class="cmd-sub">review</span><span class="cmd-sub">system</span><span class="cmd-sub">responsive</span><span class="cmd-sub">accessibility</span>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-card-head">
+            <span class="cmd-name">/devops</span>
+            <span class="cmd-role-badge role-ops">OPS</span>
+          </div>
+          <p class="cmd-desc">Docker, CI/CD, déploiement SSH, monitoring. Propriétaire du pipeline GitHub Actions.</p>
+          <div class="cmd-example">
+            <span>/devops status</span>
+            <button class="copy-btn-inline" onclick="copyCode(this, '/devops status')" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+          <div class="cmd-subcommands">
+            <span class="cmd-sub">status</span><span class="cmd-sub">deploy</span><span class="cmd-sub">docker</span><span class="cmd-sub">ci</span><span class="cmd-sub">nginx</span><span class="cmd-sub">env</span><span class="cmd-sub">monitor</span>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-card-head">
+            <span class="cmd-name">/cybersec</span>
+            <span class="cmd-role-badge role-sec">SEC</span>
+          </div>
+          <p class="cmd-desc">Audits sécurité OWASP Top 10, vulnérabilités deps, intégrité auth, protection données.</p>
+          <div class="cmd-example">
+            <span>/cybersec audit</span>
+            <button class="copy-btn-inline" onclick="copyCode(this, '/cybersec audit')" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+          <div class="cmd-subcommands">
+            <span class="cmd-sub">audit</span><span class="cmd-sub">audit:auth</span><span class="cmd-sub">audit:api</span><span class="cmd-sub">audit:deps</span><span class="cmd-sub">audit:docker</span><span class="cmd-sub">fix</span>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-card-head">
+            <span class="cmd-name">/qa</span>
+            <span class="cmd-role-badge role-qa">QA</span>
+          </div>
+          <p class="cmd-desc">Tests Vitest + RTL (frontend) et Supertest (backend), détection bugs, quality gates.</p>
+          <div class="cmd-example">
+            <span>/qa bug "grade NaN for retakes"</span>
+            <button class="copy-btn-inline" onclick="copyCode(this, '/qa bug \"grade NaN for retakes\"')" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+          <div class="cmd-subcommands">
+            <span class="cmd-sub">test</span><span class="cmd-sub">run</span><span class="cmd-sub">coverage</span><span class="cmd-sub">audit</span><span class="cmd-sub">bug</span><span class="cmd-sub">next</span>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-card-head">
+            <span class="cmd-name">/pm</span>
+            <span class="cmd-role-badge role-pm">PM</span>
+          </div>
+          <p class="cmd-desc">Issues GitHub, milestones, roadmap, sprints, coordination d'équipe.</p>
+          <div class="cmd-example">
+            <span>/pm status</span>
+            <button class="copy-btn-inline" onclick="copyCode(this, '/pm status')" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+          <div class="cmd-subcommands">
+            <span class="cmd-sub">status</span><span class="cmd-sub">plan</span><span class="cmd-sub">milestone</span><span class="cmd-sub">issues</span><span class="cmd-sub">sprint</span><span class="cmd-sub">report</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Orchestrateurs -->
+    <div class="cmd-category reveal">
+      <div class="cmd-category-header">
+        <h3>Orchestrateurs &amp; Workflow</h3>
+        <span class="cmd-category-badge badge-workflow">4 commandes</span>
+      </div>
+      <div class="cmd-grid">
+
+        <div class="cmd-card" style="border-color:rgba(99,102,241,0.3);">
+          <div class="cmd-card-head">
+            <span class="cmd-name">/team</span>
+            <span class="cmd-role-badge role-orch">Orchestrator</span>
+          </div>
+          <p class="cmd-desc">Coordonne tous les agents pour les tâches multi-rôles — kickoff, sprint, review, deploy.</p>
+          <div class="cmd-example">
+            <span>/team kickoff internship-tracking</span>
+            <button class="copy-btn-inline" onclick="copyCode(this, '/team kickoff internship-tracking')" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+          <div class="cmd-subcommands">
+            <span class="cmd-sub">kickoff</span><span class="cmd-sub">status</span><span class="cmd-sub">sprint</span><span class="cmd-sub">review</span><span class="cmd-sub">deploy</span>
+          </div>
+        </div>
+
+        <div class="cmd-card" style="border-color:rgba(16,185,129,0.3);">
+          <div class="cmd-card-head">
+            <span class="cmd-name">/new-module</span>
+            <span class="cmd-role-badge" style="background:rgba(16,185,129,0.12);color:var(--green);border:1px solid rgba(16,185,129,0.25);">Start here</span>
+          </div>
+          <p class="cmd-desc">Création guidée de module fullstack. 3 phases : Intake → Plan → Implement. Ne jamais partir de zéro.</p>
+          <div class="cmd-example">
+            <span>/new-module internship-tracking</span>
+            <button class="copy-btn-inline" onclick="copyCode(this, '/new-module internship-tracking')" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+          <div class="cmd-subcommands">
+            <span class="cmd-sub">interactive ou nom direct</span>
+          </div>
+        </div>
+
+        <div class="cmd-card" style="border-color:rgba(239,68,68,0.25);">
+          <div class="cmd-card-head">
+            <span class="cmd-name">/debug-module</span>
+            <span class="cmd-role-badge" style="background:rgba(239,68,68,0.1);color:var(--red);border:1px solid rgba(239,68,68,0.2);">Start here</span>
+          </div>
+          <p class="cmd-desc">Investigation structurée de bugs. 4 phases : Intake → Investigate → Fix → Regression. Toujours ajoute un test.</p>
+          <div class="cmd-example">
+            <span>/debug-module "payment total wrong"</span>
+            <button class="copy-btn-inline" onclick="copyCode(this, '/debug-module \"payment total wrong\"')" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+          <div class="cmd-subcommands">
+            <span class="cmd-sub">interactif ou description directe</span>
+          </div>
+        </div>
+
+        <div class="cmd-card" style="border-color:rgba(245,158,11,0.25);">
+          <div class="cmd-card-head">
+            <span class="cmd-name">/audit-ux</span>
+            <span class="cmd-category-badge badge-audit" style="font-size:0.68rem;padding:3px 9px;">Pre-push gate</span>
+          </div>
+          <p class="cmd-desc">Audit UX contre <code>DESIGN_GUIDELINES.md</code>. Output : violations + verdict PASS/WARN/FAIL. Obligatoire avant toute PR frontend.</p>
+          <div class="cmd-example">
+            <span>/audit-ux admissions</span>
+            <button class="copy-btn-inline" onclick="copyCode(this, '/audit-ux admissions')" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+          <div class="cmd-subcommands">
+            <span class="cmd-sub">no arg = tout src/pages</span><span class="cmd-sub">module</span><span class="cmd-sub">file path</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Documentation -->
+    <div class="cmd-category reveal">
+      <div class="cmd-category-header">
+        <h3>Documentation</h3>
+        <span class="cmd-category-badge badge-docs">2 commandes</span>
+      </div>
+      <div class="cmd-grid" style="grid-template-columns: 1fr 1fr; gap: 14px;">
+
+        <div class="cmd-card">
+          <div class="cmd-card-head">
+            <span class="cmd-name">/update-docs</span>
+            <span class="cmd-role-badge" style="background:rgba(239,68,68,0.1);color:var(--red);border:1px solid rgba(239,68,68,0.18);">Docs</span>
+          </div>
+          <p class="cmd-desc">Analyse les commits récents et met à jour la documentation — PROJECT_STRUCTURE.md, DESIGN_GUIDELINES.md, CLAUDE_COMMANDS.md, et la landing page.</p>
+          <div class="cmd-example">
+            <span>/update-docs</span>
+            <button class="copy-btn-inline" onclick="copyCode(this, '/update-docs')" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-card-head">
+            <span class="cmd-name">/cost-estimate</span>
+            <span class="cmd-role-badge" style="background:rgba(245,158,11,0.1);color:var(--amber);border:1px solid rgba(245,158,11,0.2);">Analyse</span>
+          </div>
+          <p class="cmd-desc">Estime le coût de développement du codebase — lignes de code, complexité, taux marché, ROI Claude.</p>
+          <div class="cmd-example">
+            <span>/cost-estimate</span>
+            <button class="copy-btn-inline" onclick="copyCode(this, '/cost-estimate')" title="Copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick reference table -->
+        <div style="background:var(--surface2);border:1px solid var(--surface3);border-radius:var(--radius);padding:20px 24px;">
+          <h4 style="font-size:0.88rem;font-weight:700;margin-bottom:14px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Référence rapide</h4>
+          <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+            <thead>
+              <tr>
+                <th style="text-align:left;padding:6px 10px;color:var(--dim);font-weight:600;border-bottom:1px solid var(--surface3);">Commande</th>
+                <th style="text-align:left;padding:6px 10px;color:var(--dim);font-weight:600;border-bottom:1px solid var(--surface3);">Rôle</th>
+                <th style="text-align:left;padding:6px 10px;color:var(--dim);font-weight:600;border-bottom:1px solid var(--surface3);">Utilisation primaire</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:6px 10px;font-family:monospace;color:var(--green)">/new-module</td>
+                <td style="padding:6px 10px;color:var(--muted)">Orchestrator</td>
+                <td style="padding:6px 10px;color:var(--muted)">Créer tout nouveau module</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:6px 10px;font-family:monospace;color:var(--red)">/debug-module</td>
+                <td style="padding:6px 10px;color:var(--muted)">Orchestrator</td>
+                <td style="padding:6px 10px;color:var(--muted)">Corriger tout bug</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:6px 10px;font-family:monospace;color:var(--accent2)">/architect</td>
+                <td style="padding:6px 10px;color:var(--muted)">ARCH</td>
+                <td style="padding:6px 10px;color:var(--muted)">Design systems, architecture review</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:6px 10px;font-family:monospace;color:var(--accent2)">/backend</td>
+                <td style="padding:6px 10px;color:var(--muted)">BACK</td>
+                <td style="padding:6px 10px;color:var(--muted)">API, models, tests</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:6px 10px;font-family:monospace;color:var(--accent2)">/fullstack</td>
+                <td style="padding:6px 10px;color:var(--muted)">FULL</td>
+                <td style="padding:6px 10px;color:var(--muted)">Pages frontend, composants, store</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:6px 10px;font-family:monospace;color:var(--accent2)">/designer</td>
+                <td style="padding:6px 10px;color:var(--muted)">UX</td>
+                <td style="padding:6px 10px;color:var(--muted)">Design system, audits UX, accessibilité</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:6px 10px;font-family:monospace;color:var(--accent2)">/devops</td>
+                <td style="padding:6px 10px;color:var(--muted)">OPS</td>
+                <td style="padding:6px 10px;color:var(--muted)">Docker, CI/CD, déploiement</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:6px 10px;font-family:monospace;color:var(--accent2)">/cybersec</td>
+                <td style="padding:6px 10px;color:var(--muted)">SEC</td>
+                <td style="padding:6px 10px;color:var(--muted)">Audits sécurité, vulnérabilités</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:6px 10px;font-family:monospace;color:var(--accent2)">/pm</td>
+                <td style="padding:6px 10px;color:var(--muted)">PM</td>
+                <td style="padding:6px 10px;color:var(--muted)">Issues, milestones, roadmap</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:6px 10px;font-family:monospace;color:var(--accent2)">/qa</td>
+                <td style="padding:6px 10px;color:var(--muted)">QA</td>
+                <td style="padding:6px 10px;color:var(--muted)">Tests, coverage, bugs</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:6px 10px;font-family:monospace;color:var(--accent2)">/team</td>
+                <td style="padding:6px 10px;color:var(--muted)">Orchestrator</td>
+                <td style="padding:6px 10px;color:var(--muted)">Coordination multi-rôles</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:6px 10px;font-family:monospace;color:var(--amber)">/audit-ux</td>
+                <td style="padding:6px 10px;color:var(--muted)">—</td>
+                <td style="padding:6px 10px;color:var(--muted)">Quality gate avant PR frontend</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                <td style="padding:6px 10px;font-family:monospace;color:var(--accent2)">/update-docs</td>
+                <td style="padding:6px 10px;color:var(--muted)">Docs</td>
+                <td style="padding:6px 10px;color:var(--muted)">Sync docs avec le code</td>
+              </tr>
+              <tr>
+                <td style="padding:6px 10px;font-family:monospace;color:var(--amber)">/cost-estimate</td>
+                <td style="padding:6px 10px;color:var(--muted)">Analyse</td>
+                <td style="padding:6px 10px;color:var(--muted)">Estimation coût développement</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── Section: GitHub Actions CI/CD ── -->
+<section id="cicd">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">GitHub Actions</div>
+      <h2>Pipeline CI/CD</h2>
+      <p>Tout push sur <code>main</code> déclenche le pipeline automatiquement — lint, tests, build Docker, déploiement SSH, health check en ~4 min.</p>
+    </div>
+
+    <!-- Pipeline flow diagram -->
+    <div class="pipeline-wrap reveal">
+      <div class="pipeline-topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="pipeline-badge">passing</span>
+          <div>
+            <div class="pipeline-run-name">deploy.yml — Run #142</div>
+            <div class="pipeline-run-meta">Triggered by push · branch: main · 3 min 48s ago</div>
+          </div>
+        </div>
+        <div class="pipeline-duration">3m 48s</div>
+      </div>
+
+      <div class="flow-svg-wrap">
+      <svg class="flow-svg" viewBox="0 0 960 282" xmlns="http://www.w3.org/2000/svg" style="font-family:system-ui,-apple-system,sans-serif">
+        <defs>
+          <path id="cd-e01"  d="M105,150 L135,150"/>
+          <path id="cd-e12"  d="M235,150 L265,150"/>
+          <path id="cd-e23a" d="M365,150 C378,150 385,104 385,68"/>
+          <path id="cd-e23b" d="M365,150 C378,150 385,196 385,232"/>
+          <path id="cd-e3a4" d="M495,68  C508,68  515,108 515,150"/>
+          <path id="cd-e3b4" d="M495,232 C508,232 515,192 515,150"/>
+          <path id="cd-e45"  d="M625,150 L645,150"/>
+          <path id="cd-e56"  d="M745,150 L765,150"/>
+          <path id="cd-e67"  d="M875,150 L895,150"/>
+        </defs>
+
+        <!-- Edge backgrounds -->
+        <use href="#cd-e01"  fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#cd-e12"  fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#cd-e23a" fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#cd-e23b" fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#cd-e3a4" fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#cd-e3b4" fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#cd-e45"  fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#cd-e56"  fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#cd-e67"  fill="none" stroke="#252d3b" stroke-width="2"/>
+
+        <!-- gray: Push → Setup → ESLint -->
+        <use href="#cd-e01" fill="none" stroke="#6b7280" stroke-width="2" stroke-dasharray="6 12" opacity="0.7"><animate attributeName="stroke-dashoffset" from="18" to="0" dur="0.8s" repeatCount="indefinite" begin="0s"/></use>
+        <circle r="4" fill="#6b7280" opacity="0.9"><animateMotion dur="0.8s" repeatCount="indefinite" begin="0s"><mpath href="#cd-e01"/></animateMotion></circle>
+        <use href="#cd-e12" fill="none" stroke="#6b7280" stroke-width="2" stroke-dasharray="6 12" opacity="0.7"><animate attributeName="stroke-dashoffset" from="18" to="0" dur="0.8s" repeatCount="indefinite" begin="0.5s"/></use>
+        <circle r="4" fill="#6b7280" opacity="0.9"><animateMotion dur="0.8s" repeatCount="indefinite" begin="0.5s"><mpath href="#cd-e12"/></animateMotion></circle>
+
+        <!-- amber: ESLint forks → tests -->
+        <use href="#cd-e23a" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 12" opacity="0.75"><animate attributeName="stroke-dashoffset" from="18" to="0" dur="1.0s" repeatCount="indefinite" begin="1.0s"/></use>
+        <circle r="4" fill="#f59e0b" opacity="0.9"><animateMotion dur="1.0s" repeatCount="indefinite" begin="1.0s"><mpath href="#cd-e23a"/></animateMotion></circle>
+        <use href="#cd-e23b" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 12" opacity="0.75"><animate attributeName="stroke-dashoffset" from="18" to="0" dur="1.0s" repeatCount="indefinite" begin="1.2s"/></use>
+        <circle r="4" fill="#f59e0b" opacity="0.9"><animateMotion dur="1.0s" repeatCount="indefinite" begin="1.2s"><mpath href="#cd-e23b"/></animateMotion></circle>
+
+        <!-- cyan: tests merge → build -->
+        <use href="#cd-e3a4" fill="none" stroke="#06b6d4" stroke-width="2" stroke-dasharray="6 12" opacity="0.75"><animate attributeName="stroke-dashoffset" from="18" to="0" dur="1.0s" repeatCount="indefinite" begin="2.2s"/></use>
+        <circle r="4" fill="#06b6d4" opacity="0.9"><animateMotion dur="1.0s" repeatCount="indefinite" begin="2.2s"><mpath href="#cd-e3a4"/></animateMotion></circle>
+        <use href="#cd-e3b4" fill="none" stroke="#06b6d4" stroke-width="2" stroke-dasharray="6 12" opacity="0.75"><animate attributeName="stroke-dashoffset" from="18" to="0" dur="1.0s" repeatCount="indefinite" begin="2.4s"/></use>
+        <circle r="4" fill="#06b6d4" opacity="0.9"><animateMotion dur="1.0s" repeatCount="indefinite" begin="2.4s"><mpath href="#cd-e3b4"/></animateMotion></circle>
+
+        <!-- blue: Build → Push registry -->
+        <use href="#cd-e45" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="6 12" opacity="0.75"><animate attributeName="stroke-dashoffset" from="18" to="0" dur="0.8s" repeatCount="indefinite" begin="3.0s"/></use>
+        <circle r="4" fill="#3b82f6" opacity="0.9"><animateMotion dur="0.8s" repeatCount="indefinite" begin="3.0s"><mpath href="#cd-e45"/></animateMotion></circle>
+
+        <!-- purple: Push → Deploy -->
+        <use href="#cd-e56" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="6 12" opacity="0.75"><animate attributeName="stroke-dashoffset" from="18" to="0" dur="0.8s" repeatCount="indefinite" begin="3.6s"/></use>
+        <circle r="4" fill="#a855f7" opacity="0.9"><animateMotion dur="0.8s" repeatCount="indefinite" begin="3.6s"><mpath href="#cd-e56"/></animateMotion></circle>
+
+        <!-- green: Deploy → Health -->
+        <use href="#cd-e67" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="6 12" opacity="0.75"><animate attributeName="stroke-dashoffset" from="18" to="0" dur="0.8s" repeatCount="indefinite" begin="4.2s"/></use>
+        <circle r="4" fill="#10b981" opacity="0.9"><animateMotion dur="0.8s" repeatCount="indefinite" begin="4.2s"><mpath href="#cd-e67"/></animateMotion></circle>
+
+        <!-- ── N0: Push (x=5, y=114, w=100, h=72) ── -->
+        <g>
+          <rect x="5" y="114" width="100" height="72" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="5" y="114" width="4" height="72" rx="2" fill="#6b7280"/>
+          <text x="18" y="134" font-size="11" font-weight="600" fill="#e6edf3">Push</text>
+          <text x="18" y="150" font-size="9" fill="#8892a8">main branch</text>
+          <rect x="18" y="158" width="80" height="14" rx="3" fill="#252d3b"/>
+          <text x="58" y="169" font-size="8.5" fill="#8892a8" text-anchor="middle">git commit · HEAD</text>
+        </g>
+
+        <!-- ── N1: Setup (x=135, y=114, w=100, h=72) ── -->
+        <g>
+          <rect x="135" y="114" width="100" height="72" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="135" y="114" width="4" height="72" rx="2" fill="#6b7280"/>
+          <text x="148" y="134" font-size="11" font-weight="600" fill="#e6edf3">Setup</text>
+          <text x="148" y="150" font-size="9" fill="#8892a8">Node.js 22</text>
+          <rect x="148" y="158" width="78" height="14" rx="3" fill="#252d3b"/>
+          <text x="187" y="169" font-size="8.5" fill="#8892a8" text-anchor="middle">npm ci · cache</text>
+        </g>
+
+        <!-- ── N2: ESLint (x=265, y=114, w=100, h=72) ── -->
+        <g>
+          <rect x="265" y="114" width="100" height="72" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="265" y="114" width="4" height="72" rx="2" fill="#f59e0b"/>
+          <text x="278" y="134" font-size="11" font-weight="600" fill="#e6edf3">ESLint</text>
+          <text x="278" y="150" font-size="9" fill="#8892a8">security rules</text>
+          <rect x="278" y="158" width="78" height="14" rx="3" fill="#252d3b"/>
+          <text x="317" y="169" font-size="8.5" fill="#8892a8" text-anchor="middle">npm audit FE + BE</text>
+        </g>
+
+        <!-- parallel label -->
+        <text x="440" y="152" font-size="8" font-weight="600" fill="#3d4a66" text-anchor="middle" letter-spacing="0.6">parallel</text>
+
+        <!-- ── N3a: FE Tests (x=385, y=32, w=110, h=72) ── -->
+        <g>
+          <rect x="385" y="32" width="110" height="72" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="385" y="32" width="4" height="72" rx="2" fill="#06b6d4"/>
+          <text x="398" y="52" font-size="11" font-weight="600" fill="#e6edf3">FE Tests</text>
+          <text x="398" y="68" font-size="9" fill="#8892a8">Vitest · RTL</text>
+          <rect x="398" y="76" width="88" height="14" rx="3" fill="#252d3b"/>
+          <text x="442" y="87" font-size="8.5" fill="#8892a8" text-anchor="middle">React Testing Library</text>
+        </g>
+
+        <!-- ── N3b: BE Tests (x=385, y=196, w=110, h=72) ── -->
+        <g>
+          <rect x="385" y="196" width="110" height="72" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="385" y="196" width="4" height="72" rx="2" fill="#06b6d4"/>
+          <text x="398" y="216" font-size="11" font-weight="600" fill="#e6edf3">BE Tests</text>
+          <text x="398" y="232" font-size="9" fill="#8892a8">Supertest · Vitest</text>
+          <rect x="398" y="240" width="88" height="14" rx="3" fill="#252d3b"/>
+          <text x="442" y="251" font-size="8.5" fill="#8892a8" text-anchor="middle">API + DB integration</text>
+        </g>
+
+        <!-- ── N4: Build Docker (x=515, y=114, w=110, h=72) ── -->
+        <g>
+          <rect x="515" y="114" width="110" height="72" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="515" y="114" width="4" height="72" rx="2" fill="#3b82f6"/>
+          <text x="528" y="134" font-size="11" font-weight="600" fill="#e6edf3">Build Docker</text>
+          <text x="528" y="150" font-size="9" fill="#8892a8">Dockerfile.prod</text>
+          <rect x="528" y="158" width="88" height="14" rx="3" fill="#252d3b"/>
+          <text x="572" y="169" font-size="8.5" fill="#8892a8" text-anchor="middle">multi-stage · prod</text>
+        </g>
+
+        <!-- ── N5: Push Registry (x=645, y=114, w=100, h=72) ── -->
+        <g>
+          <rect x="645" y="114" width="100" height="72" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="645" y="114" width="4" height="72" rx="2" fill="#a855f7"/>
+          <text x="658" y="134" font-size="11" font-weight="600" fill="#e6edf3">Push Image</text>
+          <text x="658" y="150" font-size="9" fill="#8892a8">ghcr.io</text>
+          <rect x="658" y="158" width="78" height="14" rx="3" fill="#252d3b"/>
+          <text x="697" y="169" font-size="8.5" fill="#8892a8" text-anchor="middle">GitHub Registry</text>
+        </g>
+
+        <!-- ── N6: Deploy (x=765, y=114, w=110, h=72) ── -->
+        <g>
+          <rect x="765" y="114" width="110" height="72" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="765" y="114" width="4" height="72" rx="2" fill="#818cf8"/>
+          <text x="778" y="134" font-size="11" font-weight="600" fill="#e6edf3">Deploy</text>
+          <text x="778" y="150" font-size="9" fill="#8892a8">SSH · compose up</text>
+          <rect x="778" y="158" width="88" height="14" rx="3" fill="#252d3b"/>
+          <text x="822" y="169" font-size="8.5" fill="#8892a8" text-anchor="middle">zero-downtime</text>
+        </g>
+
+        <!-- ── N7: Health (x=895, y=114, w=62, h=72) ── -->
+        <g>
+          <rect x="895" y="114" width="62" height="72" rx="8" fill="#0f2018" stroke="#1a3a26" stroke-width="1"/>
+          <rect x="895" y="114" width="4" height="72" rx="2" fill="#10b981"/>
+          <text x="908" y="134" font-size="11" font-weight="600" fill="#e6edf3">Health</text>
+          <text x="908" y="150" font-size="9" fill="#10b981">HTTP 200</text>
+          <rect x="908" y="158" width="42" height="14" rx="3" fill="#1a3a26"/>
+          <text x="929" y="169" font-size="8.5" fill="#10b981" text-anchor="middle">✓ pass</text>
+        </g>
+      </svg>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- ── Section: Security ── -->
+<section id="security">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag" style="color:var(--red)">Cybersecurity</div>
+      <h2>Architecture de Sécurité</h2>
+      <p>Zeno est construit avec une défense en profondeur : 5 couches de protection, couverture OWASP Top 10, authentification multi-facteurs et audits automatisés à chaque commit.</p>
+    </div>
+
+    <!-- Security metrics -->
+    <div class="sec-metrics reveal">
+      <div class="sec-metric">
+        <div class="sec-metric-num">A01–A10</div>
+        <div class="sec-metric-label">OWASP Top 10 couvert</div>
+      </div>
+      <div class="sec-metric">
+        <div class="sec-metric-num">5</div>
+        <div class="sec-metric-label">Couches de protection</div>
+      </div>
+      <div class="sec-metric">
+        <div class="sec-metric-num">2FA</div>
+        <div class="sec-metric-label">OAuth Microsoft + Google</div>
+      </div>
+      <div class="sec-metric">
+        <div class="sec-metric-num">TLS</div>
+        <div class="sec-metric-label">Traefik Let's Encrypt</div>
+      </div>
+      <div class="sec-metric">
+        <div class="sec-metric-num">RBAC</div>
+        <div class="sec-metric-label">Permify fine-grained</div>
+      </div>
+    </div>
+
+    <!-- Architecture diagram — animated SVG flow -->
+    <div class="flow-svg-wrap reveal">
+      <svg class="flow-svg" viewBox="0 0 560 510" xmlns="http://www.w3.org/2000/svg" style="font-family:system-ui,-apple-system,sans-serif">
+        <defs>
+          <path id="sf-e01"  d="M280,56  L280,100"/>
+          <path id="sf-e12a" d="M280,156 C280,178 148,192 148,212"/>
+          <path id="sf-e12b" d="M280,156 C280,178 412,192 412,212"/>
+          <path id="sf-e24a" d="M148,268 C148,290 280,312 280,330"/>
+          <path id="sf-e24b" d="M412,268 C412,290 280,312 280,330"/>
+          <path id="sf-e45a" d="M280,386 C280,410 108,426 108,444"/>
+          <path id="sf-e45b" d="M280,386 L280,444"/>
+          <path id="sf-e45c" d="M280,386 C280,410 452,426 452,444"/>
+        </defs>
+
+        <!-- ── Animated edges ── -->
+        <!-- e01: Internet → Traefik -->
+        <use href="#sf-e01" fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#sf-e01" fill="none" stroke="#818cf8" stroke-width="2" stroke-dasharray="6 14" opacity="0.8">
+          <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.2s" repeatCount="indefinite"/>
+        </use>
+        <circle r="4.5" fill="#818cf8" opacity="0.9">
+          <animateMotion dur="1.2s" repeatCount="indefinite" begin="0s"><mpath href="#sf-e01"/></animateMotion>
+        </circle>
+
+        <!-- e12a: Traefik → Nginx -->
+        <use href="#sf-e12a" fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#sf-e12a" fill="none" stroke="#818cf8" stroke-width="2" stroke-dasharray="6 14" opacity="0.8">
+          <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.4s" repeatCount="indefinite" begin="0.4s"/>
+        </use>
+        <circle r="4.5" fill="#818cf8" opacity="0.9">
+          <animateMotion dur="1.4s" repeatCount="indefinite" begin="0.4s"><mpath href="#sf-e12a"/></animateMotion>
+        </circle>
+
+        <!-- e12b: Traefik → Express -->
+        <use href="#sf-e12b" fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#sf-e12b" fill="none" stroke="#818cf8" stroke-width="2" stroke-dasharray="6 14" opacity="0.8">
+          <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.4s" repeatCount="indefinite" begin="0.6s"/>
+        </use>
+        <circle r="4.5" fill="#818cf8" opacity="0.9">
+          <animateMotion dur="1.4s" repeatCount="indefinite" begin="0.6s"><mpath href="#sf-e12b"/></animateMotion>
+        </circle>
+
+        <!-- e24a: Nginx → Auth -->
+        <use href="#sf-e24a" fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#sf-e24a" fill="none" stroke="#818cf8" stroke-width="2" stroke-dasharray="6 14" opacity="0.8">
+          <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.3s" repeatCount="indefinite" begin="0.9s"/>
+        </use>
+        <circle r="4.5" fill="#818cf8" opacity="0.9">
+          <animateMotion dur="1.3s" repeatCount="indefinite" begin="0.9s"><mpath href="#sf-e24a"/></animateMotion>
+        </circle>
+
+        <!-- e24b: Express → Auth -->
+        <use href="#sf-e24b" fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#sf-e24b" fill="none" stroke="#818cf8" stroke-width="2" stroke-dasharray="6 14" opacity="0.8">
+          <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.3s" repeatCount="indefinite" begin="1.0s"/>
+        </use>
+        <circle r="4.5" fill="#818cf8" opacity="0.9">
+          <animateMotion dur="1.3s" repeatCount="indefinite" begin="1.0s"><mpath href="#sf-e24b"/></animateMotion>
+        </circle>
+
+        <!-- e45a: Auth → MongoDB -->
+        <use href="#sf-e45a" fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#sf-e45a" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="6 14" opacity="0.7">
+          <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.5s" repeatCount="indefinite" begin="1.4s"/>
+        </use>
+        <circle r="4.5" fill="#10b981" opacity="0.9">
+          <animateMotion dur="1.5s" repeatCount="indefinite" begin="1.4s"><mpath href="#sf-e45a"/></animateMotion>
+        </circle>
+
+        <!-- e45b: Auth → Redis -->
+        <use href="#sf-e45b" fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#sf-e45b" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 14" opacity="0.7">
+          <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.2s" repeatCount="indefinite" begin="1.5s"/>
+        </use>
+        <circle r="4.5" fill="#f59e0b" opacity="0.9">
+          <animateMotion dur="1.2s" repeatCount="indefinite" begin="1.5s"><mpath href="#sf-e45b"/></animateMotion>
+        </circle>
+
+        <!-- e45c: Auth → MinIO -->
+        <use href="#sf-e45c" fill="none" stroke="#252d3b" stroke-width="2"/>
+        <use href="#sf-e45c" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="6 14" opacity="0.7">
+          <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.5s" repeatCount="indefinite" begin="1.6s"/>
+        </use>
+        <circle r="4.5" fill="#3b82f6" opacity="0.9">
+          <animateMotion dur="1.5s" repeatCount="indefinite" begin="1.6s"><mpath href="#sf-e45c"/></animateMotion>
+        </circle>
+
+        <!-- ── N0: Internet ── -->
+        <g>
+          <rect x="40" y="8" width="480" height="48" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="40" y="8" width="4" height="48" rx="2" fill="#4b5563"/>
+          <text x="56" y="28" font-size="11" font-weight="600" fill="#e6edf3">Internet</text>
+          <text x="56" y="44" font-size="10" fill="#8892a8">HTTPS · Browser · Mobile · API Client</text>
+          <circle cx="503" cy="32" r="12" fill="none" stroke="#4b5563" stroke-width="1.5"/>
+          <line x1="491" y1="32" x2="515" y2="32" stroke="#4b5563" stroke-width="1.2"/>
+          <path d="M503,20 Q509,32 503,44 Q497,32 503,20" fill="none" stroke="#4b5563" stroke-width="1.2"/>
+        </g>
+
+        <!-- ── N1: Traefik (indigo) ── -->
+        <g>
+          <rect x="40" y="100" width="480" height="56" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="40" y="100" width="4" height="56" rx="2" fill="#818cf8"/>
+          <text x="56" y="120" font-size="11" font-weight="600" fill="#e6edf3">Couche 1 — Traefik Edge</text>
+          <rect x="374" y="105" width="104" height="15" rx="4" fill="rgba(129,140,248,0.12)" stroke="rgba(129,140,248,0.3)" stroke-width="1"/>
+          <text x="426" y="116.5" font-size="9" fill="#818cf8" text-anchor="middle">TLS termination</text>
+          <rect x="56" y="130" width="112" height="15" rx="3" fill="#252d3b"/>
+          <text x="112" y="141.5" font-size="8.5" fill="#8892a8" text-anchor="middle">Let's Encrypt auto-renew</text>
+          <rect x="176" y="130" width="80" height="15" rx="3" fill="#252d3b"/>
+          <text x="216" y="141.5" font-size="8.5" fill="#8892a8" text-anchor="middle">HTTPS redirect</text>
+          <rect x="264" y="130" width="74" height="15" rx="3" fill="#252d3b"/>
+          <text x="301" y="141.5" font-size="8.5" fill="#8892a8" text-anchor="middle">Reverse proxy</text>
+          <rect x="346" y="130" width="74" height="15" rx="3" fill="#252d3b"/>
+          <text x="383" y="141.5" font-size="8.5" fill="#8892a8" text-anchor="middle">Service routing</text>
+          <rect x="428" y="130" width="82" height="15" rx="3" fill="#252d3b"/>
+          <text x="469" y="141.5" font-size="8.5" fill="#8892a8" text-anchor="middle">No plaintext HTTP</text>
+        </g>
+
+        <!-- ── N2: Nginx (left) ── -->
+        <g>
+          <rect x="40" y="212" width="215" height="56" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="40" y="212" width="4" height="56" rx="2" fill="#6b7280"/>
+          <text x="56" y="232" font-size="11" font-weight="600" fill="#e6edf3">Nginx — Frontend</text>
+          <rect x="185" y="216" width="58" height="14" rx="4" fill="#252d3b" stroke="#363d4d" stroke-width="1"/>
+          <text x="214" y="227" font-size="8.5" fill="#8892a8" text-anchor="middle">SPA + Static</text>
+          <rect x="56" y="240" width="90" height="14" rx="3" fill="#252d3b"/>
+          <text x="101" y="251" font-size="8.5" fill="#8892a8" text-anchor="middle">Source maps bloquées</text>
+          <rect x="154" y="240" width="90" height="14" rx="3" fill="#252d3b"/>
+          <text x="199" y="251" font-size="8.5" fill="#8892a8" text-anchor="middle">Cache immutable assets</text>
+        </g>
+
+        <!-- ── N3: Express (right) ── -->
+        <g>
+          <rect x="305" y="212" width="215" height="56" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="305" y="212" width="4" height="56" rx="2" fill="#6b7280"/>
+          <text x="321" y="232" font-size="11" font-weight="600" fill="#e6edf3">Express API — Backend</text>
+          <rect x="448" y="216" width="60" height="14" rx="4" fill="#252d3b" stroke="#363d4d" stroke-width="1"/>
+          <text x="478" y="227" font-size="8.5" fill="#8892a8" text-anchor="middle">Node.js 22</text>
+          <rect x="321" y="240" width="54" height="14" rx="3" fill="#252d3b"/>
+          <text x="348" y="251" font-size="8.5" fill="#8892a8" text-anchor="middle">Helmet 8.0</text>
+          <rect x="383" y="240" width="68" height="14" rx="3" fill="#252d3b"/>
+          <text x="417" y="251" font-size="8.5" fill="#8892a8" text-anchor="middle">CORS restrictif</text>
+          <rect x="459" y="240" width="50" height="14" rx="3" fill="#252d3b"/>
+          <text x="484" y="251" font-size="8.5" fill="#8892a8" text-anchor="middle">Rate limit</text>
+        </g>
+
+        <!-- ── N4: Auth (indigo) ── -->
+        <g>
+          <rect x="40" y="330" width="480" height="56" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="40" y="330" width="4" height="56" rx="2" fill="#818cf8"/>
+          <text x="56" y="350" font-size="11" font-weight="600" fill="#e6edf3">Couche 3 — Auth &amp; Autorisation</text>
+          <rect x="394" y="334" width="68" height="14" rx="4" fill="rgba(129,140,248,0.12)" stroke="rgba(129,140,248,0.3)" stroke-width="1"/>
+          <text x="428" y="345" font-size="8.5" fill="#818cf8" text-anchor="middle">Zero-trust</text>
+          <rect x="56" y="362" width="78" height="14" rx="3" fill="#252d3b"/>
+          <text x="95" y="373" font-size="8.5" fill="#8892a8" text-anchor="middle">JWT · jsonwebtoken</text>
+          <rect x="142" y="362" width="58" height="14" rx="3" fill="#252d3b"/>
+          <text x="171" y="373" font-size="8.5" fill="#8892a8" text-anchor="middle">Passport.js</text>
+          <rect x="208" y="362" width="84" height="14" rx="3" fill="#252d3b"/>
+          <text x="250" y="373" font-size="8.5" fill="#8892a8" text-anchor="middle">OAuth Azure AD</text>
+          <rect x="300" y="362" width="72" height="14" rx="3" fill="#252d3b"/>
+          <text x="336" y="373" font-size="8.5" fill="#8892a8" text-anchor="middle">OAuth Google</text>
+          <rect x="380" y="362" width="72" height="14" rx="3" fill="#252d3b"/>
+          <text x="416" y="373" font-size="8.5" fill="#8892a8" text-anchor="middle">Permify RBAC</text>
+          <rect x="460" y="362" width="52" height="14" rx="3" fill="#252d3b"/>
+          <text x="486" y="373" font-size="8.5" fill="#8892a8" text-anchor="middle">Token expiry</text>
+        </g>
+
+        <!-- ── N5: MongoDB ── -->
+        <g>
+          <rect x="40" y="444" width="136" height="50" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="40" y="444" width="4" height="50" rx="2" fill="#10b981"/>
+          <text x="56" y="464" font-size="11" font-weight="600" fill="#e6edf3">MongoDB</text>
+          <rect x="56" y="471" width="106" height="14" rx="3" fill="#252d3b"/>
+          <text x="109" y="482" font-size="8.5" fill="#8892a8" text-anchor="middle">Mongoose validation</text>
+        </g>
+
+        <!-- ── N6: Redis ── -->
+        <g>
+          <rect x="212" y="444" width="136" height="50" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="212" y="444" width="4" height="50" rx="2" fill="#f59e0b"/>
+          <text x="228" y="464" font-size="11" font-weight="600" fill="#e6edf3">Redis</text>
+          <rect x="228" y="471" width="100" height="14" rx="3" fill="#252d3b"/>
+          <text x="278" y="482" font-size="8.5" fill="#8892a8" text-anchor="middle">Session cache</text>
+        </g>
+
+        <!-- ── N7: MinIO ── -->
+        <g>
+          <rect x="384" y="444" width="136" height="50" rx="8" fill="#1c2128" stroke="#252d3b" stroke-width="1"/>
+          <rect x="384" y="444" width="4" height="50" rx="2" fill="#3b82f6"/>
+          <text x="400" y="464" font-size="11" font-weight="600" fill="#e6edf3">MinIO</text>
+          <rect x="400" y="471" width="108" height="14" rx="3" fill="#252d3b"/>
+          <text x="454" y="482" font-size="8.5" fill="#8892a8" text-anchor="middle">S3 · Pre-signed URLs</text>
+        </g>
+      </svg>
+    </div><!-- /.flow-svg-wrap -->
+
+    <!-- /cybersec agent -->
+    <div class="cybersec-agent reveal">
+      <div class="cybersec-main">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" style="vertical-align:-4px;margin-right:8px;color:var(--muted)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span style="font-family:'JetBrains Mono',monospace;color:var(--accent2)">/cybersec</span>
+          — Agent Cybersécurité dédié
+        </h3>
+        <p>L'agent <code>/cybersec</code> orchestre des audits automatisés complets : OWASP Top 10, analyse des dépendances vulnérables, revue de la config auth, headers HTTP et infrastructure Docker. Il maintient un backlog de vulnérabilités priorisé et les traite du plus critique au moins critique. À lancer avant chaque release majeure.</p>
+        <div class="cybersec-cmds">
+          <span class="cybersec-cmd">audit</span>
+          <span class="cybersec-cmd">audit:auth</span>
+          <span class="cybersec-cmd">audit:api</span>
+          <span class="cybersec-cmd">audit:deps</span>
+          <span class="cybersec-cmd">audit:docker</span>
+          <span class="cybersec-cmd">audit:secrets</span>
+          <span class="cybersec-cmd">audit:headers</span>
+          <span class="cybersec-cmd">fix &lt;vuln&gt;</span>
+          <span class="cybersec-cmd">report</span>
+        </div>
+      </div>
+      <div class="cybersec-sev">
+        <div class="sev-row">
+          <span class="sev-dot" style="background:#ef4444"></span>
+          <span class="sev-label">CRITICAL</span>
+          <span class="sev-desc">RCE, auth bypass, fuite de données</span>
+          <span class="sev-time">Fix immédiat</span>
+        </div>
+        <div class="sev-row">
+          <span class="sev-dot" style="background:#f97316"></span>
+          <span class="sev-label">HIGH</span>
+          <span class="sev-desc">Privilege escalation, IDOR, injection</span>
+          <span class="sev-time">Ce sprint</span>
+        </div>
+        <div class="sev-row">
+          <span class="sev-dot" style="background:var(--amber)"></span>
+          <span class="sev-label">MEDIUM</span>
+          <span class="sev-desc">Info disclosure, config faible</span>
+          <span class="sev-time">Sprint suivant</span>
+        </div>
+        <div class="sev-row">
+          <span class="sev-dot" style="background:#6b7280"></span>
+          <span class="sev-label">LOW</span>
+          <span class="sev-desc">Violations de bonnes pratiques</span>
+          <span class="sev-time">Backlog</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dev rules compact -->
+    <div class="sec-compact-rules reveal">
+      <div class="scr-box scr-dont">
+        <div class="scr-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          Ne jamais faire
+        </div>
+        <div class="scr-item"><span class="scr-bullet scr-red">✕</span> Commiter un <code>.env</code>, clé API ou token dans git</div>
+        <div class="scr-item"><span class="scr-bullet scr-red">✕</span> Ajouter une route Express sans <code>authenticateToken</code></div>
+        <div class="scr-item"><span class="scr-bullet scr-red">✕</span> Utiliser <code>dangerouslySetInnerHTML</code> avec input utilisateur</div>
+        <div class="scr-item"><span class="scr-bullet scr-red">✕</span> Logger des tokens, mots de passe ou données personnelles</div>
+        <div class="scr-item"><span class="scr-bullet scr-red">✕</span> Exposer des stack traces en production</div>
+        <div class="scr-item"><span class="scr-bullet scr-red">✕</span> Laisser <code>CORS origin: '*'</code> en production</div>
+      </div>
+      <div class="scr-box scr-do">
+        <div class="scr-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Toujours faire
+        </div>
+        <div class="scr-item"><span class="scr-bullet scr-green">✓</span> Valider tous les inputs à la frontière API (types, longueurs, enums)</div>
+        <div class="scr-item"><span class="scr-bullet scr-green">✓</span> Vérifier l'ownership avant de retourner une ressource (IDOR)</div>
+        <div class="scr-item"><span class="scr-bullet scr-green">✓</span> Lancer <code>/cybersec audit:deps</code> avant chaque release</div>
+        <div class="scr-item"><span class="scr-bullet scr-green">✓</span> Stocker toutes les valeurs sensibles dans <code>.env</code> (jamais hardcodé)</div>
+        <div class="scr-item"><span class="scr-bullet scr-green">✓</span> Vérifier <code>.gitignore</code> avant tout commit avec nouveaux fichiers de config</div>
+        <div class="scr-item"><span class="scr-bullet scr-green">✓</span> Logger les events de sécurité — échecs login, accès refusés, tokens invalides</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── Section 3: Quick Start ── -->
+<section id="quickstart">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Onboarding</div>
+      <h2>Quick Start Checklist</h2>
+      <p>De zéro à opérationnel en 5 étapes. Suit les étapes dans l'ordre.</p>
+    </div>
+
+    <div class="checklist-steps">
+
+      <div class="checklist-step reveal">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h3>Cloner le repo et initialiser la stack</h3>
+          <p>Clone le repo, entre dans le répertoire, et lance <code>make init</code>. Cette commande copie les <code>.env.example</code>, build les images Docker et démarre tous les services.</p>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
+              <span class="code-filename">Terminal</span>
+              <button class="copy-btn" onclick="copyCode(this, 'git clone git@github.com:EpitechAfrik/Zeno.git\ncd epitech-school-app\nmake init')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+            <pre class="code-pre"><span class="cm"># 1. Cloner le dépôt</span>
+<span class="cmd">git clone</span> <span class="str">git@github.com:EpitechAfrik/Zeno.git</span>
+<span class="cmd">cd</span> epitech-school-app
+
+<span class="cm"># 2. Initialisation complète (env + images + services)</span>
+<span class="cmd">make</span> init
+
+<span class="cm"># 3. Vérifier que tout tourne</span>
+<span class="cmd">make</span> status</pre>
+          </div>
+          <p style="font-size:0.82rem;color:var(--muted)">Ouvre <code>.env</code> et <code>server/.env</code> — certaines clés API doivent être renseignées manuellement. Demande les valeurs à un collègue. Ne commit jamais ces fichiers.</p>
+        </div>
+      </div>
+      <div class="step-connector"></div>
+
+      <div class="checklist-step reveal reveal-delay-1">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h3>Installer l'extension VS Code Zeno Admin</h3>
+          <p>Une commande suffit. L'extension s'installe directement depuis le fichier VSIX inclus dans le repo.</p>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
+              <span class="code-filename">Terminal</span>
+              <button class="copy-btn" onclick="copyCode(this, 'code --install-extension .vscode/extensions/zeno-admin/zeno-admin-0.1.0.vsix')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+            <pre class="code-pre"><span class="cmd">code</span> <span class="flag">--install-extension</span> <span class="str">.vscode/extensions/zeno-admin/zeno-admin-0.1.0.vsix</span></pre>
+          </div>
+          <p style="font-size:0.82rem;color:var(--muted)">Recharge VS Code (<kbd>Ctrl+Shift+P</kbd> → <strong>Developer: Reload Window</strong>). L'icône Zeno apparaît dans la barre d'activité gauche.</p>
+        </div>
+      </div>
+      <div class="step-connector"></div>
+
+      <div class="checklist-step reveal reveal-delay-2">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h3>Vérifier l'état de la team avec /team status</h3>
+          <p>Dans Claude Code, lance cette commande pour obtenir un rapport complet : issues ouvertes, milestones, blockers, et état des services.</p>
+          <div class="claude-block">
+            <div class="cb-header">
+              <svg class="cb-icon" viewBox="0 0 16 16" fill="none"><path d="M8 1L15 8L8 15L1 8Z" fill="#cc785c" opacity="0.88"/></svg>
+              <span class="cb-title"><strong>claude</strong> &nbsp;·&nbsp; /team status</span>
+              <button class="copy-btn" onclick="copyCode(this, '/team status')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+            <div class="cb-body">
+              <div class="cb-line">
+                <span class="cb-caret">❯</span>
+                <span class="cb-code"><span class="cmd">/team</span> status<span class="cb-cursor"></span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="step-connector"></div>
+
+      <div class="checklist-step reveal reveal-delay-3">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h3>Identifier une issue à prendre</h3>
+          <p>Liste les issues ouvertes groupées par milestone et priorité. Chaque agent peut lister ses propres issues avec <code>/backend issues</code>, <code>/fullstack issues</code>, etc.</p>
+          <div class="claude-block">
+            <div class="cb-header">
+              <svg class="cb-icon" viewBox="0 0 16 16" fill="none"><path d="M8 1L15 8L8 15L1 8Z" fill="#cc785c" opacity="0.88"/></svg>
+              <span class="cb-title"><strong>claude</strong> &nbsp;·&nbsp; /pm issues</span>
+              <button class="copy-btn" onclick="copyCode(this, '/pm issues')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+            <div class="cb-body">
+              <div class="cb-comment"># Vue d'ensemble de toutes les issues</div>
+              <div class="cb-line">
+                <span class="cb-caret">❯</span>
+                <span class="cb-code"><span class="cmd">/pm</span> issues</span>
+              </div>
+              <div class="cb-spacer"></div>
+              <div class="cb-comment"># Ou prendre directement la prochaine issue prioritaire</div>
+              <div class="cb-line">
+                <span class="cb-caret">❯</span>
+                <span class="cb-code"><span class="cmd">/backend</span> next</span>
+              </div>
+              <div class="cb-line">
+                <span class="cb-caret">❯</span>
+                <span class="cb-code"><span class="cmd">/fullstack</span> next<span class="cb-cursor"></span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="step-connector"></div>
+
+      <div class="checklist-step reveal reveal-delay-4">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h3>Commencer à travailler</h3>
+          <p>Pour un nouveau module, utilise toujours <code>/new-module</code>. Pour un bug, toujours <code>/debug-module</code>. Ces commandes évitent de partir de zéro et garantissent la cohérence.</p>
+          <div class="claude-block">
+            <div class="cb-header">
+              <svg class="cb-icon" viewBox="0 0 16 16" fill="none"><path d="M8 1L15 8L8 15L1 8Z" fill="#cc785c" opacity="0.88"/></svg>
+              <span class="cb-title"><strong>claude</strong> &nbsp;·&nbsp; exemples</span>
+              <button class="copy-btn" onclick="copyCode(this, '/new-module')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+            <div class="cb-body">
+              <div class="cb-comment"># Créer un nouveau module (guidé, 3 phases)</div>
+              <div class="cb-line">
+                <span class="cb-caret">❯</span>
+                <span class="cb-code"><span class="cmd">/new-module</span></span>
+              </div>
+              <div class="cb-spacer"></div>
+              <div class="cb-comment"># Ou avec un nom directement</div>
+              <div class="cb-line">
+                <span class="cb-caret">❯</span>
+                <span class="cb-code"><span class="cmd">/new-module</span> <span class="str">alumni-network</span></span>
+              </div>
+              <div class="cb-spacer"></div>
+              <div class="cb-comment"># Corriger un bug (lecture du code avant hypothèse)</div>
+              <div class="cb-line">
+                <span class="cb-caret">❯</span>
+                <span class="cb-code"><span class="cmd">/debug-module</span> <span class="str">"attendance — perdiem calcul wrong"</span><span class="cb-cursor"></span></span>
+              </div>
+            </div>
+          </div>
+          <p style="font-size:0.82rem;color:var(--muted)">Après implémentation, toujours lancer <code>/audit-ux &lt;module&gt;</code> avant d'ouvrir une PR frontend.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Section 4: Tips & Shortcuts ── -->
+<section id="tips">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Pro tips</div>
+      <h2>Tips &amp; Shortcuts</h2>
+      <p>Tout ce qui n'est pas dans la doc mais que tu apprendrais en travaillant avec l'équipe.</p>
+    </div>
+
+    <div class="tips-grid reveal">
+
+      <div class="tips-box">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Tips Claude Commands
+        </h3>
+        <div class="tip-item">
+          <div class="tip-bullet">1</div>
+          <p class="tip-text"><strong>Donne du contexte.</strong> Plus tu donnes d'informations (screenshots, logs, fichiers concernés), plus la réponse est précise. Copie-colle tes erreurs directement dans le chat.</p>
+        </div>
+        <div class="tip-item">
+          <div class="tip-bullet">2</div>
+          <p class="tip-text"><strong>Commence toujours par <code>/team</code> si tu n'es pas sûr.</strong> <code>/team kickoff &lt;feature&gt;</code> orchestre PM + Architect avant de coder. Évite les designs incomplets.</p>
+        </div>
+        <div class="tip-item">
+          <div class="tip-bullet">3</div>
+          <p class="tip-text"><strong><code>/new-module</code> accepte des inputs.</strong> Tu peux glisser des fichiers CSV, des screenshots ou des mockups dans le chat — l'agent les utilise comme spec.</p>
+        </div>
+        <div class="tip-item">
+          <div class="tip-bullet">4</div>
+          <p class="tip-text"><strong>Chaque agent peut lister ses issues.</strong> <code>/backend issues</code>, <code>/fullstack issues</code>… Puis <code>/backend next</code> pour prendre automatiquement la plus prioritaire.</p>
+        </div>
+        <div class="tip-item">
+          <div class="tip-bullet">5</div>
+          <p class="tip-text"><strong>Quality gate obligatoire.</strong> Lance toujours <code>/audit-ux &lt;module&gt;</code> avant d'ouvrir une PR avec des changements frontend. Le verdict PASS/WARN/FAIL est documenté.</p>
+        </div>
+        <div class="tip-item">
+          <div class="tip-bullet">6</div>
+          <p class="tip-text"><strong>Logs en prod.</strong> <a href="https://zeno.epitools.bj/services/dozzle" target="_blank" rel="noopener noreferrer">zeno.epitools.bj/services/dozzle</a> — interface web temps réel pour tous les services Docker. En dev : <code>make logs-api</code>.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Architecture reminder -->
+    <div style="margin-top:40px;background:linear-gradient(135deg,rgba(99,102,241,0.08),rgba(6,182,212,0.04));border:1px solid rgba(99,102,241,0.15);border-radius:var(--radius);padding:32px 40px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;" class="reveal">
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim);margin-bottom:10px;">Règle absolue #1</div>
+        <h4 style="font-size:1rem;font-weight:700;margin-bottom:6px;">Pas de HTML brut</h4>
+        <p style="font-size:0.84rem;color:var(--muted);line-height:1.6">Toujours <code>import &#123; Card, Button &#125; from '../components/ui'</code>. Jamais de <code>&lt;div&gt;</code> ou <code>&lt;button&gt;</code> directs dans une page.</p>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim);margin-bottom:10px;">Règle absolue #2</div>
+        <h4 style="font-size:1rem;font-weight:700;margin-bottom:6px;">État dans l'URL</h4>
+        <p style="font-size:0.84rem;color:var(--muted);line-height:1.6">Recherche, filtres, pagination, onglet actif — tout passe par <code>useURLTab</code>, <code>useURLSearch</code>, <code>useURLFilter</code>. Les liens doivent être partageables.</p>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim);margin-bottom:10px;">Règle absolue #3</div>
+        <h4 style="font-size:1rem;font-weight:700;margin-bottom:6px;">4 types de pages</h4>
+        <p style="font-size:0.84rem;color:var(--muted);line-height:1.6">Dataset · Detail · Form · Dashboard. Chaque page est exactement un de ces types. Identifier le bon type avant de coder.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer>
+  <div class="container">
+    <div class="footer-logo">
+      <div class="fz">Z</div>
+      <span style="font-weight:700;font-size:1rem;">Zeno Dev Kit</span>
+    </div>
+    <p>
+      <a href="/">zeno.epitools.bj</a> &nbsp;&middot;&nbsp;
+      <a href="/md-viewer.html?src=/docs/guides/ONBOARDING.md" target="_blank">ONBOARDING.md</a> &nbsp;&middot;&nbsp;
+      <a href="/md-viewer.html?src=/docs/guides/CLAUDE_COMMANDS.md" target="_blank">CLAUDE_COMMANDS.md</a> &nbsp;&middot;&nbsp;
+      <a href="/md-viewer.html?src=/docs/architecture/DESIGN_GUIDELINES.md" target="_blank">DESIGN_GUIDELINES.md</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+  // ── Copy button ──
+  function copyCode(btn, text) {
+    navigator.clipboard.writeText(text).then(() => {
+      const original = btn.innerHTML;
+      btn.classList.add('copied');
+      btn.innerHTML = btn.classList.contains('copy-btn-inline')
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = original;
+      }, 2000);
+    }).catch(() => {
+      // Fallback for older browsers
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    });
+  }
+
+  // ── Reveal on scroll ──
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  revealEls.forEach(el => observer.observe(el));
+
+  // ── Active nav link on scroll ──
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--text)' : '';
+    });
+  }, { passive: true });
+</script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CampusFlow Admissions Pipeline</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "inverse-surface": "#2d3133",
+              "surface-container": "#eceef0",
+              "inverse-primary": "#a1d0c3",
+              "on-tertiary": "#ffffff",
+              "surface-bright": "#f7f9fb",
+              "on-error": "#ffffff",
+              "surface-dim": "#d8dadc",
+              "on-secondary-fixed-variant": "#3a485c",
+              "outline-variant": "#c0c8c4",
+              "on-primary-container": "#39665b",
+              "secondary": "#515f74",
+              "inverse-on-surface": "#eff1f3",
+              "surface": "#f7f9fb",
+              "primary-container": "#b2e2d4",
+              "on-primary-fixed": "#00201a",
+              "on-background": "#191c1e",
+              "surface-container-high": "#e6e8ea",
+              "on-surface": "#191c1e",
+              "on-tertiary-container": "#7a563f",
+              "error": "#ba1a1a",
+              "on-tertiary-fixed": "#2e1504",
+              "on-primary": "#ffffff",
+              "surface-container-highest": "#e0e3e5",
+              "on-tertiary-fixed-variant": "#603f2a",
+              "primary-fixed-dim": "#a1d0c3",
+              "on-secondary-fixed": "#0d1c2f",
+              "tertiary-fixed": "#ffdbc7",
+              "error-container": "#ffdad6",
+              "tertiary-container": "#ffceb1",
+              "on-secondary-container": "#57657b",
+              "on-secondary": "#ffffff",
+              "tertiary": "#7b563f",
+              "surface-container-lowest": "#ffffff",
+              "tertiary-fixed-dim": "#ecbda0",
+              "secondary-fixed-dim": "#b9c7e0",
+              "outline": "#717976",
+              "primary-fixed": "#bcedde",
+              "primary": "#3a675c",
+              "secondary-container": "#d5e3fd",
+              "on-primary-fixed-variant": "#204e44",
+              "background": "#f7f9fb",
+              "on-surface-variant": "#404846",
+              "surface-container-low": "#f2f4f6",
+              "surface-variant": "#e0e3e5",
+              "surface-tint": "#3a675c",
+              "secondary-fixed": "#d5e3fd",
+              "on-error-container": "#93000a"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Manrope"],
+              "label": ["Manrope"]
+            },
+            borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .glass-header {
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+      }
+      .kanban-column {
+        min-width: 320px;
+        max-width: 320px;
+      }
+      /* Hide scrollbar but keep functionality */
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full z-40 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl flex justify-between items-center px-8 h-16 w-full shadow-[0_10px_40px_-10px_rgba(25,28,30,0.06)]">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold text-emerald-900 dark:text-emerald-100 font-['Plus_Jakarta_Sans'] tracking-tight">CampusFlow</span>
+<nav class="hidden md:flex items-center space-x-6">
+<a class="text-slate-500 dark:text-slate-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors px-3 py-1 rounded-full text-sm font-medium" href="#">Dashboard</a>
+<a class="text-slate-500 dark:text-slate-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors px-3 py-1 rounded-full text-sm font-medium" href="#">Students</a>
+<a class="text-emerald-700 dark:text-emerald-300 font-semibold px-3 py-1 rounded-full text-sm" href="#">Admissions</a>
+<a class="text-slate-500 dark:text-slate-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors px-3 py-1 rounded-full text-sm font-medium" href="#">Settings</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center bg-surface-container-low rounded-full px-4 py-1.5 gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-lg">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm w-48 font-label" placeholder="Search applications..." type="text"/>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant p-2 hover:bg-emerald-50 rounded-full transition-colors">notifications</button>
+<div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center overflow-hidden">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="Professional user profile headshot portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4oXE3EoT3Qtk0kKyx5dwOAbUiTwaNPW5rWlIRbfR_-ael2uTE5H8K0b-sBuhGAg3EeBXW5tFL-ekU67SssTsjfQ7H318wcCbK5hbPu22b2hKL-qHYqpgxukwWSdN24iv7LB1H7S2mGbK_zQzlVijNDxRP5HBCVnG3-4kehj7-hndrjF7onEyNBour3fpkrycMJOS1y8wMyRKCu5XRVK8Mx9r81iFp_Bdiysdm700nO05vyyDNctne2vzGiEwiT691o00vCPPakesH"/>
+</div>
+</div>
+</header>
+<!-- Side Navigation Bar -->
+<aside class="fixed left-0 top-0 h-full w-64 bg-slate-50 dark:bg-slate-950 flex flex-col py-6 space-y-2 hidden lg:flex mt-16 z-30">
+<div class="px-6 mb-8">
+<h2 class="text-lg font-black text-emerald-800 dark:text-emerald-200 font-['Plus_Jakarta_Sans']">Admissions Port</h2>
+<p class="text-xs text-on-surface-variant opacity-70">Academic Intake 2024</p>
+</div>
+<div class="space-y-1 px-2">
+<a class="flex items-center gap-3 text-slate-600 dark:text-slate-400 px-4 py-3 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-full transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:translate-x-1 duration-150">dashboard</span>
+<span class="font-['Plus_Jakarta_Sans'] text-sm font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 text-slate-600 dark:text-slate-400 px-4 py-3 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-full transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:translate-x-1 duration-150">group</span>
+<span class="font-['Plus_Jakarta_Sans'] text-sm font-medium">Students</span>
+</a>
+<a class="flex items-center gap-3 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-900 dark:text-emerald-100 rounded-full px-4 py-3 group" href="#">
+<span class="material-symbols-outlined translate-x-1">view_kanban</span>
+<span class="font-['Plus_Jakarta_Sans'] text-sm font-medium">Admissions</span>
+</a>
+<a class="flex items-center gap-3 text-slate-600 dark:text-slate-400 px-4 py-3 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-full transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:translate-x-1 duration-150">settings</span>
+<span class="font-['Plus_Jakarta_Sans'] text-sm font-medium">Settings</span>
+</a>
+</div>
+<div class="mt-auto px-6">
+<div class="p-4 bg-primary-container/30 rounded-xl">
+<p class="text-xs font-bold text-on-primary-container mb-2">PRO PLAN</p>
+<p class="text-xs text-on-primary-container/80 leading-tight">Managing 1,240 active applications this semester.</p>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="lg:ml-64 pt-16 min-h-screen">
+<!-- Action Bar Section -->
+<section class="px-8 py-8">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+<div>
+<h1 class="text-3xl font-extrabold font-headline tracking-tight text-on-surface mb-2">Zeno Admissions Pipeline</h1>
+<div class="flex items-center gap-2">
+<span class="bg-primary-container text-on-primary-container text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Active</span>
+<span class="text-sm text-on-surface-variant">Winter Intake 2024</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="relative group">
+<button class="bg-surface-container-low px-6 py-3 rounded-full flex items-center gap-3 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-high transition-all">
+<span>Campagne: Master 2024</span>
+<span class="material-symbols-outlined text-sm">expand_more</span>
+</button>
+</div>
+<button class="bg-primary text-on-primary px-6 py-3 rounded-full flex items-center gap-2 text-sm font-bold shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all">
+<span class="material-symbols-outlined">add</span>
+<span>New Candidate</span>
+</button>
+</div>
+</div>
+<!-- Kanban Board -->
+<div class="flex gap-6 overflow-x-auto pb-8 no-scrollbar -mx-2 px-2 items-start">
+<!-- Column: Leads -->
+<div class="kanban-column flex flex-col gap-4">
+<div class="flex items-center justify-between px-2 mb-2">
+<h3 class="font-headline font-bold text-sm text-on-surface tracking-wide uppercase">Leads</h3>
+<span class="bg-surface-container-highest text-on-surface-variant text-xs font-bold px-2.5 py-0.5 rounded-full">2</span>
+</div>
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-[0_10px_40px_-10px_rgba(25,28,30,0.06)] hover:translate-y-[-4px] transition-transform cursor-pointer group">
+<div class="flex items-start justify-between mb-4">
+<div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-xs">SM</div>
+<span class="material-symbols-outlined text-on-surface-variant opacity-20 group-hover:opacity-100 transition-opacity">more_vert</span>
+</div>
+<h4 class="font-headline font-bold text-sm text-on-surface leading-tight mb-1">SEUDOH MIREILLE BAGUI</h4>
+<p class="text-xs text-on-surface-variant mb-4 font-label">mireille.bagui@example.com</p>
+<div class="flex items-center justify-between pt-4 border-t border-outline-variant/15">
+<div class="flex items-center gap-1.5 text-[10px] text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span>il y a 1 mois</span>
+</div>
+<div class="flex -space-x-2">
+<div class="w-5 h-5 rounded-full border-2 border-white bg-slate-200"></div>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-[0_10px_40px_-10px_rgba(25,28,30,0.06)] hover:translate-y-[-4px] transition-transform cursor-pointer">
+<div class="flex items-start justify-between mb-4">
+<div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold text-xs">JD</div>
+</div>
+<h4 class="font-headline font-bold text-sm text-on-surface leading-tight mb-1">JEAN DUPONT</h4>
+<p class="text-xs text-on-surface-variant mb-4 font-label">j.dupont@university.fr</p>
+<div class="flex items-center justify-between pt-4 border-t border-outline-variant/15">
+<div class="flex items-center gap-1.5 text-[10px] text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span>il y a 2 jours</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Column: Pre-inscrits -->
+<div class="kanban-column flex flex-col gap-4">
+<div class="flex items-center justify-between px-2 mb-2">
+<h3 class="font-headline font-bold text-sm text-on-surface tracking-wide uppercase">Pre-inscrits</h3>
+<span class="bg-surface-container-highest text-on-surface-variant text-xs font-bold px-2.5 py-0.5 rounded-full">1</span>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-[0_10px_40px_-10px_rgba(25,28,30,0.06)] hover:translate-y-[-4px] transition-transform cursor-pointer">
+<div class="flex items-start justify-between mb-4">
+<div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-700 font-bold text-xs">AL</div>
+</div>
+<h4 class="font-headline font-bold text-sm text-on-surface leading-tight mb-1">AMINA LEROY</h4>
+<p class="text-xs text-on-surface-variant mb-4 font-label">amina.l@global.net</p>
+<div class="flex items-center justify-between pt-4 border-t border-outline-variant/15">
+<div class="flex items-center gap-1.5 text-[10px] text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span>il y a 3 semaines</span>
+</div>
+<span class="material-symbols-outlined text-amber-500 text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+</div>
+</div>
+<!-- Column: Tests echoues -->
+<div class="kanban-column flex flex-col gap-4 opacity-60">
+<div class="flex items-center justify-between px-2 mb-2">
+<h3 class="font-headline font-bold text-sm text-on-surface tracking-wide uppercase">Tests echoues</h3>
+<span class="bg-surface-container-highest text-on-surface-variant text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+</div>
+<div class="h-32 border-2 border-dashed border-outline-variant rounded-xl flex items-center justify-center text-on-surface-variant/30 italic text-xs">
+                        No candidates here
+                    </div>
+</div>
+<!-- Column: Entretiens -->
+<div class="kanban-column flex flex-col gap-4">
+<div class="flex items-center justify-between px-2 mb-2">
+<h3 class="font-headline font-bold text-sm text-on-surface tracking-wide uppercase">Entretiens</h3>
+<span class="bg-surface-container-highest text-on-surface-variant text-xs font-bold px-2.5 py-0.5 rounded-full">3</span>
+</div>
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-[0_10px_40px_-10px_rgba(25,28,30,0.06)] hover:translate-y-[-4px] transition-transform cursor-pointer">
+<div class="flex items-start justify-between mb-4">
+<img alt="Candidate avatar" class="w-10 h-10 rounded-full object-cover" data-alt="Portrait of a young male candidate" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmH82BhZwsObyHO0muVT-lc1EMWf3k9A4Bnaj6hczjzA9kQxTG7WoRfHVN02hCiuq8xORd_p0iMpolP5Pt-_YL_DPgsfjDht9ncuyD7xXfef3tT6je1GPLdnXKCsbeu2ElL8P8v8jSubifp_3xxFgJ70DTS3ZKGFLCqr6AOGlbCuiSVAfx6Q3ilfRwPpiarpi2dnix9m7SnAMitGjBDhKNsqKm2SNWyK88OB3DYYNo_bGMHNK4-CAeIuBcL5n0e4-BeI9JjpX2t39M"/>
+</div>
+<h4 class="font-headline font-bold text-sm text-on-surface leading-tight mb-1">MARCUS VASSEUR</h4>
+<p class="text-xs text-on-surface-variant mb-4 font-label">m.vasseur@outlook.com</p>
+<div class="flex items-center justify-between pt-4 border-t border-outline-variant/15">
+<div class="flex items-center gap-1.5 text-[10px] text-primary font-bold">
+<span class="material-symbols-outlined text-sm">calendar_today</span>
+<span>Demain à 14:00</span>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-[0_10px_40px_-10px_rgba(25,28,30,0.06)] border-l-4 border-emerald-400 hover:translate-y-[-4px] transition-transform cursor-pointer">
+<div class="flex items-start justify-between mb-4">
+<div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-700 font-bold text-xs">CB</div>
+</div>
+<h4 class="font-headline font-bold text-sm text-on-surface leading-tight mb-1">CLARA BERNARD</h4>
+<p class="text-xs text-on-surface-variant mb-4 font-label">clara.b@univ-paris.fr</p>
+<div class="flex items-center justify-between pt-4 border-t border-outline-variant/15">
+<div class="flex items-center gap-1.5 text-[10px] text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span>il y a 5 jours</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Column: Admis -->
+<div class="kanban-column flex flex-col gap-4">
+<div class="flex items-center justify-between px-2 mb-2">
+<h3 class="font-headline font-bold text-sm text-primary tracking-wide uppercase">Admis</h3>
+<span class="bg-primary-container text-on-primary-container text-xs font-bold px-2.5 py-0.5 rounded-full">21</span>
+</div>
+<div class="bg-emerald-50/50 rounded-xl p-5 border border-emerald-100 shadow-[0_10px_40px_-10px_rgba(58,103,92,0.04)] hover:translate-y-[-4px] transition-transform cursor-pointer">
+<div class="flex items-start justify-between mb-4">
+<img alt="Candidate avatar" class="w-10 h-10 rounded-full object-cover" data-alt="Portrait of a smiling professional woman" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAL9N1EwPRk0x17PF-TTbjZUPUgz6v-eYZYGT0UcuaSHdUdJmzwMW1paOrTBllNIxOf2RQrU0PBiF6UZgTCJVZE4z9WSzP3GCbRtbiBlfEGlALGAAqZdRtkhSVapKVCh720hR6l9Dh9y08tRDShW0YNZf2TXheIVPof8DT-9nKy7UONT1HKJescjOUJ6psBPAOrXqCxTU2P4Qxvf01UhjhjKR5nkO7LRwN2-ChvzL2pkp44gh4hOVXP2BziyLtJDaWxAWHLugJbvxDF"/>
+<span class="material-symbols-outlined text-emerald-600" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<h4 class="font-headline font-bold text-sm text-emerald-900 leading-tight mb-1">ELENA RODRIGUEZ</h4>
+<p class="text-xs text-emerald-800/60 mb-4 font-label">elena.rod@gmail.com</p>
+<div class="flex items-center justify-between pt-4 border-t border-emerald-100/30">
+<div class="flex items-center gap-1.5 text-[10px] text-emerald-700 font-medium">
+<span class="material-symbols-outlined text-sm">check_circle</span>
+<span>Dossier complet</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Floating Action Button for Mobile -->
+<button class="md:hidden fixed bottom-6 right-6 w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-2xl z-50 active:scale-90 transition-transform">
+<span class="material-symbols-outlined">add</span>
+</button>
+</body></html>

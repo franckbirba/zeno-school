@@ -1,0 +1,825 @@
+---
+import Landing from '../layouts/Landing.astro';
+import Nav from '../components/Nav.tsx';
+import ArchDiagram from '../components/ArchDiagram.tsx';
+import ReleaseNotes from '../components/ReleaseNotes.tsx';
+import Footer from '../components/Footer.tsx';
+
+import techData from '../../../docs/design/data/tech-landing.json';
+---
+<Landing title="Zeno — Developer Portal">
+  <Nav client:load techLink={false} links={[
+    { label: 'Quick Start', href: '#quickstart' },
+    { label: 'Commandes', href: '#commands' },
+    { label: 'Architecture', href: '#stack' },
+    { label: 'Velocity', href: '#velocity' },
+  ]} />
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <span class="badge">{techData.hero.badge}</span>
+      <h1>
+        {techData.hero.titleLine1}<br>
+        <span class="gradient">{techData.hero.titleGradient}</span>
+      </h1>
+      <p class="subtitle">{techData.hero.subtitle}</p>
+      <p class="punch">{techData.hero.punch}</p>
+      <div class="ctas">
+        {techData.hero.ctas.map((cta: any) => (
+          <a href={cta.href} class={cta.primary ? 'cta-primary' : 'cta-secondary'}>
+            {cta.label}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Start -->
+  <section class="quickstart-section" id="quickstart">
+    <div class="container">
+      <div class="section-header">
+        <div class="tag">{techData.quickStart.tag}</div>
+        <h2>{techData.quickStart.title}</h2>
+        <p>{techData.quickStart.subtitle}</p>
+      </div>
+      <div class="qs-steps">
+        {techData.quickStart.steps.map((step: any, i: number) => (
+          <div class="qs-step">
+            <div class="qs-num">{i + 1}</div>
+            <div class="qs-content">
+              <strong>{step.title}</strong>
+              <div class="code-block">
+                <div class="code-filename">Terminal</div>
+                <pre><code>{step.cmd}</code></pre>
+              </div>
+              <p class="qs-hint">{step.hint}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Claude Commands -->
+  <section class="commands-section" id="commands">
+    <div class="container">
+      <div class="section-header">
+        <div class="tag">{techData.commands.tag}</div>
+        <h2>{techData.commands.title}</h2>
+        <p>{techData.commands.subtitle}</p>
+      </div>
+
+      <!-- Featured agents — manga style -->
+      <div class="manga-grid">
+        {techData.commands.featured.map((agent: any) => (
+          <div class="manga-card">
+            <div class="manga-avatar">
+              <img src={agent.img} alt={agent.cmd} width="80" height="80" />
+            </div>
+            <div class="manga-bubble">
+              <p class="manga-quote">{agent.quote}</p>
+              <div class="manga-meta">
+                <code>{agent.cmd}</code>
+                <span class="manga-role">{agent.role}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- All commands table -->
+      {techData.commands.categories.map((cat: any) => (
+        <div class="cmd-category">
+          <div class="cmd-cat-header">
+            <h3>{cat.name}</h3>
+            <span class="cmd-cat-badge">{cat.badge}</span>
+          </div>
+          <div class="cmd-grid">
+            {cat.items.map((item: any) => (
+              <div class="cmd-row">
+                <code class="cmd-name">{item.cmd}</code>
+                <span class="cmd-role">{item.role}</span>
+                <span class="cmd-desc">{item.desc}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Pipeline — manga factory -->
+  <section class="manga-factory-section" id="pipeline">
+    <div class="container">
+      <div class="section-header">
+        <div class="tag">{techData.pipeline.tag}</div>
+        <h2>{techData.pipeline.title}</h2>
+        <p>{techData.pipeline.subtitle}</p>
+      </div>
+
+      <!-- Factory SVG scene -->
+      <div class="factory-scene">
+        <svg viewBox="0 0 1200 440" style="width:100%;height:auto;font-family:'Inter',system-ui,sans-serif" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Conveyor belt pattern -->
+            <pattern id="belt" x="0" y="0" width="20" height="10" patternUnits="userSpaceOnUse">
+              <rect width="20" height="10" fill="#E8EDEB"/>
+              <rect x="0" y="0" width="10" height="10" fill="#DDE5E2"/>
+            </pattern>
+            <!-- Animated belt -->
+            <pattern id="belt-anim" x="0" y="0" width="20" height="10" patternUnits="userSpaceOnUse">
+              <rect width="20" height="10" fill="#E8EDEB"/>
+              <rect x="0" y="0" width="10" height="10" fill="#DDE5E2"/>
+              <animateTransform attributeName="patternTransform" type="translate" from="0 0" to="20 0" dur="1s" repeatCount="indefinite"/>
+            </pattern>
+            <!-- Gear shape -->
+            <path id="gear" d="M0-12l2.5 0 1 3.5a8.5 8.5 0 012.2 1.3l3.3-1.5 1.3 2.2-2.3 2.8a8.5 8.5 0 010 2.6l2.3 2.8-1.3 2.2-3.3-1.5a8.5 8.5 0 01-2.2 1.3l-1 3.5h-5l-1-3.5a8.5 8.5 0 01-2.2-1.3l-3.3 1.5-1.3-2.2 2.3-2.8a8.5 8.5 0 010-2.6l-2.3-2.8 1.3-2.2 3.3 1.5a8.5 8.5 0 012.2-1.3l1-3.5z" fill="none" stroke="#ADD8CE" stroke-width="1.5"/>
+          </defs>
+
+          <!-- Spinning gears -->
+          <g transform="translate(60,40)">
+            <use href="#gear" transform="scale(2)"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="8s" repeatCount="indefinite" additive="sum"/></use>
+            <circle r="4" fill="#ADD8CE"/>
+          </g>
+          <g transform="translate(600,30)">
+            <use href="#gear" transform="scale(1.5)"><animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="6s" repeatCount="indefinite" additive="sum"/></use>
+            <circle r="3" fill="#ADD8CE"/>
+          </g>
+          <g transform="translate(1140,45)">
+            <use href="#gear" transform="scale(1.8)"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="10s" repeatCount="indefinite" additive="sum"/></use>
+            <circle r="4" fill="#ADD8CE"/>
+          </g>
+
+          <!-- Steam puffs -->
+          <circle cx="100" cy="80" r="6" fill="#F3F6F5" opacity="0.7"><animate attributeName="cy" from="80" to="40" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.7" to="0" dur="3s" repeatCount="indefinite"/><animate attributeName="r" from="6" to="14" dur="3s" repeatCount="indefinite"/></circle>
+          <circle cx="600" cy="65" r="5" fill="#F3F6F5" opacity="0.5"><animate attributeName="cy" from="65" to="25" dur="4s" begin="1s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.5" to="0" dur="4s" begin="1s" repeatCount="indefinite"/><animate attributeName="r" from="5" to="12" dur="4s" begin="1s" repeatCount="indefinite"/></circle>
+          <circle cx="1100" cy="75" r="7" fill="#F3F6F5" opacity="0.6"><animate attributeName="cy" from="75" to="30" dur="3.5s" begin="2s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.6" to="0" dur="3.5s" begin="2s" repeatCount="indefinite"/><animate attributeName="r" from="7" to="16" dur="3.5s" begin="2s" repeatCount="indefinite"/></circle>
+
+          <!-- Conveyor belt -->
+          <rect x="20" y="340" width="1160" height="14" rx="7" fill="url(#belt-anim)"/>
+          <!-- Rollers -->
+          <circle cx="50" cy="362" r="9" fill="#DDE5E2" stroke="#CCD5D1" stroke-width="1.5"><animateTransform attributeName="transform" type="rotate" from="0 50 362" to="360 50 362" dur="2s" repeatCount="indefinite"/></circle>
+          <circle cx="250" cy="362" r="9" fill="#DDE5E2" stroke="#CCD5D1" stroke-width="1.5"/>
+          <circle cx="450" cy="362" r="9" fill="#DDE5E2" stroke="#CCD5D1" stroke-width="1.5"/>
+          <circle cx="650" cy="362" r="9" fill="#DDE5E2" stroke="#CCD5D1" stroke-width="1.5"/>
+          <circle cx="850" cy="362" r="9" fill="#DDE5E2" stroke="#CCD5D1" stroke-width="1.5"/>
+          <circle cx="1050" cy="362" r="9" fill="#DDE5E2" stroke="#CCD5D1" stroke-width="1.5"/>
+          <circle cx="1150" cy="362" r="9" fill="#DDE5E2" stroke="#CCD5D1" stroke-width="1.5"/>
+
+          <!-- Moving service logos on belt -->
+          <g opacity="0.85"><animateTransform attributeName="transform" type="translate" from="-40 0" to="1240 0" dur="10s" repeatCount="indefinite"/>
+            <rect x="0" y="322" width="24" height="24" rx="6" fill="#fff" stroke="#E8EDEB" stroke-width="1"/>
+            <image href="https://t3.gstatic.com/faviconV2?client=SOCIAL&amp;type=FAVICON&amp;fallback_opts=TYPE,SIZE,URL&amp;size=128&amp;url=http://mongodb.com" x="2" y="324" width="20" height="20"/>
+          </g>
+          <g opacity="0.85"><animateTransform attributeName="transform" type="translate" from="-40 0" to="1240 0" dur="10s" begin="1.5s" repeatCount="indefinite"/>
+            <rect x="0" y="322" width="24" height="24" rx="6" fill="#fff" stroke="#E8EDEB" stroke-width="1"/>
+            <image href="https://t3.gstatic.com/faviconV2?client=SOCIAL&amp;type=FAVICON&amp;fallback_opts=TYPE,SIZE,URL&amp;size=128&amp;url=http://docker.com" x="2" y="324" width="20" height="20"/>
+          </g>
+          <g opacity="0.85"><animateTransform attributeName="transform" type="translate" from="-40 0" to="1240 0" dur="10s" begin="3s" repeatCount="indefinite"/>
+            <rect x="0" y="322" width="24" height="24" rx="6" fill="#fff" stroke="#E8EDEB" stroke-width="1"/>
+            <image href="https://t3.gstatic.com/faviconV2?client=SOCIAL&amp;type=FAVICON&amp;fallback_opts=TYPE,SIZE,URL&amp;size=128&amp;url=http://react.dev" x="2" y="324" width="20" height="20"/>
+          </g>
+          <g opacity="0.85"><animateTransform attributeName="transform" type="translate" from="-40 0" to="1240 0" dur="10s" begin="4.5s" repeatCount="indefinite"/>
+            <rect x="0" y="322" width="24" height="24" rx="6" fill="#fff" stroke="#E8EDEB" stroke-width="1"/>
+            <image href="https://t3.gstatic.com/faviconV2?client=SOCIAL&amp;type=FAVICON&amp;fallback_opts=TYPE,SIZE,URL&amp;size=128&amp;url=http://resend.com" x="2" y="324" width="20" height="20"/>
+          </g>
+          <g opacity="0.85"><animateTransform attributeName="transform" type="translate" from="-40 0" to="1240 0" dur="10s" begin="6s" repeatCount="indefinite"/>
+            <rect x="0" y="322" width="24" height="24" rx="6" fill="#fff" stroke="#E8EDEB" stroke-width="1"/>
+            <image href="https://t3.gstatic.com/faviconV2?client=SOCIAL&amp;type=FAVICON&amp;fallback_opts=TYPE,SIZE,URL&amp;size=128&amp;url=http://min.io" x="2" y="324" width="20" height="20"/>
+          </g>
+          <g opacity="0.85"><animateTransform attributeName="transform" type="translate" from="-40 0" to="1240 0" dur="10s" begin="7.5s" repeatCount="indefinite"/>
+            <rect x="0" y="322" width="24" height="24" rx="6" fill="#fff" stroke="#E8EDEB" stroke-width="1"/>
+            <image href="https://t3.gstatic.com/faviconV2?client=SOCIAL&amp;type=FAVICON&amp;fallback_opts=TYPE,SIZE,URL&amp;size=128&amp;url=http://business.whatsapp.com" x="2" y="324" width="20" height="20"/>
+          </g>
+
+          <!-- Dashed connections between stations -->
+          <path d="M140,220 L220,220" stroke="#E8EDEB" stroke-width="2" fill="none" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" from="8" to="0" dur="0.8s" repeatCount="indefinite"/></path>
+          <path d="M330,220 L410,220" stroke="#E8EDEB" stroke-width="2" fill="none" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" from="8" to="0" dur="0.8s" repeatCount="indefinite"/></path>
+          <path d="M530,220 L610,220" stroke="#E8EDEB" stroke-width="2" fill="none" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" from="8" to="0" dur="0.8s" repeatCount="indefinite"/></path>
+          <path d="M720,220 L800,220" stroke="#E8EDEB" stroke-width="2" fill="none" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" from="8" to="0" dur="0.8s" repeatCount="indefinite"/></path>
+          <path d="M910,220 L990,220" stroke="#E8EDEB" stroke-width="2" fill="none" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" from="8" to="0" dur="0.8s" repeatCount="indefinite"/></path>
+
+          <!-- Station 1: /team — x=90 -->
+          <g transform="translate(90,100)">
+            <rect x="-60" y="0" width="140" height="50" rx="10" fill="#fff" stroke="#E8EDEB" stroke-width="1"/>
+            <polygon points="15,50 30,65 45,50" fill="#fff" stroke="#E8EDEB" stroke-width="1"/><polygon points="17,50 30,62 43,50" fill="#fff"/>
+            <text x="10" y="20" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1a1a2e" font-style="italic">"On a besoin d'un</text>
+            <text x="10" y="34" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1a1a2e" font-style="italic">module contrats RH"</text>
+            <image href="/zeno-new-logo.png" x="-25" y="72" width="70" height="70"/>
+            <text x="10" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#5a9e8f" font-family="'SF Mono','Fira Code',monospace">/team</text>
+            <text x="10" y="178" text-anchor="middle" font-size="9.5" fill="#5a6478">Plan + Design</text>
+          </g>
+
+          <!-- Station 2: /backend — x=280 -->
+          <g transform="translate(280,100)">
+            <rect x="-60" y="0" width="140" height="50" rx="10" fill="#fff" stroke="#E8EDEB" stroke-width="1"/>
+            <polygon points="15,50 30,65 45,50" fill="#fff" stroke="#E8EDEB" stroke-width="1"/><polygon points="17,50 30,62 43,50" fill="#fff"/>
+            <text x="10" y="20" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1a1a2e" font-style="italic">"API, modele, test —</text>
+            <text x="10" y="34" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1a1a2e" font-style="italic">les 3 ensemble"</text>
+            <image href="/zeno-backend-profile.png" x="-25" y="72" width="70" height="70"/>
+            <text x="10" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#5a9e8f" font-family="'SF Mono','Fira Code',monospace">/backend</text>
+            <text x="10" y="178" text-anchor="middle" font-size="9.5" fill="#5a6478">Build</text>
+          </g>
+
+          <!-- Station 3: /audit-ux — x=470 -->
+          <g transform="translate(470,100)">
+            <rect x="-60" y="0" width="140" height="50" rx="10" fill="#fff" stroke="#E8EDEB" stroke-width="1"/>
+            <polygon points="15,50 30,65 45,50" fill="#fff" stroke="#E8EDEB" stroke-width="1"/><polygon points="17,50 30,62 43,50" fill="#fff"/>
+            <text x="10" y="20" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1a1a2e" font-style="italic">"Pas de HTML brut.</text>
+            <text x="10" y="34" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1a1a2e" font-style="italic">Audit UX : PASS ✓"</text>
+            <image href="/zeno-ux-agent.png" x="-25" y="72" width="70" height="70"/>
+            <text x="10" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#5a9e8f" font-family="'SF Mono','Fira Code',monospace">/audit-ux</text>
+            <text x="10" y="178" text-anchor="middle" font-size="9.5" fill="#5a6478">Design</text>
+          </g>
+
+          <!-- Station 4: /qa — x=660 -->
+          <g transform="translate(660,100)">
+            <rect x="-60" y="0" width="140" height="50" rx="10" fill="#fff" stroke="#E8EDEB" stroke-width="1"/>
+            <polygon points="15,50 30,65 45,50" fill="#fff" stroke="#E8EDEB" stroke-width="1"/><polygon points="17,50 30,62 43,50" fill="#fff"/>
+            <text x="10" y="20" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1a1a2e" font-style="italic">"42 tests. 0 fail.</text>
+            <text x="10" y="34" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1a1a2e" font-style="italic">Coverage 87%"</text>
+            <image href="/zeno-qa-profile.png" x="-25" y="72" width="70" height="70"/>
+            <text x="10" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#5a9e8f" font-family="'SF Mono','Fira Code',monospace">/qa test</text>
+            <text x="10" y="178" text-anchor="middle" font-size="9.5" fill="#5a6478">Tests</text>
+          </g>
+
+          <!-- Station 5: /cybersec — x=850 -->
+          <g transform="translate(850,100)">
+            <rect x="-60" y="0" width="140" height="50" rx="10" fill="#fff" stroke="#E8EDEB" stroke-width="1"/>
+            <polygon points="15,50 30,65 45,50" fill="#fff" stroke="#E8EDEB" stroke-width="1"/><polygon points="17,50 30,62 43,50" fill="#fff"/>
+            <text x="10" y="20" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1a1a2e" font-style="italic">"0 vuln critique.</text>
+            <text x="10" y="34" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1a1a2e" font-style="italic">Auth OK. CORS OK."</text>
+            <image href="/zeno-cybersec-profile.png" x="-25" y="72" width="70" height="70"/>
+            <text x="10" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#5a9e8f" font-family="'SF Mono','Fira Code',monospace">/cybersec</text>
+            <text x="10" y="178" text-anchor="middle" font-size="9.5" fill="#5a6478">Securite</text>
+          </g>
+
+          <!-- Station 6: /git-push — x=1050 -->
+          <g transform="translate(1050,100)">
+            <rect x="-65" y="0" width="150" height="50" rx="10" fill="#fff" stroke="#E8EDEB" stroke-width="1"/>
+            <polygon points="15,50 30,65 45,50" fill="#fff" stroke="#E8EDEB" stroke-width="1"/><polygon points="17,50 30,62 43,50" fill="#fff"/>
+            <text x="10" y="20" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1a1a2e" font-style="italic">"CI vert. Deploy SSH.</text>
+            <text x="10" y="34" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1a1a2e" font-style="italic">Health check ✓"</text>
+            <image href="/zeno-devops-profile.png" x="-25" y="72" width="70" height="70"/>
+            <text x="10" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#5a9e8f" font-family="'SF Mono','Fira Code',monospace">/git-push</text>
+            <text x="10" y="178" text-anchor="middle" font-size="9.5" fill="#5a6478">Production</text>
+            <rect x="-18" y="186" width="56" height="20" rx="10" fill="rgba(16,185,129,0.12)"/>
+            <text x="10" y="200" text-anchor="middle" font-size="8" font-weight="800" fill="#059669" letter-spacing="1">EN PROD</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Security metrics -->
+      <div class="pf-metrics">
+        {techData.pipeline.metrics.map((m: any) => (
+          <div class="pf-metric">
+            <strong>{m.value}</strong>
+            <span>{m.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Stack -->
+  <section class="stack-section" id="stack">
+    <div class="container">
+      <div class="section-header">
+        <div class="tag">Architecture</div>
+        <h2>{techData.stack.title}</h2>
+        <p>{techData.stack.subtitle}</p>
+      </div>
+      <ArchDiagram client:load layers={techData.stack.layers} />
+    </div>
+  </section>
+
+  <!-- Architecture / Extensibility -->
+  <section class="arch-section" id="architecture">
+    <div class="container">
+      <div class="section-header">
+        <div class="tag">Extensibilite</div>
+        <h2>{techData.extensibility.title}</h2>
+        <p>{techData.extensibility.subtitle}</p>
+      </div>
+
+      <!-- Pipeline — horizontal flow -->
+      <div class="ext-flow">
+        {techData.architecture.pipeline.map((step: any) => (
+          <div class="ext-flow-step">
+            <span class="ext-flow-num">{step.num === 'check' ? '✓' : step.num}</span>
+            <div>
+              <strong>{step.title}</strong>
+              <span>{step.desc}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- Bricks — what's already built in -->
+      <div class="ext-bricks-section">
+        <div class="ext-bricks-label">Infrastructure incluse</div>
+        <div class="ext-bricks">
+          {techData.architecture.bricks.map((brick: any) => (
+            <span class="ext-brick">{brick.label}</span>
+          ))}
+        </div>
+      </div>
+
+      <!-- Code examples -->
+      <div class="code-examples">
+        {techData.extensibility.codeExamples.map((ex: any) => (
+          <div class="code-block">
+            <div class="code-filename">{ex.filename}</div>
+            <pre><code>{ex.code}</code></pre>
+          </div>
+        ))}
+      </div>
+
+      <!-- Upcoming modules -->
+      <div class="upcoming">
+        <h3>Modules construisibles rapidement</h3>
+        <div class="upcoming-grid">
+          {techData.architecture.upcoming.map((mod: any) => (
+            <div class="upcoming-card">
+              <div class="upcoming-header">
+                <strong>{mod.title}</strong>
+                <span class="upcoming-time">{mod.time}</span>
+              </div>
+              <p>{mod.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Velocity timeline -->
+  <section class="velocity-section" id="velocity">
+    <div class="container">
+      <div class="section-header">
+        <div class="tag">Velocite</div>
+        <h2>{techData.velocity.title}</h2>
+        <p>{techData.velocity.subtitle}</p>
+      </div>
+      <div class="timeline">
+        {techData.velocity.weeks.map((week: any, i: number) => (
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-header">
+                <span class="timeline-label">{week.label}</span>
+                <span class="timeline-tag">{week.tag}</span>
+              </div>
+              <p>{week.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Release Notes -->
+  <ReleaseNotes
+    client:visible
+    releaseNotes={techData.releaseNotes}
+    roadmap={techData.roadmap}
+  />
+
+  <!-- Contribute -->
+  <section class="contribute-section" id="contribute">
+    <div class="container">
+      <div class="section-header">
+        <div class="tag">Open Source</div>
+        <h2>{techData.contribute.title}</h2>
+        <p>{techData.contribute.subtitle}</p>
+      </div>
+      <div class="contribute-grid">
+        {techData.contribute.paths.map((path: any) => (
+          <div class="contribute-card">
+            <strong>{path.title}</strong>
+            <p>{path.desc}</p>
+            <span class="contribute-cta">{path.cta} &rarr;</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Docs -->
+  <section class="docs-section" id="docs">
+    <div class="container">
+      <div class="section-header">
+        <div class="tag">Documentation</div>
+        <h2>{techData.docs.title}</h2>
+      </div>
+      <div class="docs-grid">
+        {techData.docs.links.map((link: any) => (
+          <a href={link.href} class="doc-card">
+            <strong>{link.title}</strong>
+            <p>{link.desc}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Footer client:load tagline={techData.footer.tagline} />
+</Landing>
+
+<style>
+  /* ── Hero ── */
+  .hero { padding: 140px 0 60px; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  .badge {
+    display: inline-block; font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    padding: 4px 14px; border-radius: 100px;
+    background: var(--surface2); color: var(--accent2);
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: 3.2rem; font-weight: 900;
+    letter-spacing: -2px; margin-bottom: 16px;
+    line-height: 1.05;
+  }
+  .subtitle {
+    font-size: 1.1rem; color: var(--muted);
+    max-width: 600px; margin-bottom: 12px;
+  }
+  .punch {
+    font-size: 0.92rem; color: var(--dim);
+    max-width: 600px; margin-bottom: 32px;
+    font-style: italic;
+  }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .cta-primary, .cta-secondary {
+    padding: 10px 24px; border-radius: 8px;
+    font-weight: 600; font-size: 0.88rem; text-decoration: none;
+    transition: all 0.2s;
+  }
+  .cta-primary { background: var(--text); color: #fff; }
+  .cta-primary:hover { opacity: 0.85; }
+  .cta-secondary {
+    border: 1px solid var(--surface3); color: var(--text);
+  }
+  .cta-secondary:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* ── Section headers ── */
+  .section-header { margin-bottom: 40px; }
+  .tag {
+    color: var(--accent2); font-size: 0.72rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px;
+  }
+  .section-header h2 {
+    font-size: 2.2rem; font-weight: 800;
+    letter-spacing: -1px; margin-bottom: 10px;
+  }
+  .section-header p { color: var(--muted); font-size: 1rem; max-width: 600px; }
+
+  /* ── Stack ── */
+  .stack-section { padding: 80px 0; background: var(--surface); }
+  .stack-layers { display: flex; flex-direction: column; gap: 16px; }
+  .stack-layer {
+    display: flex; align-items: center; gap: 20px;
+    padding: 16px 20px; border-radius: 12px;
+    background: var(--bg); border: 1px solid var(--surface3);
+  }
+  .layer-name {
+    font-weight: 700; font-size: 0.82rem;
+    min-width: 120px; color: var(--accent2);
+  }
+  .layer-items { display: flex; flex-wrap: wrap; gap: 8px; }
+  .layer-chip {
+    font-size: 0.75rem; padding: 4px 12px;
+    border-radius: 6px; background: var(--surface2);
+    color: var(--text); font-weight: 500;
+  }
+
+  /* ── Architecture ── */
+  .arch-section { padding: 80px 0; }
+
+  /* Flow pipeline */
+  .ext-flow {
+    display: flex; align-items: stretch; gap: 0;
+    margin-bottom: 32px;
+    background: var(--surface); border-radius: 12px; overflow: hidden;
+  }
+  .ext-flow-step {
+    flex: 1; display: flex; align-items: center; gap: 10px;
+    padding: 14px 12px;
+    border-right: 1px solid var(--surface3);
+    transition: background 0.2s;
+  }
+  .ext-flow-step:last-of-type { border-right: none; }
+  .ext-flow-step:hover { background: var(--surface2); }
+  .ext-flow-step strong {
+    font-size: 0.8rem; display: block; color: var(--text);
+  }
+  .ext-flow-step div span {
+    font-size: 0.68rem; color: var(--muted); display: block;
+  }
+  .ext-flow-num {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    background: var(--accent2); color: #ffffff;
+    font-size: 0.78rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+
+  /* Bricks */
+  .ext-bricks-section { margin-bottom: 32px; }
+  .ext-bricks-label {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--dim); margin-bottom: 10px;
+  }
+  .ext-bricks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ext-brick {
+    font-size: 0.75rem; font-weight: 500; padding: 4px 12px;
+    border-radius: 6px; background: var(--surface); color: var(--accent2);
+  }
+  .code-examples {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    margin-bottom: 40px;
+  }
+  .code-block {
+    border: 1px solid var(--surface3); border-radius: 12px;
+    overflow: hidden;
+  }
+  .code-filename {
+    padding: 8px 16px; background: var(--surface2);
+    font-size: 0.75rem; font-weight: 600; color: var(--accent2);
+    border-bottom: 1px solid var(--surface3);
+  }
+  .code-block pre {
+    padding: 16px; overflow-x: hidden; font-size: 0.68rem;
+    line-height: 1.6; background: var(--surface);
+    margin: 0; white-space: pre-wrap; word-break: break-word;
+  }
+  .code-block code {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    color: var(--text);
+  }
+  .upcoming { margin-top: 32px; }
+  .upcoming h3 {
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--accent2); margin-bottom: 16px;
+  }
+  .upcoming-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .upcoming-card {
+    padding: 16px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--surface3);
+  }
+  .upcoming-header {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 6px;
+  }
+  .upcoming-header strong { font-size: 0.88rem; }
+  .upcoming-time {
+    font-size: 0.7rem; font-weight: 600;
+    padding: 2px 8px; border-radius: 4px;
+    background: var(--surface2); color: var(--accent2);
+  }
+  .upcoming-card p { font-size: 0.78rem; color: var(--muted); }
+
+  /* ── Velocity ── */
+  .velocity-section { padding: 80px 0; background: var(--surface); }
+  .timeline { position: relative; padding-left: 32px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 7px; top: 0; bottom: 0;
+    width: 2px; background: var(--surface3);
+  }
+  .timeline-item {
+    position: relative; padding-bottom: 24px;
+  }
+  .timeline-dot {
+    position: absolute; left: -29px; top: 6px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent2); border: 2px solid var(--bg);
+  }
+  .timeline-header {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+  }
+  .timeline-label { font-weight: 700; font-size: 0.88rem; }
+  .timeline-tag {
+    font-size: 0.68rem; font-weight: 600;
+    padding: 2px 8px; border-radius: 4px;
+    background: var(--surface2); color: var(--accent2);
+  }
+  .timeline-content p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+  /* ── Contribute ── */
+  .contribute-section { padding: 80px 0; }
+  .contribute-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+  .contribute-card {
+    padding: 24px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--surface3);
+  }
+  .contribute-card strong {
+    font-size: 1rem; display: block; margin-bottom: 8px;
+  }
+  .contribute-card p {
+    font-size: 0.85rem; color: var(--muted);
+    margin-bottom: 16px; line-height: 1.5;
+  }
+  .contribute-cta {
+    font-size: 0.82rem; font-weight: 600; color: var(--accent2);
+  }
+
+  /* ── Docs ── */
+  .docs-section { padding: 80px 0; background: var(--surface); }
+  .docs-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .doc-card {
+    display: block; padding: 20px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--surface3);
+    text-decoration: none; transition: all 0.2s;
+  }
+  .doc-card:hover { border-color: var(--accent2); }
+  .doc-card strong {
+    font-size: 0.92rem; display: block;
+    margin-bottom: 4px; color: var(--text);
+  }
+  .doc-card p { font-size: 0.78rem; color: var(--muted); }
+
+  /* ── Quick Start ── */
+  .quickstart-section { padding: 80px 0; background: var(--surface); }
+  .qs-steps { display: flex; flex-direction: column; gap: 0; position: relative; padding-left: 32px; }
+  .qs-steps::before {
+    content: ''; position: absolute; left: 11px; top: 12px; bottom: 12px;
+    width: 2px; background: var(--surface3);
+  }
+  .qs-step {
+    display: flex; gap: 20px; padding-bottom: 28px; position: relative;
+  }
+  .qs-num {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    background: var(--accent2); color: #fff; font-size: 0.72rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    position: absolute; left: -32px; top: 2px; z-index: 1;
+  }
+  .qs-content { flex: 1; }
+  .qs-content strong { font-size: 0.95rem; display: block; margin-bottom: 8px; }
+  .qs-hint { font-size: 0.78rem; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+  /* ── Manga Factory ── */
+  .manga-factory-section { padding: 80px 0; background: var(--surface); }
+  .factory-scene {
+    margin-bottom: 40px;
+    background: var(--bg);
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid var(--surface3);
+  }
+
+  /* Security metrics */
+  .pf-metrics {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
+  }
+  .pf-metric {
+    text-align: center; padding: 16px 8px;
+    background: var(--bg); border-radius: 10px;
+    border: 1px solid var(--surface3);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .pf-metric:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+  .pf-metric strong {
+    display: block; font-size: 0.88rem; color: var(--text); margin-bottom: 4px;
+  }
+  .pf-metric span { font-size: 0.68rem; color: var(--muted); }
+  @media (max-width: 768px) {
+    .pf-metrics { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  /* ── Manga agents ── */
+  .manga-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .manga-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--surface);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .manga-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+  .manga-avatar {
+    flex-shrink: 0;
+  }
+  .manga-avatar img {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #fff;
+    object-fit: cover;
+  }
+  .manga-bubble {
+    position: relative;
+    background: #fff;
+    border: 1px solid var(--surface3);
+    border-radius: 12px;
+    padding: 12px 14px;
+    flex: 1;
+  }
+  .manga-bubble::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 16px;
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border-left: 1px solid var(--surface3);
+    border-bottom: 1px solid var(--surface3);
+    transform: rotate(45deg);
+  }
+  .manga-quote {
+    font-size: 0.84rem;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+  .manga-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .manga-meta code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+  .manga-role {
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--surface2);
+    color: var(--muted);
+  }
+  @media (max-width: 768px) {
+    .manga-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── Commands ── */
+  .commands-section { padding: 80px 0; }
+  .cmd-category { margin-bottom: 32px; }
+  .cmd-cat-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+  }
+  .cmd-cat-header h3 { font-size: 1rem; font-weight: 700; }
+  .cmd-cat-badge {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; padding: 2px 10px; border-radius: 100px;
+    background: var(--surface2); color: var(--accent2);
+  }
+  .cmd-grid { display: flex; flex-direction: column; gap: 0; }
+  .cmd-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px; border-radius: 8px;
+    transition: background 0.15s;
+  }
+  .cmd-row:hover { background: var(--surface); }
+  .cmd-name {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.85rem; font-weight: 700; color: var(--accent2);
+    min-width: 140px;
+  }
+  .cmd-role {
+    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; padding: 2px 8px; border-radius: 4px;
+    background: var(--surface2); color: var(--muted);
+    min-width: 44px; text-align: center;
+  }
+  .cmd-desc { font-size: 0.82rem; color: var(--muted); }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    h1 { font-size: 2.2rem; }
+    .code-examples { grid-template-columns: 1fr; }
+    .upcoming-grid { grid-template-columns: 1fr; }
+    .contribute-grid { grid-template-columns: 1fr; }
+    .docs-grid { grid-template-columns: 1fr 1fr; }
+    .stack-layer { flex-direction: column; align-items: flex-start; }
+    .pipeline { flex-direction: column; }
+    .cmd-name { min-width: 100px; }
+    .cmd-row { flex-wrap: wrap; }
+  }
+</style>

@@ -1,0 +1,32 @@
+{
+  "recommendations": [
+    // JavaScript / React
+    "dbaeumer.vscode-eslint",
+    "dsznajder.es7-react-js-snippets",
+    "ms-vscode.js-debug",
+
+    // Styling
+    "bradlc.vscode-tailwindcss",
+
+    // HTML / JSX helpers
+    "formulahendry.auto-rename-tag",
+    "christian-kohler.path-intellisense",
+
+    // Docker & Infrastructure
+    "ms-azuretools.vscode-docker",
+
+    // Database
+    "mongodb.mongodb-vscode",
+
+    // API Testing
+    "rangav.vscode-thunder-client",
+    "humao.rest-client",
+
+    // Data formats
+    "ms-vscode.vscode-json",
+    "redhat.vscode-yaml",
+
+    // Git
+    "eamodio.gitlens"
+  ]
+}

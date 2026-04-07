@@ -1,0 +1,392 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { MessageCircle, Send, Loader, User, Clock, CheckCheck, Search } from 'lucide-react';
+import { useChat } from '../contexts/ChatContext';
+import { useAuthStore } from '../store/authStore';
+import { Page, PageHeader, Card, EmptyState, Button, Input, Text, Muted, Flex, Stack, Heading } from '../components/ui';
+
+/**
+ * AdmissionsChat - Staff interface for responding to candidate inquiries
+ *
+ * Clean terminal-inspired design following Zeno guidelines
+ */
+export default function AdmissionsChat() {
+  const { socket } = useChat();
+  const { token, user } = useAuthStore();
+  const [threads, setThreads] = useState([]);
+  const [selectedThread, setSelectedThread] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [inputValue, setInputValue] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [sending, setSending] = useState(false);
+  const messagesEndRef = useRef(null);
+
+  // Fetch admission threads with category filter
+  const fetchAdmissionThreads = useCallback(async () => {
+    if (!token) return;
+
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads?category=admission`,
+        {
+          headers: { 'Authorization': `Bearer ${token}` },
+        }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        // Filter out threads with no messages
+        const threadsWithMessages = data.filter(t => t.lastMessagePreview && t.lastMessagePreview.trim() !== '');
+        setThreads(threadsWithMessages);
+      }
+    } catch (error) {
+      console.error('[AdmissionsChat] Failed to fetch threads:', error);
+    }
+  }, [token]);
+
+  // Auto-scroll to bottom
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(scrollToBottom, [messages]);
+
+  // Initial fetch
+  useEffect(() => {
+    if (token) {
+      fetchAdmissionThreads();
+    }
+  }, [token, fetchAdmissionThreads]);
+
+  // Load messages for selected thread
+  const loadMessages = async (threadId) => {
+    setLoading(true);
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads/${threadId}/messages`,
+        {
+          headers: { 'Authorization': `Bearer ${token}` },
+        }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        setMessages(data);
+
+        // Mark as read
+        await fetch(
+          `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads/${threadId}/read`,
+          {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+          }
+        );
+
+        fetchAdmissionThreads();
+      }
+    } catch (error) {
+      console.error('[AdmissionsChat] Failed to load messages:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Select thread
+  const handleSelectThread = (thread) => {
+    setSelectedThread(thread);
+    loadMessages(thread._id);
+  };
+
+  // Listen for new messages in all threads to update thread list
+  useEffect(() => {
+    if (!socket) return;
+
+    socket.on('message:new', () => {
+      // Refresh thread list when any new message arrives
+      fetchAdmissionThreads();
+    });
+
+    return () => {
+      socket.off('message:new');
+    };
+  }, [socket, fetchAdmissionThreads]);
+
+  // Listen for new messages in selected thread
+  useEffect(() => {
+    if (!socket || !selectedThread) return;
+
+    socket.emit('join:thread', selectedThread._id);
+
+    socket.on('message:new', (message) => {
+      if (message.threadId === selectedThread._id) {
+        setMessages(prev => {
+          if (prev.some(m => m._id === message._id)) {
+            return prev;
+          }
+          return [...prev, message];
+        });
+
+        // Auto-mark as read since staff is viewing
+        fetch(
+          `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads/${selectedThread._id}/read`,
+          {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+          }
+        );
+      }
+    });
+
+    return () => {
+      socket.emit('leave:thread', selectedThread._id);
+      socket.off('message:new');
+    };
+  }, [socket, selectedThread, token]);
+
+  // Send message
+  const handleSend = async () => {
+    if (!inputValue.trim() || !selectedThread || sending) return;
+
+    setSending(true);
+
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads/${selectedThread._id}/messages`,
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ content: inputValue }),
+        }
+      );
+
+      if (response.ok) {
+        setInputValue('');
+      }
+    } catch (error) {
+      console.error('[AdmissionsChat] Failed to send message:', error);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleKeyPress = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+
+  const userId = user?._id || user?.id;
+
+  // Filter threads by search query
+  const filteredThreads = threads.filter(thread => {
+    if (!searchQuery.trim()) return true;
+    const query = searchQuery.toLowerCase();
+    const candidate = thread.participants.find(p => p.type === 'candidate');
+    const candidateName = candidate?.name?.toLowerCase() || '';
+    const candidateEmail = candidate?.email?.toLowerCase() || '';
+    const messagePreview = thread.lastMessagePreview?.toLowerCase() || '';
+    return candidateName.includes(query) || candidateEmail.includes(query) || messagePreview.includes(query);
+  });
+
+  return (
+    <Page>
+      <PageHeader
+        title="Messages Candidats"
+        subtitle={`${filteredThreads.length} conversation${filteredThreads.length !== 1 ? 's' : ''} ${searchQuery ? 'trouvée' + (filteredThreads.length !== 1 ? 's' : '') : 'active' + (filteredThreads.length !== 1 ? 's' : '')}`}
+        icon={MessageCircle}
+      />
+
+      {/* Chat Container */}
+      <div className="flex gap-6 h-[calc(100vh-16rem)]">
+        {/* Thread List */}
+        <div className="w-80 bg-white rounded-xl border border-[var(--border-default)] flex flex-col overflow-hidden">
+          <div className="p-4 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+            <Heading level={3} className="text-sm font-medium text-[var(--text-secondary)] mb-3">
+              Conversations
+            </Heading>
+            {/* Search Input */}
+            <div className="relative">
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] pointer-events-none z-10" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Rechercher..."
+                className="pl-9"
+              />
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto">
+            {filteredThreads.length === 0 ? (
+              <EmptyState
+                icon={Search}
+                title={searchQuery ? 'Aucun résultat trouvé' : 'Aucun message pour le moment'}
+                description={searchQuery ? 'Essayez de modifier votre recherche' : 'Les conversations apparaîtront ici'}
+              />
+            ) : (
+              filteredThreads.map((thread) => {
+                const candidate = thread.participants.find(p => p.type === 'candidate');
+                const unread = thread.unreadCount?.get?.(userId) || 0;
+
+                return (
+                  <button
+                    key={thread._id}
+                    onClick={() => handleSelectThread(thread)}
+                    className={`
+                      w-full p-4 text-left border-b border-[var(--border-subtle)]
+                      hover:bg-[var(--bg-surface)] transition-colors
+                      ${selectedThread?._id === thread._id ? 'bg-[var(--bg-surface)]' : ''}
+                    `}
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <User size={16} className="text-[var(--text-tertiary)]" />
+                        <span className="font-medium text-sm text-[var(--text-primary)]">
+                          {candidate?.name || 'Candidat'}
+                        </span>
+                      </div>
+                      {unread > 0 && (
+                        <span className="
+                          px-2 py-0.5 rounded-full text-xs font-medium
+                          bg-[var(--accent-primary)] text-white
+                        ">
+                          {unread}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-[var(--text-secondary)] truncate">
+                      {thread.lastMessagePreview || 'Aucun message'}
+                    </p>
+                    <div className="flex items-center gap-1 mt-2">
+                      <Clock size={16} className="text-[var(--text-tertiary)]" />
+                      <span className="text-xs text-[var(--text-tertiary)]">
+                        {new Date(thread.lastMessageAt).toLocaleDateString('fr-FR', {
+                          day: 'numeric',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* Messages Area */}
+        <div className="flex-1 bg-white rounded-xl border border-[var(--border-default)] flex flex-col overflow-hidden">
+          {selectedThread ? (
+            <>
+              {/* Header */}
+              <div className="p-4 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-[var(--accent-primary)] flex items-center justify-center">
+                    <User size={20} className="text-white" />
+                  </div>
+                  <div>
+                    <Heading level={3} className="font-medium text-[var(--text-primary)]">
+                      {selectedThread.participants.find(p => p.type === 'candidate')?.name || 'Candidat'}
+                    </Heading>
+                    <p className="text-xs text-[var(--text-tertiary)]">
+                      {selectedThread.subject}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Messages */}
+              <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                {loading ? (
+                  <div className="flex items-center justify-center h-full">
+                    <Loader className="animate-spin text-[var(--text-tertiary)]" size={24} />
+                  </div>
+                ) : messages.length === 0 ? (
+                  <div className="flex items-center justify-center h-full text-center">
+                    <p className="text-sm text-[var(--text-tertiary)]">
+                      Aucun message.<br />Commencez la conversation!
+                    </p>
+                  </div>
+                ) : (
+                  messages.map((message) => {
+                    const isMe = message.sender.id === userId;
+
+                    return (
+                      <div
+                        key={message._id}
+                        className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}
+                      >
+                        <div
+                          className={`
+                            max-w-[70%] px-4 py-3 rounded-lg
+                            ${isMe
+                              ? 'bg-[var(--accent-primary)] text-white'
+                              : 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                            }
+                          `}
+                        >
+                          {!isMe && message.sender.name && (
+                            <p className="text-xs font-medium mb-1 opacity-75">
+                              {message.sender.name}
+                            </p>
+                          )}
+                          <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                          <div className={`flex items-center gap-1 mt-2 ${isMe ? 'text-white/60' : 'text-[var(--text-tertiary)]'}`}>
+                            <span className="text-xs">
+                              {new Date(message.createdAt).toLocaleTimeString('fr-FR', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </span>
+                            {isMe && <CheckCheck size={16} />}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+                <div ref={messagesEndRef} />
+              </div>
+
+              {/* Input */}
+              <div className="p-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                <Flex gap={3}>
+                  <Input
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    onKeyPress={handleKeyPress}
+                    placeholder="Votre réponse..."
+                    disabled={sending}
+                    className="flex-1"
+                  />
+                  <Button
+                    onClick={handleSend}
+                    disabled={!inputValue.trim() || sending}
+                    variant="primary"
+                    icon={sending ? Loader : Send}
+                  >
+                    Envoyer
+                  </Button>
+                </Flex>
+              </div>
+            </>
+          ) : (
+            <div className="flex-1 flex items-center justify-center">
+              <Stack gap={3} className="items-center">
+                <MessageCircle size={64} className="text-[var(--text-tertiary)]" />
+                <Text className="text-[var(--text-secondary)]">
+                  Sélectionnez une conversation
+                </Text>
+              </Stack>
+            </div>
+          )}
+        </div>
+      </div>
+    </Page>
+  );
+}

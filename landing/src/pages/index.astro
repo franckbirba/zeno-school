@@ -1,0 +1,52 @@
+---
+import Landing from '../layouts/Landing.astro';
+import Nav from '../components/Nav.tsx';
+import Hero from '../components/Hero.tsx';
+import Features from '../components/Features.tsx';
+import Portals from '../components/Portals.tsx';
+import ArchitecturePipeline from '../components/ArchitecturePipeline.tsx';
+import Integrations from '../components/Integrations.tsx';
+import ReleaseNotes from '../components/ReleaseNotes.tsx';
+import FAQ from '../components/FAQ.tsx';
+import Footer from '../components/Footer.tsx';
+import ZenoGuide from '../components/ZenoGuide.tsx';
+import Gallery from '../components/Gallery.tsx';
+import CostSimulator from '../components/CostSimulator.tsx';
+
+import landingData from '../../../docs/design/data/landing.json';
+---
+<Landing title="Zeno — L'OS de votre campus">
+  <ZenoGuide client:load />
+  <Nav client:load />
+  <Hero
+    client:load
+    badge={landingData.hero.badge}
+    titleLine1={landingData.hero.titleLine1}
+    titleGradient={landingData.hero.titleGradient}
+    subtitle={landingData.hero.subtitle}
+    punch={landingData.hero.punch}
+    proofItems={landingData.hero.proofItems}
+  />
+  <Portals client:visible portals={landingData.portals} />
+  <Features client:visible features={landingData.features} />
+  <Gallery
+    client:visible
+    slides={landingData.gallery.slides}
+    extraScreens={landingData.gallery.extraScreens}
+  />
+  <CostSimulator client:visible />
+  <ArchitecturePipeline
+    client:visible
+    story={landingData.architecture.story}
+    pipeline={landingData.architecture.pipeline}
+  />
+  <Integrations client:visible integrations={landingData.integrations.production} />
+  <FAQ client:visible faq={landingData.faq} />
+  <ReleaseNotes
+    client:visible
+    releaseNotes={landingData.releaseNotes}
+    roadmap={landingData.roadmap}
+    limits={landingData.limits}
+  />
+  <Footer client:load tagline={landingData.footer.tagline} techLink="/tech" />
+</Landing>

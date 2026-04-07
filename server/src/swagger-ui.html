@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><title>Zeno API — Documentation</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --zeno-bg: #0a0e1a;
+    --zeno-surface: #131825;
+    --zeno-elevated: #1c2333;
+    --zeno-border: #252d42;
+    --zeno-text: #e8ecf4;
+    --zeno-text-secondary: #8892a8;
+    --zeno-text-muted: #5a6480;
+    --zeno-accent: #6366f1;
+    --zeno-accent-light: #818cf8;
+    --zeno-get: #10b981;
+    --zeno-post: #6366f1;
+    --zeno-put: #f59e0b;
+    --zeno-delete: #ef4444;
+    --zeno-patch: #06b6d4;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--zeno-bg); height: 100%; overflow: hidden; }
+
+  /* ═══════ LAYOUT ═══════ */
+  .zeno-layout { display: flex; height: 100vh; }
+
+  /* ── Sidebar ── */
+  .zeno-sidebar {
+    width: var(--sidebar-w); min-width: var(--sidebar-w);
+    background: var(--zeno-surface);
+    border-right: 1px solid var(--zeno-border);
+    display: flex; flex-direction: column;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+  }
+
+  .zeno-sidebar-header {
+    padding: 16px; border-bottom: 1px solid var(--zeno-border);
+    flex-shrink: 0;
+  }
+  .zeno-sidebar-brand {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  }
+  .zeno-sidebar-logo {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: #fff; font-size: 15px;
+    font-family: 'Inter', sans-serif;
+  }
+  .zeno-sidebar-brand h1 {
+    font-size: 16px; font-weight: 700; color: var(--zeno-text);
+    letter-spacing: -0.02em;
+  }
+  .zeno-sidebar-brand h1 span { color: var(--zeno-accent-light); }
+  .zeno-sidebar-stats {
+    display: flex; gap: 8px; margin-bottom: 12px;
+  }
+  .zeno-stat {
+    background: rgba(99,102,241,0.08);
+    border: 1px solid rgba(99,102,241,0.15);
+    border-radius: 6px; padding: 4px 8px;
+    font-size: 11px; color: var(--zeno-accent-light); font-weight: 600;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .zeno-stat .n { color: var(--zeno-text); font-family: 'JetBrains Mono', monospace; }
+
+  /* Search */
+  .zeno-search-wrap { position: relative; }
+  .zeno-search {
+    width: 100%; height: 36px;
+    background: var(--zeno-elevated);
+    border: 1px solid var(--zeno-border);
+    border-radius: 8px;
+    color: var(--zeno-text); font-size: 13px;
+    padding: 0 12px 0 34px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .zeno-search:focus {
+    border-color: var(--zeno-accent);
+    box-shadow: 0 0 0 2px rgba(99,102,241,0.15);
+  }
+  .zeno-search::placeholder { color: var(--zeno-text-muted); }
+  .zeno-search-icon {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--zeno-text-muted); pointer-events: none;
+  }
+  .zeno-search-shortcut {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    background: var(--zeno-border); color: var(--zeno-text-muted);
+    padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Tag list */
+  .zeno-tags {
+    flex: 1; overflow-y: auto; padding: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--zeno-border) transparent;
+  }
+  .zeno-tags::-webkit-scrollbar { width: 4px; }
+  .zeno-tags::-webkit-scrollbar-thumb { background: var(--zeno-border); border-radius: 2px; }
+
+  .zeno-group-label {
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--zeno-text-muted);
+    padding: 12px 8px 4px; user-select: none;
+  }
+
+  .zeno-tag {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 10px; border-radius: 6px; cursor: pointer;
+    transition: all 0.12s; text-decoration: none;
+    margin-bottom: 1px;
+  }
+  .zeno-tag:hover { background: rgba(99,102,241,0.06); }
+  .zeno-tag.active {
+    background: rgba(99,102,241,0.12);
+    border-left: 2px solid var(--zeno-accent);
+    padding-left: 8px;
+  }
+
+  /* Group label clickable */
+  .zeno-group-label {
+    cursor: pointer; transition: color 0.12s;
+  }
+  .zeno-group-label:hover { color: var(--zeno-accent-light); }
+  .zeno-group-label.active {
+    color: var(--zeno-accent-light);
+  }
+
+  /* "Show all" button */
+  .zeno-show-all {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 10px; margin: 4px 8px 8px;
+    border-radius: 6px; cursor: pointer;
+    font-size: 12px; font-weight: 600;
+    color: var(--zeno-accent-light);
+    background: rgba(99,102,241,0.06);
+    border: 1px solid rgba(99,102,241,0.12);
+    transition: all 0.15s;
+  }
+  .zeno-show-all:hover { background: rgba(99,102,241,0.12); }
+  .zeno-show-all.hidden { display: none; }
+  .zeno-tag-name {
+    font-size: 13px; font-weight: 500; color: var(--zeno-text-secondary);
+    transition: color 0.12s;
+  }
+  .zeno-tag:hover .zeno-tag-name,
+  .zeno-tag.active .zeno-tag-name { color: var(--zeno-text); }
+  .zeno-tag-count {
+    font-size: 10px; font-weight: 600; color: var(--zeno-text-muted);
+    background: var(--zeno-elevated);
+    padding: 1px 6px; border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .zeno-tag.active .zeno-tag-count {
+    background: rgba(99,102,241,0.2); color: var(--zeno-accent-light);
+  }
+  .zeno-tag-hidden { display: none; }
+
+  .zeno-no-results {
+    text-align: center; padding: 24px 16px;
+    color: var(--zeno-text-muted); font-size: 13px;
+  }
+
+  /* Links */
+  .zeno-sidebar-links {
+    border-top: 1px solid var(--zeno-border);
+    padding: 10px 12px; flex-shrink: 0;
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .zeno-sidebar-links a {
+    font-size: 11px; color: var(--zeno-text-muted);
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 3px 8px; border-radius: 4px;
+    transition: all 0.12s;
+  }
+  .zeno-sidebar-links a:hover {
+    color: var(--zeno-accent-light);
+    background: rgba(99,102,241,0.06);
+  }
+
+  /* ── Main content ── */
+  .zeno-main {
+    flex: 1; overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--zeno-border) transparent;
+  }
+  .zeno-main::-webkit-scrollbar { width: 6px; }
+  .zeno-main::-webkit-scrollbar-thumb { background: var(--zeno-border); border-radius: 3px; }
+
+  /* ═══════ SWAGGER UI OVERRIDES ═══════ */
+
+  /* Hide default topbar */
+  .swagger-ui .topbar { display: none !important; }
+
+  /* Global font */
+  .swagger-ui { font-family: 'Inter', -apple-system, sans-serif !important; }
+  .swagger-ui * { font-family: inherit !important; }
+  .swagger-ui code, .swagger-ui pre, .swagger-ui .microlight {
+    font-family: 'JetBrains Mono', monospace !important;
+  }
+
+  /* Background */
+  .swagger-ui,
+  .swagger-ui .scheme-container,
+  .swagger-ui .wrapper { background: var(--zeno-bg) !important; }
+
+  /* Info block */
+  .swagger-ui .info { margin: 20px 0 12px !important; }
+  .swagger-ui .info .title { display: none !important; }
+  .swagger-ui .info .description,
+  .swagger-ui .info .description p { color: var(--zeno-text-secondary) !important; font-size: 13px !important; }
+  .swagger-ui .info a { color: var(--zeno-accent-light) !important; }
+  .swagger-ui .info .base-url { color: var(--zeno-text-muted) !important; font-size: 12px !important; }
+
+  /* Scheme container */
+  .swagger-ui .scheme-container {
+    background: var(--zeno-surface) !important;
+    border: 1px solid var(--zeno-border) !important;
+    border-radius: 8px !important;
+    padding: 10px 14px !important;
+    margin: 0 0 20px !important;
+    box-shadow: none !important;
+  }
+
+  /* Filter bar — hide it, we have our own */
+  .swagger-ui .filter-container { display: none !important; }
+
+  /* Tag sections */
+  .swagger-ui .opblock-tag-section { margin-bottom: 2px !important; }
+  .swagger-ui .opblock-tag {
+    border-bottom: 1px solid var(--zeno-border) !important;
+    color: var(--zeno-text) !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    padding: 12px 16px !important;
+    transition: background 0.15s !important;
+  }
+  .swagger-ui .opblock-tag:hover { background: rgba(99,102,241,0.04) !important; }
+  .swagger-ui .opblock-tag small { color: var(--zeno-text-muted) !important; font-size: 12px !important; }
+  .swagger-ui .opblock-tag svg { fill: var(--zeno-text-muted) !important; }
+
+  /* Operation blocks */
+  .swagger-ui .opblock {
+    border-radius: 8px !important;
+    border: 1px solid var(--zeno-border) !important;
+    margin: 4px 16px 8px !important;
+    background: var(--zeno-surface) !important;
+    box-shadow: none !important;
+  }
+  .swagger-ui .opblock .opblock-summary {
+    padding: 8px 16px !important;
+    border: none !important;
+  }
+  .swagger-ui .opblock .opblock-summary-method {
+    border-radius: 4px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    min-width: 56px !important;
+    padding: 4px 8px !important;
+    text-align: center !important;
+  }
+  .swagger-ui .opblock .opblock-summary-path,
+  .swagger-ui .opblock .opblock-summary-path a {
+    color: var(--zeno-text) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    font-family: 'JetBrains Mono', monospace !important;
+  }
+  .swagger-ui .opblock .opblock-summary-description {
+    color: var(--zeno-text-muted) !important;
+    font-size: 12px !important;
+  }
+
+  /* Method colors */
+  .swagger-ui .opblock-get { border-left: 3px solid var(--zeno-get) !important; }
+  .swagger-ui .opblock-get .opblock-summary-method { background: var(--zeno-get) !important; }
+  .swagger-ui .opblock-get .opblock-summary { border: none !important; }
+  .swagger-ui .opblock-get { background: rgba(16,185,129,0.04) !important; }
+
+  .swagger-ui .opblock-post { border-left: 3px solid var(--zeno-post) !important; }
+  .swagger-ui .opblock-post .opblock-summary-method { background: var(--zeno-post) !important; }
+  .swagger-ui .opblock-post .opblock-summary { border: none !important; }
+  .swagger-ui .opblock-post { background: rgba(99,102,241,0.04) !important; }
+
+  .swagger-ui .opblock-put { border-left: 3px solid var(--zeno-put) !important; }
+  .swagger-ui .opblock-put .opblock-summary-method { background: var(--zeno-put) !important; }
+  .swagger-ui .opblock-put .opblock-summary { border: none !important; }
+  .swagger-ui .opblock-put { background: rgba(245,158,11,0.04) !important; }
+
+  .swagger-ui .opblock-delete { border-left: 3px solid var(--zeno-delete) !important; }
+  .swagger-ui .opblock-delete .opblock-summary-method { background: var(--zeno-delete) !important; }
+  .swagger-ui .opblock-delete .opblock-summary { border: none !important; }
+  .swagger-ui .opblock-delete { background: rgba(239,68,68,0.04) !important; }
+
+  .swagger-ui .opblock-patch { border-left: 3px solid var(--zeno-patch) !important; }
+  .swagger-ui .opblock-patch .opblock-summary-method { background: var(--zeno-patch) !important; }
+  .swagger-ui .opblock-patch .opblock-summary { border: none !important; }
+  .swagger-ui .opblock-patch { background: rgba(6,182,212,0.04) !important; }
+
+  /* Expanded operation body */
+  .swagger-ui .opblock-body { background: var(--zeno-bg) !important; }
+  .swagger-ui .opblock-body pre,
+  .swagger-ui .opblock-body pre.microlight {
+    background: var(--zeno-elevated) !important;
+    color: var(--zeno-text) !important;
+    border: 1px solid var(--zeno-border) !important;
+    border-radius: 6px !important;
+    font-size: 12px !important;
+    padding: 12px !important;
+  }
+  .swagger-ui .opblock-section-header {
+    background: var(--zeno-surface) !important;
+    border-bottom: 1px solid var(--zeno-border) !important;
+    box-shadow: none !important;
+  }
+  .swagger-ui .opblock-section-header h4,
+  .swagger-ui .opblock-section-header label { color: var(--zeno-text) !important; }
+  .swagger-ui .tab-header .tab-item { color: var(--zeno-text-secondary) !important; }
+  .swagger-ui .tab-header .tab-item.active h4 { color: var(--zeno-text) !important; }
+
+  /* Tables */
+  .swagger-ui table { background: transparent !important; }
+  .swagger-ui table thead tr {
+    background: var(--zeno-surface) !important;
+    border-bottom: 1px solid var(--zeno-border) !important;
+  }
+  .swagger-ui table thead tr th { color: var(--zeno-text-muted) !important; border: none !important; }
+  .swagger-ui table tbody tr { background: transparent !important; }
+  .swagger-ui table tbody tr td {
+    color: var(--zeno-text-secondary) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.04) !important;
+    padding: 8px 12px !important;
+  }
+  .swagger-ui .parameter__name { color: var(--zeno-text) !important; font-weight: 500 !important; }
+  .swagger-ui .parameter__name.required::after { color: var(--zeno-delete) !important; }
+  .swagger-ui .parameter__type { color: var(--zeno-accent-light) !important; font-size: 11px !important; }
+  .swagger-ui .parameter__in { color: var(--zeno-text-muted) !important; font-size: 11px !important; }
+
+  /* Inputs & selects */
+  .swagger-ui input[type=text],
+  .swagger-ui textarea,
+  .swagger-ui select {
+    background: var(--zeno-elevated) !important;
+    border: 1px solid var(--zeno-border) !important;
+    color: var(--zeno-text) !important;
+    border-radius: 6px !important;
+    font-size: 13px !important;
+  }
+  .swagger-ui input:focus, .swagger-ui textarea:focus, .swagger-ui select:focus {
+    border-color: var(--zeno-accent) !important;
+    box-shadow: 0 0 0 2px rgba(99,102,241,0.15) !important;
+    outline: none !important;
+  }
+
+  /* Buttons */
+  .swagger-ui .btn { border-radius: 6px !important; font-weight: 600 !important; font-size: 12px !important; transition: all 0.15s !important; }
+  .swagger-ui .btn.execute {
+    background: linear-gradient(135deg, #6366f1, #4f46e5) !important;
+    border: none !important; color: #fff !important;
+    box-shadow: 0 2px 8px rgba(99,102,241,0.3) !important;
+  }
+  .swagger-ui .btn.execute:hover { box-shadow: 0 4px 16px rgba(99,102,241,0.5) !important; }
+  .swagger-ui .btn.cancel { background: var(--zeno-elevated) !important; color: var(--zeno-text) !important; border: 1px solid var(--zeno-border) !important; }
+  .swagger-ui .btn.authorize {
+    color: var(--zeno-accent-light) !important;
+    border-color: var(--zeno-accent) !important;
+    background: rgba(99,102,241,0.08) !important;
+  }
+
+  /* Models */
+  .swagger-ui .model-box, .swagger-ui section.models {
+    background: var(--zeno-surface) !important;
+    border: 1px solid var(--zeno-border) !important;
+    border-radius: 8px !important;
+  }
+  .swagger-ui section.models h4 { color: var(--zeno-text) !important; border: none !important; }
+  .swagger-ui .model-title { color: var(--zeno-text) !important; }
+  .swagger-ui .model { color: var(--zeno-text-secondary) !important; }
+  .swagger-ui .prop-type { color: var(--zeno-accent-light) !important; }
+  .swagger-ui .prop-format { color: var(--zeno-text-muted) !important; }
+
+  /* Response */
+  .swagger-ui .responses-inner { background: transparent !important; }
+  .swagger-ui .response-col_status { color: var(--zeno-text) !important; font-weight: 600 !important; }
+  .swagger-ui .response-col_description { color: var(--zeno-text-secondary) !important; }
+  .swagger-ui .responses-table thead td { color: var(--zeno-text-muted) !important; }
+
+  /* Authorize modal */
+  .swagger-ui .dialog-ux .modal-ux {
+    background: var(--zeno-surface) !important;
+    border: 1px solid var(--zeno-border) !important;
+    border-radius: 12px !important;
+  }
+  .swagger-ui .dialog-ux .modal-ux-header { border-bottom: 1px solid var(--zeno-border) !important; }
+  .swagger-ui .dialog-ux .modal-ux-header h3 { color: var(--zeno-text) !important; }
+  .swagger-ui .dialog-ux .modal-ux-content p { color: var(--zeno-text-secondary) !important; }
+
+  /* Misc */
+  .swagger-ui .markdown p, .swagger-ui .markdown li { color: var(--zeno-text-secondary) !important; }
+  .swagger-ui svg:not(:root) { fill: var(--zeno-text-muted); }
+  .swagger-ui .arrow { fill: var(--zeno-text-muted) !important; }
+  .swagger-ui select option { background: var(--zeno-surface); color: var(--zeno-text); }
+  .swagger-ui .wrapper { max-width: 100% !important; padding: 0 24px !important; }
+  .swagger-ui .loading-container { background: var(--zeno-bg) !important; }
+  .swagger-ui .highlight-code > .microlight { background: var(--zeno-elevated) !important; }
+  .swagger-ui .curl-command .copy-to-clipboard { background: var(--zeno-elevated) !important; border: 1px solid var(--zeno-border) !important; }
+
+  /* Responsive: collapse sidebar on small screens */
+  @media (max-width: 768px) {
+    .zeno-sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="zeno-layout">
+  <!-- Sidebar -->
+  <aside class="zeno-sidebar">
+    <div class="zeno-sidebar-header">
+      <div class="zeno-sidebar-brand">
+        <div class="zeno-sidebar-logo">Z</div>
+        <h1>Zeno <span>API</span></h1>
+      </div>
+      <div class="zeno-sidebar-stats">
+        <div class="zeno-stat"><span class="n" id="stat-endpoints">—</span> endpoints</div>
+        <div class="zeno-stat"><span class="n" id="stat-tags">—</span> modules</div>
+      </div>
+      <div class="zeno-search-wrap">
+        <svg class="zeno-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="zeno-search" id="tag-search" type="text" placeholder="Rechercher un module ou endpoint..." autocomplete="off">
+        <span class="zeno-search-shortcut">/</span>
+      </div>
+    </div>
+    <div class="zeno-tags" id="tag-list">
+      <!-- Populated by JS -->
+    </div>
+    <div class="zeno-sidebar-links">
+      <a href="/">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Site
+      </a>
+      <a href="/app/">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+        App
+      </a>
+      <a href="https://github.com/EpitechAfrik/Zeno" target="_blank" rel="noopener">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub
+      </a>
+      <a href="/api/docs/swagger.json" target="_blank">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        JSON
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="zeno-main" id="swagger-main">
+    <div id="swagger-ui"></div>
+  </main>
+</div>
+
+<script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+<script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-standalone-preset.js"></script>
+<script>
+// Tag grouping by domain
+const TAG_GROUPS = {
+  'Authentification': ['Auth', 'Permissions'],
+  'Utilisateurs': ['Users', 'Parents', 'Alumni'],
+  'Pedagogie': ['Students', 'Promotions', 'Modules', 'Cursus', 'Grades', 'Quizzes', 'Planning'],
+  'Admissions': ['Candidates', 'Campaigns', 'Forms'],
+  'Vie Campus': ['Events', 'Attendance', 'Rooms', 'Buildings', 'Inventory'],
+  'Finance': ['Payments', 'Installments', 'Contracts'],
+  'Carriere': ['Career'],
+  'Communication': ['Email', 'WhatsApp', 'Chat'],
+  'Documents': ['Documents', 'Folders', 'DocuSeal'],
+  'Marketing': ['Analytics', 'Campaigns'],
+  'Systeme': ['Settings', 'Webhooks', 'Monitoring'],
+};
+
+const ui = SwaggerUIBundle({
+  url: '/api/docs/swagger.json',
+  dom_id: '#swagger-ui',
+  deepLinking: true,
+  presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+  layout: 'StandaloneLayout',
+  defaultModelsExpandDepth: 0,
+  docExpansion: 'none',
+  tagsSorter: 'alpha',
+  operationsSorter: 'alpha',
+  onComplete: () => buildSidebar()
+});
+
+async function buildSidebar() {
+  // Wait a tick for Swagger UI to render tags
+  await new Promise(r => setTimeout(r, 300));
+
+  // Count endpoints from spec JSON (DOM has none when docExpansion:'none')
+  let specCounts = {};
+  try {
+    const spec = await fetch('/api/docs/swagger.json').then(r => r.json());
+    const httpMethods = ['get','post','put','delete','patch','options','head','trace'];
+    for (const [, pathItem] of Object.entries(spec.paths || {})) {
+      for (const method of httpMethods) {
+        const op = pathItem[method];
+        if (op && op.tags) op.tags.forEach(t => { specCounts[t] = (specCounts[t] || 0) + 1; });
+      }
+    }
+  } catch(e) { console.warn('Failed to fetch spec counts', e); }
+
+  const tagSections = document.querySelectorAll('.opblock-tag-section');
+  const tagData = {};
+
+  tagSections.forEach(section => {
+    const tagEl = section.querySelector('.opblock-tag');
+    if (!tagEl) return;
+    const tagId = tagEl.getAttribute('id') || '';
+    const name = tagId.replace('operations-tag-', '').replace(/-/g, ' ');
+    const realName = tagEl.querySelector('a')?.textContent?.trim()
+      || tagEl.childNodes[0]?.textContent?.trim()
+      || name;
+    const count = specCounts[realName] || section.querySelectorAll('.opblock').length;
+    tagData[realName] = { id: tagId, count, el: tagEl };
+  });
+
+  // Stats
+  const totalEndpoints = Object.values(specCounts).reduce((s, n) => s + n, 0);
+  document.getElementById('stat-endpoints').textContent = totalEndpoints;
+  document.getElementById('stat-tags').textContent = Object.keys(tagData).length;
+
+    // Build grouped sidebar
+    const list = document.getElementById('tag-list');
+    list.innerHTML = '';
+
+    function createTagItem(name, data) {
+      const item = document.createElement('div');
+      item.className = 'zeno-tag';
+      item.dataset.tag = name;
+      item.dataset.id = data.id;
+      for (const [group, tags] of Object.entries(TAG_GROUPS)) {
+        if (tags.includes(name)) { item.dataset.group = group; break; }
+      }
+      if (!item.dataset.group) item.dataset.group = 'Autres';
+      item.innerHTML = `
+        <span class="zeno-tag-name">${name}</span>
+        <span class="zeno-tag-count">${data.count}</span>
+      `;
+      item.addEventListener('click', () => {
+        filterToTags([name]);
+        document.querySelectorAll('.zeno-tag').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.zeno-group-label').forEach(g => g.classList.remove('active'));
+        item.classList.add('active');
+      });
+      return item;
+    }
+
+    const usedTags = new Set();
+
+    for (const [group, tags] of Object.entries(TAG_GROUPS)) {
+      const matchingTags = tags.filter(t => tagData[t]);
+      if (matchingTags.length === 0) continue;
+
+      const label = document.createElement('div');
+      label.className = 'zeno-group-label';
+      label.textContent = group;
+      label.dataset.group = group;
+      list.appendChild(label);
+
+      matchingTags.forEach(t => {
+        usedTags.add(t);
+        list.appendChild(createTagItem(t, tagData[t]));
+      });
+    }
+
+    // Ungrouped tags
+    const ungrouped = Object.keys(tagData).filter(t => !usedTags.has(t));
+    if (ungrouped.length > 0) {
+      const label = document.createElement('div');
+      label.className = 'zeno-group-label';
+      label.textContent = 'Autres';
+      label.dataset.group = 'Autres';
+      list.appendChild(label);
+      ungrouped.forEach(t => list.appendChild(createTagItem(t, tagData[t])));
+    }
+
+    // Add "Show all" button at the top of the tag list
+    const showAllBtn = document.createElement('div');
+    showAllBtn.className = 'zeno-show-all hidden';
+    showAllBtn.innerHTML = '← Tous les modules';
+    showAllBtn.addEventListener('click', () => showAllTags());
+    list.insertBefore(showAllBtn, list.firstChild);
+
+    // Filter: show only selected tag(s) in main content
+    let activeFilter = null; // null = show all
+
+    function showAllTags() {
+      activeFilter = null;
+      tagSections.forEach(s => s.style.display = '');
+      document.querySelectorAll('.zeno-tag').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.zeno-group-label').forEach(g => g.classList.remove('active'));
+      showAllBtn.classList.add('hidden');
+      // Scroll main to top
+      document.getElementById('swagger-main').scrollTop = 0;
+    }
+
+    function filterToTags(tagNames) {
+      activeFilter = tagNames;
+      tagSections.forEach(section => {
+        const tagEl = section.querySelector('.opblock-tag');
+        if (!tagEl) return;
+        const tagId = tagEl.getAttribute('id') || '';
+        const realName = tagEl.querySelector('a')?.textContent?.trim()
+          || tagEl.childNodes[0]?.textContent?.trim() || '';
+        const visible = tagNames.includes(realName);
+        section.style.display = visible ? '' : 'none';
+        // Auto-expand visible tags
+        if (visible) {
+          const isCollapsed = !section.querySelector('.operation-tag-content');
+          if (isCollapsed) tagEl.click();
+        }
+      });
+      showAllBtn.classList.remove('hidden');
+      document.getElementById('swagger-main').scrollTop = 0;
+    }
+
+    // Make group labels clickable — show all tags in that group
+    list.querySelectorAll('.zeno-group-label').forEach(label => {
+      label.addEventListener('click', () => {
+        const group = label.dataset.group;
+        const groupTags = TAG_GROUPS[group] || [];
+        const matchingNames = groupTags.filter(t => tagData[t]);
+        if (matchingNames.length === 0) return;
+        filterToTags(matchingNames);
+        // Highlight
+        document.querySelectorAll('.zeno-tag').forEach(t => {
+          t.classList.toggle('active', matchingNames.includes(t.dataset.tag));
+        });
+        document.querySelectorAll('.zeno-group-label').forEach(g => g.classList.remove('active'));
+        label.classList.add('active');
+      });
+    });
+
+    // Search
+    const searchInput = document.getElementById('tag-search');
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.toLowerCase().trim();
+      const items = list.querySelectorAll('.zeno-tag');
+      const groups = list.querySelectorAll('.zeno-group-label');
+      let anyVisible = false;
+      const visibleGroups = new Set();
+
+      items.forEach(item => {
+        const name = item.dataset.tag.toLowerCase();
+        const match = !q || name.includes(q);
+        item.classList.toggle('zeno-tag-hidden', !match);
+        if (match) {
+          anyVisible = true;
+          visibleGroups.add(item.dataset.group);
+        }
+      });
+
+      groups.forEach(g => {
+        g.style.display = visibleGroups.has(g.dataset.group) ? '' : 'none';
+      });
+
+      // Also filter Swagger UI operations by path
+      if (q.startsWith('/') || q.includes('/')) {
+        filterSwaggerByPath(q);
+      }
+    });
+
+    // Keyboard shortcut: "/" to focus search
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+      if (e.key === 'Escape') {
+        searchInput.value = '';
+        searchInput.dispatchEvent(new Event('input'));
+        searchInput.blur();
+        showAllTags();
+      }
+    });
+
+    // Scroll spy: highlight active tag (only when no filter active)
+    const mainEl = document.getElementById('swagger-main');
+    const observer = new IntersectionObserver(entries => {
+      if (activeFilter) return; // Skip scroll spy when filtering
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          document.querySelectorAll('.zeno-tag').forEach(t => t.classList.remove('active'));
+          const active = document.querySelector(`.zeno-tag[data-id="${id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { root: mainEl, threshold: 0.1, rootMargin: '-80px 0px -80% 0px' });
+
+    tagSections.forEach(section => {
+      const tagEl = section.querySelector('.opblock-tag');
+      if (tagEl) observer.observe(tagEl);
+    });
+
+}
+
+// Dev mode: adapt /app link to point to Vite dev server
+if (window.location.port === '3001') {
+  const appLink = document.querySelector('.zeno-sidebar-links a[href="/app/"]');
+  if (appLink) appLink.href = 'http://localhost:5173/app/';
+}
+
+function filterSwaggerByPath(q) {
+  document.querySelectorAll('.opblock').forEach(op => {
+    const path = op.querySelector('.opblock-summary-path')?.textContent?.toLowerCase() || '';
+    op.style.display = path.includes(q) ? '' : 'none';
+  });
+}
+</script>
+</body></html>

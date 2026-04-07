@@ -1,0 +1,182 @@
+{
+  "meta": {
+    "title": "Zeno — L'OS de votre campus",
+    "version": "2.0.0",
+    "lastUpdated": "2026-03-29"
+  },
+  "stats": [
+    { "value": "196K", "label": "Lignes de code" },
+    { "value": "20", "label": "Modules" },
+    { "value": "390", "label": "Commits" },
+    { "value": "290+", "label": "Features" },
+    { "value": "81", "label": "Jours de dev" },
+    { "value": "6", "label": "Portails" }
+  ],
+  "hero": {
+    "badge": "En production — déployé sur 2 campus",
+    "titleLine1": "Votre campus mérite",
+    "titleGradient": "son propre système nerveux.",
+    "subtitle": "Zeno est le Campus Operating System open-source conçu pour les écoles qui refusent de bricoler entre 12 outils. Admissions, pédagogie, finance, communication — tout vit dans une seule plateforme.",
+    "punch": "Pas un template. Pas un fork. <strong>Un système construit depuis zéro</strong>, en 81 jours, avec l'obsession de remplacer chaque SaaS par une brique maîtrisée.",
+    "avatars": [
+      { "initials": "FB", "bg": "linear-gradient(135deg,var(--accent),#4f46e5)" },
+      { "initials": "AI", "bg": "linear-gradient(135deg,var(--cyan),#0891b2)" },
+      { "initials": "ZN", "bg": "linear-gradient(135deg,var(--green),#059669)" }
+    ],
+    "proofItems": ["530+ utilisateurs actifs", "2 campus en production", "0 licence propriétaire"]
+  },
+  "features": {
+    "tag": "Couverture fonctionnelle",
+    "title": "On ne gère pas une école.<br><span class=\"gradient\">On orchestre un campus.</span>",
+    "subtitle": "18 modules. Une seule plateforme. Chaque feature existe parce qu'un problème réel l'exigeait — pas parce qu'un commercial l'a vendue.",
+    "tabs": ["Recruter", "Former", "Piloter", "Connecter"],
+    "manifesto": "<strong>20 modules. 290+ features. 1 seul login.</strong><br>Chaque module partage la même base de données, les mêmes permissions, les mêmes composants. Ajouter un module, c'est 1 à 3 jours de travail — pas un nouvel abonnement SaaS.",
+    "domains": [
+      {
+        "num": "01", "title": "Recruter",
+        "tagline": "Du premier clic publicitaire à la poignée de main le jour de la rentrée — zéro candidat perdu en route, zéro lead oublié dans un tableur.",
+        "items": [
+          { "ic": "ic-purple", "svg": "grid", "t": "Admissions & Pipeline", "h": "Plus aucun candidat ne tombe entre les mailles du filet.", "d": "Pipeline Kanban temps réel, scoring par points, campagnes marketing, créneaux d'entretien, templates de process, analytics conversion. Le portail candidat gère la preinscription en self-service — suivi sur 24 semaines.", "b": "18 pages &middot; 6 API routes" },
+          { "ic": "ic-blue", "svg": "chart", "t": "Marketing Intelligence", "h": "Chaque euro dépense, chaque clic — trace jusqu'a l'inscription.", "d": "Dashboard KPIs, Google Analytics 4 Data API, Metricool (Instagram, Facebook, LinkedIn, TikTok, YouTube, Google Business), UTM builder, funnels de conversion, journey candidat cross-canal, scoring triggers.", "b": "10 pages &middot; 5 API routes" },
+          { "ic": "ic-cyan", "svg": "check-square", "t": "Quiz & Evaluations", "h": "Fini Coderbyte à 50&#8364;/mois — les tests, c'est natif.", "d": "Banque de questions, quiz chronométrés (QCM, texte libre), passage intégré dans le portail candidat, correction automatique, scores remontés dans la fiche candidat. Import de questions en masse.", "b": "5 pages &middot; 2 API routes" },
+          { "ic": "ic-green", "svg": "form", "t": "Form Builder", "h": "Formulaires sur mesure, sans coder une seule ligne.", "d": "Editeur visuel drag & drop, 12 types de champs, multi-step avec stepper, mode Typeform, logique conditionnelle, React Flow pour visualiser la structure. Quiz integre, scores automatiques, exports. Remplace Formbricks.", "b": "8 pages &middot; 3 API routes" },
+          { "ic": "ic-amber", "svg": "automation", "t": "Automations & Workflows", "h": "9 actions, 8 triggers, zero intervention manuelle.", "d": "Workflow builder visuel, BullMQ pour la fiabilite, emails + WhatsApp + taches + webhooks + mise a jour de statut + conditions. Scheduler avec date_reached et time_elapsed. Bull Board pour le monitoring.", "b": "6 pages &middot; 4 API routes" },
+          { "ic": "ic-red", "svg": "users", "t": "Personas & Sequences", "h": "Chaque profil a son parcours, chaque parcours est automatisable.", "d": "Personas editables avec sequences d'engagement, rapport de faisabilite automatisation, generation de workflows depuis les personas, attribution automatique sur les candidats entrants.", "b": "1 page &middot; 2 API routes" }
+        ]
+      },
+      {
+        "num": "02", "title": "Former",
+        "tagline": "Chaque jour compte, chaque étudiant aussi. De la première piscine au dernier projet — tout est tracé, noté, suivi.",
+        "items": [
+          { "ic": "ic-green", "svg": "school", "t": "Pédagogie", "h": "45 pages parce que former, c'est le cœur du métier.", "d": "Étudiants, promotions, cursus, modules, enseignants (évaluations, interventions), 6 systèmes de notation dont grille compétences Epitech, présences, perdiem, carnet pédagogique, sanctions, convocations, alertes.", "b": "45+ pages &middot; 12 API routes" },
+          { "ic": "ic-red", "svg": "alert", "t": "Conseils & Disciplinaire", "h": "Du signalement à la résolution, tout est tracé.", "d": "Conseils de classe avec PV et évaluations, conseils disciplinaires avec gestion d'incidents, formulaires de convocation, suivi des décisions et sanctions, workflow complet.", "b": "6 pages &middot; 2 API routes" },
+          { "ic": "ic-blue", "svg": "calendar", "t": "Planning & Projets", "h": "Le Gantt qui ne fait pas peur.", "d": "Planning académique (calendrier + Gantt), retro-planning avec templates éditables, suivi de projets étudiants, dashboard équipe, import CSV/JSON, vues table/kanban/gantt.", "b": "13 pages &middot; 3 API routes" },
+          { "ic": "ic-green", "svg": "globe", "t": "Portails self-service", "h": "Zero appel au secrétariat — les réponses sont déjà la.", "d": "4 portails dédiés (candidat, étudiant, parent, partenaire) — chacun avec 8-9 sections : notes, assiduité, EDT, documents, paiements, messagerie, événements, rendez-vous.", "b": "36 pages &middot; 4 API dédiées" }
+        ]
+      },
+      {
+        "num": "03", "title": "Piloter",
+        "tagline": "Les données parlent. On leur donne un micro, un dashboard et un bouton d'export.",
+        "items": [
+          { "ic": "ic-amber", "svg": "dollar", "t": "Finance", "h": "Chaque franc CFA, chaque échéance, chaque relance.", "d": "Paiements, échéanciers par étudiant, validation workflow multi-niveaux, tableau de bord financier, import CSV, détail frais de scolarité, suivi des versements, relances automatiques.", "b": "8 pages &middot; 2 API routes" },
+          { "ic": "ic-purple", "svg": "users2", "t": "CRM & Documents", "h": "Un contact = une fiche. Un template = un clic. Une signature = DocuSeal.", "d": "Contacts unifiés, explorateur de fichiers, templates email/SMS/WhatsApp, builder PDF visuel, signature électronique DocuSeal, workflow de validation, formulaires dynamiques (Forms Manager).", "b": "15 pages &middot; 5 API routes" },
+          { "ic": "ic-cyan", "svg": "home", "t": "Campus & Événements", "h": "JPO, hackathons, salles — le campus vit dans Zeno.", "d": "Événements avec inscriptions et audience targeting, gestion des salles (conflits, taux d'occupation), bâtiments, inventaire et actifs, checklists logistiques.", "b": "12 pages &middot; 4 API routes" },
+          { "ic": "ic-red", "svg": "bar-chart", "t": "Analytics & Reporting", "h": "Le tableau de bord qui fait dire « ah, maintenant je comprends ».", "d": "Dashboard GA4 dynamique, journey candidat cross-canal, analytics pédagogiques (taux réussite, assiduité, décrochage), reporting multi-module, export Excel/PDF.", "b": "6 pages &middot; 3 API routes" },
+          { "ic": "ic-purple", "svg": "shield", "t": "Administration & Sécurité", "h": "Permify + Docker + rate-limiting = on dort tranquille.", "d": "Roles et permissions ReBAC, gestion des équipes et utilisateurs, import/export config-driven pour toutes les entités, monitoring Docker (Dozzle), brute-force protection.", "b": "13 pages &middot; 5 API routes" }
+        ]
+      },
+      {
+        "num": "04", "title": "Connecter",
+        "tagline": "Zero email perdu, zéro parent oublie, zéro WhatsApp perso. Toutes les conversations passent par un seul canal — Zeno.",
+        "items": [
+          { "ic": "ic-cyan", "svg": "mail", "t": "Communication multi-canal", "h": "3 providers email, WhatsApp Cloud API, et aucun message perdu.", "d": "Sarbacane, Resend, Mailchimp avec routage par équipe. WhatsApp Cloud API (utility + marketing + service), templates dynamiques, envoi groupe par promo, tracking ouvertures/clics.", "b": "4 services &middot; 6 webhook routes" },
+          { "ic": "ic-green", "svg": "message", "t": "Messagerie interne", "h": "Remplace les groupes WhatsApp perso — enfin.", "d": "Messages unifiés entre staff, étudiants et parents. Conversations par équipe (admissions, pédagogie, parent-central), notifications temps réel, historique complet.", "b": "3 pages &middot; 2 API routes" },
+          { "ic": "ic-amber", "svg": "trophy", "t": "Carriere & Alumni", "h": "Le diplôme n'est pas la fin, c'est le début du réseau.", "d": "Centre carrière avec offres d'emploi et stages, pipeline de candidatures, réseau alumni, système de badges, suivi post-diplôme, évaluations entreprises.", "b": "8 pages &middot; 2 API routes" },
+          { "ic": "ic-purple", "svg": "download", "t": "Import & Intégration", "h": "CSV, JSON, Excel — tout rentre, rien ne se perd.", "d": "Import générique pour toutes les entités, mapping intelligent des colonnes, detection des doublons, preview avant validation, historique des imports.", "b": "4 pages &middot; 1 API route" }
+        ]
+      }
+    ]
+  },
+  "gallery": {
+    "slides": [
+      { "img": "screens/login.png", "alt": "Page de connexion Zeno", "cat": "candidat", "catLabel": "Portails", "title": "Tout commence ici", "desc": "Connexion multi-portails : candidat, étudiant, parent, équipe Epitech. OAuth Google + Microsoft — zéro mot de passe.", "hl": "OAuth Google + Microsoft — zéro friction" },
+      { "img": "screens/portail-candidat-dashboard.png", "alt": "Dashboard candidat", "cat": "candidat", "catLabel": "Portail candidat", "title": "Dashboard candidat", "desc": "Progression en temps réel : formulaire, tests, documents, validation. Le candidat suit chaque étape en autonomie.", "hl": "Self-service — zéro intervention staff" },
+      { "img": "screens/pipeline-admissions.png", "alt": "Pipeline admissions", "cat": "staff", "catLabel": "Côté staff", "title": "Pipeline admissions", "desc": "L'équipe admissions voit les candidats arriver en temps réel dans le pipeline Kanban. Fini les Google Sheets.", "hl": "Remplace Excel, Google Sheets et les post-its" },
+      { "img": "screens/candidat-parcours.png", "alt": "Fiche candidat — parcours", "cat": "staff", "catLabel": "Côté staff", "title": "Journal du parcours candidat", "desc": "Timeline complète : candidature, documents, quiz, formulaire, sessions portail. Filtres par canal.", "hl": null },
+      { "img": "screens/dashboard-pedagogique.png", "alt": "Dashboard pédagogique", "cat": "staff", "catLabel": "Côté staff", "title": "Tableau de bord pédagogique", "desc": "Effectifs par année, filtres par promotion et cursus, export CSV.", "hl": null },
+      { "img": "screens/assiduite-semaine.png", "alt": "Assiduité — vue semaine", "cat": "staff", "catLabel": "Côté staff", "title": "Suivi d'assiduité", "desc": "Vue hebdomadaire avec cercles colorés : présent, absent, retard, excusé.", "hl": null },
+      { "img": "screens/assiduite-mois.png", "alt": "Assiduité — vue mensuelle", "cat": "staff", "catLabel": "Côté staff", "title": "Assiduité mensuelle", "desc": "Pourcentages de présence par étudiant sur un mois complet.", "hl": "Détection de patterns" },
+      { "img": "screens/evenements-calendrier.png", "alt": "Calendrier campus", "cat": "campus", "catLabel": "Vie campus", "title": "Calendrier événements", "desc": "Vue mensuelle : ateliers, Job Fair, Career Day, BDE. Liste détaillée par type.", "hl": null },
+      { "img": "screens/evenement-audience.png", "alt": "Ciblage d'audience", "cat": "campus", "catLabel": "Vie campus", "title": "Ciblage d'audience", "desc": "Sélection par type de contact, prévisualisation, inscriptions avec approbation.", "hl": null },
+      { "img": "screens/email-automation.png", "alt": "Automation workflow", "cat": "campus", "catLabel": "Marketing", "title": "Workflows automatisés", "desc": "Éditeur visuel : déclencheur → conditions → email → WhatsApp → scoring.", "hl": "Scoring + séquences automatisées" },
+      { "img": "screens/social-seo.png", "alt": "Social et SEO", "cat": "campus", "catLabel": "Marketing", "title": "Social & SEO", "desc": "Données Metricool : followers, reach par plateforme, top posts.", "hl": null },
+      { "img": "screens/pdf-builder.png", "alt": "PDF Template Builder", "cat": "campus", "catLabel": "Outils", "title": "PDF Template Builder", "desc": "Mapping visuel de champs CRM sur documents PDF avec DocuSeal.", "hl": "Contrats auto-générés" },
+      { "img": "screens/template-builder.png", "alt": "Éditeur de templates", "cat": "campus", "catLabel": "Outils", "title": "Éditeur de templates", "desc": "Variables dynamiques par catégorie avec aperçu temps réel.", "hl": null },
+      { "img": "screens/utm-builder.png", "alt": "UTM Builder", "cat": "campus", "catLabel": "Marketing", "title": "UTM Builder + QR Code", "desc": "Presets rapides, décomposition par couleur, QR code intégré.", "hl": null }
+    ],
+    "extraScreens": []
+  },
+  "integrations": {
+    "production": [
+      { "name": "Sarbacane", "type": "Campagnes + transactionnel", "status": "API + Webhooks", "url": "https://www.sarbacane.com", "fav": "sarbacane.com" },
+      { "name": "Resend", "type": "Email transactionnel + fallback", "status": "API + Webhooks", "url": "https://resend.com", "fav": "resend.com" },
+      { "name": "Mailchimp", "type": "Email marketing bulk", "status": "API", "url": "https://mailchimp.com", "fav": "mailchimp.com" },
+      { "name": "WhatsApp Cloud API", "type": "Templates + media", "status": "API + Webhooks", "url": "https://business.whatsapp.com", "fav": "whatsapp.com" },
+      { "name": "Google Analytics 4", "type": "Analytics site web", "status": "GA4 Data API", "url": "https://analytics.google.com", "fav": "analytics.google.com" },
+      { "name": "Metricool", "type": "Social media + SEO", "status": "API", "url": "https://metricool.com", "fav": "metricool.com" },
+      { "name": "DocuSeal", "type": "Signature électronique", "status": "API + Webhooks", "url": "https://www.docuseal.co", "fav": "docuseal.co" },
+      { "name": "MinIO (S3)", "type": "Stockage fichiers", "status": "S3 API", "url": "https://min.io", "fav": "min.io" },
+      { "name": "Google OAuth", "type": "Authentification SSO", "status": "OAuth 2.0", "url": "https://console.cloud.google.com", "fav": "google.com" },
+      { "name": "Microsoft OAuth", "type": "Authentification SSO", "status": "OAuth 2.0", "url": "https://entra.microsoft.com", "fav": "microsoft.com" },
+      { "name": "Permify", "type": "Authorization ReBAC", "status": "gRPC", "url": "https://permify.co", "fav": "permify.co" },
+      { "name": "Dozzle", "type": "Monitoring logs Docker", "status": "Docker sidecar", "url": "https://dozzle.dev", "fav": "dozzle.dev" }
+    ],
+    "external": [
+      { "name": "Metricool", "type": "Programmation posts RS", "status": "Externe + API", "url": "https://metricool.com", "fav": "metricool.com" },
+      { "name": "Canva Pro", "type": "Design visuels", "status": "Standalone", "url": "https://www.canva.com", "fav": "canva.com" },
+      { "name": "Meta Ads Manager", "type": "Campagnes pub", "status": "UTM → Zeno", "url": "https://business.facebook.com/adsmanager", "fav": "facebook.com" },
+      { "name": "Google Search Console", "type": "SEO / positions", "status": "Parallele", "url": "https://search.google.com/search-console", "fav": "search.google.com/search-console" },
+      { "name": "Notion", "type": "Wiki interne", "status": "Standalone", "url": "https://www.notion.so", "fav": "notion.so" },
+      { "name": "Teams", "type": "Communication interne", "status": "Webhook possible", "url": "https://teams.microsoft.com", "fav": "teams.microsoft.com" },
+      { "name": "Mentimeter", "type": "Q&A live", "status": "Standalone", "url": "https://www.mentimeter.com", "fav": "mentimeter.com" },
+      { "name": "Google Alerts", "type": "Veille e-reputation", "status": "Standalone", "url": "https://www.google.com/alerts", "fav": "google.com/alerts" }
+    ]
+  },
+  "architecture": {
+    "story": "Imaginez : la direction vous demande de <strong>gerer les contrats du staff</strong>. Dans un monde SaaS, ca veut dire : evaluer 5 outils, negocier, migrer, former. Avec Zeno, c'est <em>3 fichiers</em>. Le dataset, la fiche detail, le formulaire. Le stockage, la signature, les permissions, les notifications — <strong>tout est déjà la</strong>.",
+    "pipeline": [
+      { "num": "1", "title": "Le besoin", "desc": "« On veut gerer les contrats RH »", "bg": "linear-gradient(135deg, var(--accent), #4f46e5)" },
+      { "num": "2", "title": "Le config", "desc": "Un fichier dataset.config.js", "bg": "linear-gradient(135deg, var(--accent), var(--cyan))" },
+      { "num": "3", "title": "Les pages", "desc": "Détail + Form en JSX", "bg": "linear-gradient(135deg, var(--cyan), #0891b2)" },
+      { "num": "4", "title": "Les briques", "desc": "DocuSeal, MinIO, Permify...", "bg": "linear-gradient(135deg, #0891b2, var(--green))" },
+      { "num": "check", "title": "En prod", "desc": "Visible par toute l'équipe", "bg": "linear-gradient(135deg, var(--green), #059669)" }
+    ],
+    "bricks": [
+      { "color": "var(--accent)", "label": "Dataset Engine" },
+      { "color": "var(--cyan)", "label": "Recherche + Filtres" },
+      { "color": "var(--green)", "label": "Permissions Permify" },
+      { "color": "var(--amber)", "label": "Stockage MinIO" },
+      { "color": "var(--red)", "label": "Signature DocuSeal" },
+      { "color": "var(--accent2)", "label": "Templates PDF" },
+      { "color": "var(--cyan)", "label": "Portails" },
+      { "color": "var(--green)", "label": "Export CSV/PDF" },
+      { "color": "var(--amber)", "label": "Notifications" },
+      { "color": "var(--accent)", "label": "API REST auto" },
+      { "color": "var(--red)", "label": "Chat Socket.io" },
+      { "color": "var(--cyan)", "label": "URL State Hooks" }
+    ],
+    "upcoming": [
+      { "title": "Contrats RH", "desc": "Signature DocuSeal, archivage MinIO, historique par employe.", "time": "~2-3 jours" },
+      { "title": "Conges & Absences", "desc": "Workflow de validation, calendrier équipe, soldes temps réel.", "time": "~2-3 jours" },
+      { "title": "Fiches de paie", "desc": "Upload PDF, consultation portail employe, lien contrat.", "time": "~2 jours" },
+      { "title": "Tickets maintenance", "desc": "Kanban par salle/batiment, photos, notifications auto.", "time": "~1-2 jours" },
+      { "title": "Bourses & Aides", "desc": "Demande → validation → impact échéancier automatique.", "time": "~2 jours" },
+      { "title": "Centre de notifications", "desc": "Feed in-app, preferences par canal, dispatch email + push.", "time": "~3-4 jours" }
+    ]
+  },
+  "limits": [
+    { "title": "✓ Moteur de triggers — Résolu", "desc": "9 actions (email, WhatsApp, tâches, webhooks, conditions...) et 8 triggers (statut, formulaire, paiement, date...) en production. BullMQ pour la fiabilité, Bull Board pour le monitoring.", "resolved": true },
+    { "title": "✓ Automations visuelles — Résolu", "desc": "Builder visuel no-code : trigger + actions en drag & drop, conditions, branchements, form builder avec 12 types de champs, React Flow pour visualiser la logique. Zéro code requis.", "resolved": true },
+    { "title": "SMS non intégré", "desc": "L'architecture d'envoi est prête (action dans l'automation builder) mais aucun fournisseur SMS n'a encore été choisi. En attente de sélection du prestataire Afrique.", "resolved": false },
+    { "title": "Multi-campus en cours", "desc": "Zeno est actuellement mono-marque multi-bâtiments (2 campus : Cotonou, Abidjan). La vision cible est une federation d'instances (une par marque, socle commun open-source) pour consolider les données d'un groupe scolaire comme AEIG ou IONIS.", "resolved": false },
+    { "title": "Dashboards non personnalisables", "desc": "Les tableaux de bord sont pre-construits. Les utilisateurs ne peuvent pas creer leurs propres vues ou requêtes.", "resolved": false },
+    { "title": "Dependance équipe interne", "desc": "Toute évolution ou correction nécessite l'équipe de développement interne. Pas de communauté externe ni de support tiers.", "resolved": false },
+    { "title": "Prise de RDV portail non implémentée", "desc": "Les créneaux d'interview existent côté admin, mais la prise de RDV self-service sur les portails est à développer (~3-5j).", "resolved": false },
+    { "title": "Sync calendrier absente", "desc": "Pas de synchronisation Google Calendar / Outlook. Les plannings et RDV restent dans Zeno uniquement.", "resolved": false }
+  ],
+  "roadmap": [
+    { "effort": "done", "title": "Moteur de triggers + Automations", "desc": "9 actions, 8 triggers, BullMQ, Form Builder, Surveys — tout deployé en production." },
+    { "effort": "3-5j", "title": "Module prise de RDV portails", "desc": "Self-service sur portails candidat, partenaire, étudiant." },
+    { "effort": "2j", "title": "Scoring décrochage", "desc": "Absences + inactivité → alertes VERT/ORANGE/ROUGE avec notifications." },
+    { "effort": "2j", "title": "Dashboard complétion onboarding", "desc": "Taux de complétion en temps réel : docs signés, comptes activés, formulaires remplis." },
+    { "effort": "2j", "title": "Pipeline Partners B2B", "desc": "Pipeline dédié partenaires avec KPIs et suivi." },
+    { "effort": "1.5j", "title": "Champs prescripteur + referralCode", "desc": "Tracking prescripteurs et parrainage sur le modèle Candidate." },
+    { "effort": "1j", "title": "Check-in digital événements", "desc": "QR code → MAJ statut « present »." },
+    { "effort": "1j", "title": "Stats par événement", "desc": "Inscrits, presents, convertis par événement." },
+    { "effort": "1-2j", "title": "Intégration SMS API Afrique", "desc": "Connexion à un fournisseur SMS local pour envoi automatisé." }
+  ],
+  "footer": {
+    "tagline": "Zeno — 196K lignes &middot; 390 commits &middot; 20 modules &middot; 530+ étudiants &middot; 81 jours &middot; 29 mars 2026",
+    "source": "Source : <code>git log</code> + <code>wc -l src/**</code> &middot; Chaque chiffré est vérifiable dans le code source"
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    // ===== 🐳 DOCKER STACK =====
+    {
+      "label": "🐳 Start Docker Stack",
+      "type": "shell",
+      "command": "make up",
+      "group": "build",
+      "detail": "Start all Docker services (Traefik, MongoDB, Redis, MinIO, etc.)",
+      "presentation": { "echo": true, "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "🛑 Stop Docker Stack",
+      "type": "shell",
+      "command": "make down",
+      "group": "build",
+      "detail": "Stop all Docker services (data preserved)",
+      "presentation": { "echo": true, "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "🔄 Restart Stack",
+      "type": "shell",
+      "command": "make restart",
+      "group": "build",
+      "detail": "Restart all Docker services",
+      "presentation": { "echo": true, "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "📋 Stack Status",
+      "type": "shell",
+      "command": "make status",
+      "group": "test",
+      "detail": "Show status of all Docker services",
+      "presentation": { "echo": true, "reveal": "always", "focus": true, "panel": "shared" }
+    },
+    {
+      "label": "📜 Docker Logs (All)",
+      "type": "shell",
+      "command": "make logs",
+      "group": "test",
+      "detail": "Stream logs from all Docker services",
+      "presentation": { "echo": true, "reveal": "always", "panel": "dedicated" },
+      "isBackground": true
+    },
+    {
+      "label": "📜 API Logs",
+      "type": "shell",
+      "command": "make logs-api",
+      "group": "test",
+      "detail": "Stream logs from API service only",
+      "presentation": { "echo": true, "reveal": "always", "panel": "dedicated" },
+      "isBackground": true
+    },
+
+    // ===== 🚀 DEVELOPMENT =====
+    {
+      "label": "🚀 Start Frontend (Vite)",
+      "type": "shell",
+      "command": "npm run dev",
+      "group": { "kind": "build", "isDefault": true },
+      "detail": "Start Vite dev server on http://localhost:5173",
+      "presentation": { "echo": true, "reveal": "always", "panel": "dedicated" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "⚡ Start Backend (Nodemon)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/server" },
+      "detail": "Start Express API with nodemon on http://localhost:3002",
+      "presentation": { "echo": true, "reveal": "always", "panel": "dedicated" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "⚡ Start Backend (Debug)",
+      "type": "shell",
+      "command": "node --inspect server/src/index.js",
+      "options": {
+        "env": { "NODE_ENV": "development" },
+        "cwd": "${workspaceFolder}"
+      },
+      "detail": "Start API with --inspect for debugger attach (port 9229)",
+      "presentation": { "echo": true, "reveal": "always", "panel": "dedicated" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "🎯 Start Dev Infrastructure",
+      "type": "shell",
+      "command": "make dev-local",
+      "detail": "Start Traefik + MongoDB + Redis + MinIO + PostgreSQL only (run app locally)",
+      "presentation": { "echo": true, "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "🔧 Build Production",
+      "type": "shell",
+      "command": "npm run build",
+      "group": "build",
+      "detail": "Build frontend for production (Vite + Terser)",
+      "presentation": { "echo": true, "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "📏 Lint",
+      "type": "shell",
+      "command": "npm run lint",
+      "group": "test",
+      "detail": "Run ESLint on the codebase",
+      "presentation": { "echo": true, "reveal": "always", "panel": "shared" },
+      "problemMatcher": ["$eslint-stylish"]
+    },
+
+    // ===== 🧪 TESTS =====
+    {
+      "label": "🧪 Run API Tests",
+      "type": "shell",
+      "command": "npx vitest run",
+      "options": { "cwd": "${workspaceFolder}/server" },
+      "group": { "kind": "test", "isDefault": true },
+      "detail": "Run all 476 API tests (Vitest + in-memory MongoDB)",
+      "presentation": { "echo": true, "reveal": "always", "focus": true, "panel": "shared" }
+    },
+    {
+      "label": "🧪 Run API Tests (Watch)",
+      "type": "shell",
+      "command": "npx vitest",
+      "options": { "cwd": "${workspaceFolder}/server" },
+      "group": "test",
+      "detail": "Run API tests in watch mode (re-run on file changes)",
+      "presentation": { "echo": true, "reveal": "always", "panel": "dedicated" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "🧪 Run UI Tests",
+      "type": "shell",
+      "command": "npx vitest run",
+      "group": "test",
+      "detail": "Run all 185 UI component tests (Vitest + jsdom + Testing Library)",
+      "presentation": { "echo": true, "reveal": "always", "focus": true, "panel": "shared" }
+    },
+    {
+      "label": "🧪 Run UI Tests (Watch)",
+      "type": "shell",
+      "command": "npx vitest",
+      "group": "test",
+      "detail": "Run UI tests in watch mode (re-run on file changes)",
+      "presentation": { "echo": true, "reveal": "always", "panel": "dedicated" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+
+    // ===== 🗄️ DATABASE =====
+    {
+      "label": "🗄️ Seed Reference Data",
+      "type": "shell",
+      "command": "make seed-reference-data",
+      "detail": "Seed career, planning, settings, and reference data",
+      "presentation": { "echo": true, "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "💾 Backup MongoDB",
+      "type": "shell",
+      "command": "make backup-mongo",
+      "detail": "Create a timestamped MongoDB backup in ./backups/",
+      "presentation": { "echo": true, "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "📥 Restore MongoDB",
+      "type": "shell",
+      "command": "make restore-mongo",
+      "detail": "Restore MongoDB from latest backup",
+      "presentation": { "echo": true, "reveal": "always", "panel": "shared" }
+    },
+
+    // ===== 🏥 HEALTH =====
+    {
+      "label": "🏥 Health Check",
+      "type": "shell",
+      "command": "make health",
+      "group": "test",
+      "detail": "Check health status of all Docker services",
+      "presentation": { "echo": true, "reveal": "always", "focus": true, "panel": "shared" }
+    }
+  ]
+}

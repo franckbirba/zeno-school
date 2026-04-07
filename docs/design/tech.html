@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/x-icon" href="../public/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="../public/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../public/apple-touch-icon.png">
+<title>Zeno — Developer Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+  :root {
+    --bg: #FFFFFF;
+    --surface: #FAFBFA;
+    --surface2: #F3F6F5;
+    --surface3: #E8EDEB;
+    --text: #1a1a2e;
+    --muted: #5a6478;
+    --dim: #8892a8;
+    --accent: #ADD8CE;
+    --accent2: #5a9e8f;
+    --accent-glow: rgba(173,216,206,0.15);
+    --green: #ADD8CE;
+    --green-bg: rgba(173,216,206,0.1);
+    --green-border: rgba(173,216,206,0.3);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.08);
+    --red-border: rgba(239,68,68,0.2);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.1);
+    --blue: #3b82f6;
+    --cyan: #06b6d4;
+    --radius: 8px;
+    --radius-sm: 6px;
+    --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  section { padding: 80px 0; }
+  section:nth-child(even) { background: var(--surface2); }
+
+  /* ── Reveal animation ── */
+  .reveal { opacity: 0; transition: opacity 0.5s ease; }
+  .reveal.visible { opacity: 1; }
+
+  /* ── Nav ── */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(255,255,255,0.9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--surface3); }
+  nav .container { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .nav-left { display: flex; align-items: center; gap: 10px; }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; font-weight: 800; letter-spacing: -0.5px; text-decoration: none; }
+  .logo:hover { text-decoration: none; }
+  .logo-z { width: 28px; height: 28px; background: var(--text); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 900; color: #fff; }
+  .logo-label { color: var(--text); }
+  .logo-sep { color: var(--surface3); margin: 0 2px; font-weight: 400; }
+  .logo-sub { color: var(--green); font-family: var(--mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.5px; }
+  .nav-links { display: flex; gap: 24px; list-style: none; align-items: center; }
+  .nav-links a { color: var(--muted); font-size: 0.8rem; font-weight: 500; transition: color 0.2s; text-decoration: none; }
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+  .nav-back { display: inline-flex; align-items: center; gap: 5px; background: var(--surface2); border: 1px solid var(--surface3); color: var(--muted); font-size: 0.75rem; font-weight: 600; padding: 5px 12px; border-radius: 100px; transition: all 0.2s; text-decoration: none; }
+  .nav-back:hover { border-color: var(--accent); color: var(--text); text-decoration: none; }
+
+  /* ── Hero ── */
+  .hero { padding: 130px 0 60px; text-align: left; position: relative; overflow: hidden; }
+  .hero::before { display: none; }
+  .hero::after { display: none; }
+  .hero .container { position: relative; z-index: 1; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--surface2); border: 1px solid var(--surface3); color: var(--muted); font-size: 0.72rem; font-weight: 700; padding: 5px 14px; border-radius: 100px; margin-bottom: 24px; letter-spacing: 1px; text-transform: uppercase; font-family: var(--mono); }
+  .hero-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .hero h1 { font-family: var(--display); font-size: 3.8rem; font-weight: 900; letter-spacing: -2.5px; line-height: 1.05; margin-bottom: 20px; }
+  .hero h1 .line1 { color: var(--text); }
+  .hero h1 .gradient { color: var(--accent2); }
+  .hero .subtitle { font-size: 1.05rem; color: var(--muted); max-width: 640px; line-height: 1.7; margin-bottom: 12px; }
+  .hero .punch { font-size: 0.9rem; color: var(--dim); max-width: 580px; line-height: 1.6; margin-bottom: 32px; }
+  .hero-ctas { display: flex; gap: 12px; margin-bottom: 48px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: var(--radius); font-size: 0.85rem; font-weight: 700; transition: all 0.2s; text-decoration: none; border: 1px solid transparent; font-family: var(--sans); cursor: pointer; }
+  .btn:hover { text-decoration: none; }
+  .btn-primary { background: var(--text); color: #fff; border-color: var(--text); }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-secondary { background: var(--surface2); border-color: var(--surface3); color: var(--text); }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .btn svg { width: 16px; height: 16px; }
+
+  /* Terminal prompt decoration */
+  .terminal-prompt { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; font-family: var(--mono); font-size: 0.82rem; }
+  .prompt-caret { color: var(--green); font-weight: 700; }
+  .prompt-path { color: var(--cyan); font-weight: 500; }
+  .prompt-text { color: var(--muted); }
+  .prompt-cursor { display: inline-block; width: 8px; height: 16px; background: var(--green); opacity: 0.7; animation: blink 1.2s step-end infinite; vertical-align: -2px; margin-left: 2px; }
+  @keyframes blink { 0%,100% { opacity: 0.7; } 50% { opacity: 0; } }
+
+  /* Stats bar */
+  .stats-bar { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px; background: var(--surface3); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--surface3); }
+  .stat-cell { background: var(--surface); padding: 20px 12px; text-align: center; transition: background 0.2s; }
+  .stat-cell:hover { background: var(--surface2); }
+  .stat-cell .val { font-family: var(--display); font-size: 1.8rem; font-weight: 800; letter-spacing: -1px; color: var(--text); }
+  .stat-cell .lbl { font-size: 0.65rem; color: var(--dim); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+
+  /* ── Section headers ── */
+  .section-tag { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; font-family: var(--mono); }
+  .section-tag::before { display: none; }
+  .section-title { font-family: var(--display); font-size: 2.4rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 10px; }
+  .section-title .gradient { color: var(--accent2); }
+  .section-sub { color: var(--muted); font-size: 0.92rem; max-width: 640px; line-height: 1.6; }
+  .section-header { margin-bottom: 48px; }
+  .section-header.center { text-align: center; }
+  .section-header.center .section-sub { margin: 0 auto; }
+
+  /* ── Stack ── */
+  .stack-layer { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; padding: 14px 20px; background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); transition: border-color 0.2s; }
+  .stack-layer:hover { border-color: rgba(0,0,0,0.08); }
+  .layer-name { font-family: var(--mono); font-size: 0.75rem; font-weight: 700; min-width: 120px; flex-shrink: 0; text-transform: uppercase; letter-spacing: 1px; }
+  .layer-name.frontend { color: var(--text); }
+  .layer-name.backend { color: var(--text); }
+  .layer-name.data { color: var(--text); }
+  .layer-name.infrastructure { color: var(--text); }
+  .layer-name.securite { color: var(--text); }
+  .layer-name.integrations { color: var(--text); }
+  .layer-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill { font-size: 0.73rem; font-weight: 600; padding: 4px 12px; border-radius: 100px; background: transparent; color: var(--muted); border: 1px solid rgba(0,0,0,0.1); font-family: var(--mono); transition: color 0.2s; }
+  .pill:hover { color: var(--text); }
+
+  /* ── Architecture ── */
+  .arch-story { font-size: 1rem; color: var(--muted); line-height: 1.8; max-width: 780px; margin-bottom: 40px; padding: 24px; background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); }
+  .arch-story strong { color: var(--text); }
+  .arch-story em { color: var(--green); font-style: normal; font-weight: 700; font-family: var(--mono); }
+  .pipeline { display: flex; gap: 6px; margin-bottom: 40px; flex-wrap: wrap; }
+  .pipe-step { flex: 1; min-width: 130px; padding: 20px 16px; border-radius: var(--radius); text-align: center; position: relative; background: var(--surface3) !important; }
+  .pipe-step:not(:last-child)::after { content: ''; position: absolute; right: -5px; top: 50%; transform: translateY(-50%); width: 0; height: 0; border-left: 5px solid rgba(0,0,0,0.12); border-top: 5px solid transparent; border-bottom: 5px solid transparent; z-index: 1; }
+  .pipe-num { font-family: var(--mono); font-size: 1.4rem; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+  .pipe-title { font-size: 0.82rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .pipe-desc { font-size: 0.7rem; color: var(--muted); }
+  .bricks-label { font-family: var(--mono); font-size: 0.72rem; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+  .bricks-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 40px; }
+  .brick { font-size: 0.76rem; font-weight: 600; padding: 7px 16px; border-radius: var(--radius); border: 1px solid; background: transparent; font-family: var(--mono); transition: all 0.2s; }
+  .brick:hover { opacity: 0.8; }
+  .upcoming-label { font-family: var(--mono); font-size: 0.72rem; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 14px; margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+  .upcoming-label::after { content: ''; flex: 1; height: 1px; background: var(--surface3); }
+  .upcoming-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .upcoming-card { background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); padding: 18px; transition: border-color 0.2s; }
+  .upcoming-card:hover { border-color: rgba(0,0,0,0.08); }
+  .upcoming-card h4 { font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
+  .upcoming-card p { font-size: 0.8rem; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
+  .upcoming-time { font-family: var(--mono); font-size: 0.72rem; color: var(--green); font-weight: 700; }
+
+  /* ── Code blocks ── */
+  .code-block { background: #1a1a2e; border: 1px solid var(--surface3); border-radius: var(--radius); overflow: hidden; margin: 12px 0; }
+  .code-header { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: #222939; border-bottom: 1px solid #2d3548; }
+  .code-dots { display: flex; gap: 5px; }
+  .code-dots span { width: 9px; height: 9px; border-radius: 50%; }
+  .code-dots .d1 { background: #ef4444; } .code-dots .d2 { background: #f59e0b; } .code-dots .d3 { background: #10b981; }
+  .code-filename { font-size: 0.72rem; font-weight: 600; color: #a78bfa; font-family: var(--mono); margin-left: 4px; flex: 1; }
+  .code-lang { font-size: 0.62rem; font-weight: 600; color: #5a6480; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.5px; margin-right: 4px; }
+  .copy-btn { display: flex; align-items: center; gap: 4px; background: #2d3548; border: 1px solid rgba(255,255,255,0.07); color: #8892a8; font-size: 0.68rem; font-weight: 600; padding: 3px 9px; border-radius: 5px; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+  .copy-btn:hover { color: #e8ecf4; border-color: rgba(255,255,255,0.14); }
+  .copy-btn.copied { color: var(--green); border-color: var(--green); }
+  .copy-btn svg { width: 11px; height: 11px; }
+  pre.code-pre { padding: 16px 18px; margin: 0; font-size: 0.78rem; line-height: 1.8; font-family: var(--mono); color: #e8ecf0; overflow-x: auto; white-space: pre; background: #1a1a2e; }
+  pre.code-pre .kw { color: #ff7b72; }
+  pre.code-pre .str { color: #a5d6ff; }
+  pre.code-pre .cm { color: #8b949e; font-style: italic; }
+  pre.code-pre .fn { color: #d2a8ff; }
+  pre.code-pre .prop { color: #79c0ff; }
+  pre.code-pre .val { color: #a5d6ff; }
+  pre.code-pre .tag { color: #7ee787; }
+  pre.code-pre .attr { color: #ffa657; }
+  .code-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ext-sub-note { font-family: var(--mono); font-size: 0.78rem; color: var(--dim); margin-top: 20px; padding: 12px 16px; background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); }
+  .ext-sub-note .green { color: var(--green); font-weight: 700; }
+
+  /* ── Velocity Timeline ── */
+  .timeline { position: relative; padding-left: 32px; }
+  .timeline::before { content: ''; position: absolute; left: 8px; top: 4px; bottom: 4px; width: 2px; background: var(--surface3); }
+  .tl-item { position: relative; margin-bottom: 14px; padding: 14px 18px; background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); transition: border-color 0.2s; }
+  .tl-item:hover { border-color: rgba(0,0,0,0.08); }
+  .tl-item::before { content: ''; position: absolute; left: -27px; top: 20px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface3); border: 2px solid var(--bg); z-index: 1; }
+  .tl-item.current { border-color: rgba(0,0,0,0.08); background: var(--surface2); }
+  .tl-item.current::before { background: var(--green); }
+  .tl-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+  .tl-label { font-family: var(--mono); font-size: 0.82rem; font-weight: 700; color: var(--text); }
+  .tl-tag { font-size: 0.66rem; font-weight: 700; padding: 2px 10px; border-radius: 100px; background: var(--surface3); color: var(--muted); font-family: var(--mono); }
+  .tl-item.current .tl-tag { background: var(--surface3); color: var(--green); }
+  .tl-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.55; }
+
+  /* ── Contribute ── */
+  .contrib-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+  .contrib-card { background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); padding: 24px; transition: all 0.2s; }
+  .contrib-card:hover { border-color: rgba(0,0,0,0.08); }
+  .contrib-icon { width: 40px; height: 40px; border-radius: var(--radius); background: var(--surface3); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; color: var(--accent2); }
+  .contrib-icon svg { width: 20px; height: 20px; }
+  .contrib-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+  .contrib-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.55; margin-bottom: 14px; }
+  .contrib-cta { font-family: var(--mono); font-size: 0.78rem; color: var(--accent2); font-weight: 600; }
+
+  /* ── Release Notes ── */
+  .release { margin-bottom: 10px; background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); overflow: hidden; transition: border-color 0.2s; }
+  .release:hover { border-color: rgba(0,0,0,0.06); }
+  .release-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; cursor: pointer; -webkit-user-select: none; user-select: none; }
+  .release-version { font-family: var(--mono); font-size: 0.85rem; font-weight: 700; color: var(--text); }
+  .release-badge { font-size: 0.6rem; font-weight: 700; padding: 2px 9px; border-radius: 100px; text-transform: uppercase; letter-spacing: 0.5px; color: #fff; }
+  .release-badge.green { background: var(--green); }
+  .release-badge.blue { background: var(--blue); }
+  .release-count { font-family: var(--mono); font-size: 0.72rem; color: var(--dim); }
+  .release-toggle { margin-left: auto; color: var(--dim); font-size: 0.72rem; font-family: var(--mono); transition: color 0.2s; }
+  .release-body { display: none; padding: 0 18px 14px; }
+  .release.open .release-body { display: block; }
+  .release.open .release-toggle { color: var(--green); }
+  .release.open { border-color: rgba(0,0,0,0.06); }
+  .release-item { padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.04); }
+  .release-item:last-child { border-bottom: none; }
+  .release-item-title { font-size: 0.85rem; font-weight: 700; margin-bottom: 3px; }
+  .release-item-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.5; margin-bottom: 6px; }
+  .release-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .release-tag { font-size: 0.6rem; padding: 1px 7px; border-radius: 99px; background: rgba(173,216,206,0.2); color: var(--accent2); font-weight: 600; font-family: var(--mono); }
+
+  /* ── Comparisons ── */
+  .vs-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 32px; justify-content: center; }
+  .vs-tab { background: var(--surface2); border: 1px solid var(--surface3); color: var(--muted); font-size: 0.78rem; font-weight: 600; padding: 8px 16px; border-radius: 100px; cursor: pointer; transition: all 0.2s; white-space: nowrap; font-family: var(--mono); }
+  .vs-tab:hover { border-color: var(--accent); color: var(--text); }
+  .vs-tab.active { background: var(--text); border-color: var(--text); color: #fff; }
+  .vs-panel { display: none; }
+  .vs-panel.active { display: block; }
+  .vs-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .vs-header h3 { font-size: 1.15rem; font-weight: 800; }
+  .vs-badge { background: var(--surface3); color: var(--muted); font-size: 0.68rem; font-weight: 700; padding: 3px 10px; border-radius: 100px; text-transform: uppercase; letter-spacing: 1px; font-family: var(--mono); }
+  .vs-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface2); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--surface3); margin-bottom: 4px; }
+  .vs-table thead th { background: var(--surface3); padding: 12px 18px; text-align: left; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-family: var(--mono); }
+  .vs-table thead th:nth-child(2) { color: var(--green); }
+  .vs-table tbody td { padding: 11px 18px; border-top: 1px solid var(--surface3); font-size: 0.84rem; }
+  .vs-table tbody td:first-child { font-weight: 500; color: var(--text); }
+  .vs-table tbody tr:hover { background: rgba(173,216,206,0.08); }
+  .vs-table .y { color: var(--green); }
+  .vs-table .n { color: var(--red); opacity: 0.8; }
+  .vs-table .p { color: var(--amber); }
+  .vs-table .cost-row td { border-top: 2px solid var(--surface3); font-weight: 700; }
+  .vs-verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .verdict-card { border-radius: var(--radius); padding: 14px 18px; font-size: 0.85rem; }
+  .verdict-card.plus { background: var(--green-bg); border: 1px solid var(--green-border); }
+  .verdict-card.minus { background: var(--red-bg); border: 1px solid var(--red-border); }
+  .verdict-card strong { display: block; margin-bottom: 3px; }
+  .verdict-card.plus strong { color: var(--green); }
+  .verdict-card.minus strong { color: var(--red); }
+  .verdict-card ul { list-style: none; margin: 0; padding: 0; }
+  .verdict-card ul li { color: var(--muted); font-size: 0.8rem; padding: 2px 0; }
+
+  /* ── Docs grid ── */
+  .docs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .doc-card { background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); padding: 20px; transition: all 0.2s; display: block; text-decoration: none; }
+  .doc-card:hover { border-color: rgba(0,0,0,0.08); text-decoration: none; }
+  .doc-card h3 { font-size: 0.92rem; font-weight: 700; color: var(--text); margin-bottom: 4px; font-family: var(--mono); }
+  .doc-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+  .doc-card .arrow { color: var(--dim); font-family: var(--mono); font-size: 0.78rem; margin-top: 10px; display: block; transition: color 0.2s; }
+  .doc-card:hover .arrow { color: var(--accent2); }
+
+  /* ── Roadmap ── */
+  .roadmap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .roadmap-item { display: flex; gap: 12px; padding: 14px 16px; background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); align-items: flex-start; transition: border-color 0.2s; }
+  .roadmap-item:hover { border-color: rgba(0,0,0,0.06); }
+  .roadmap-effort { font-family: var(--mono); font-size: 0.68rem; font-weight: 700; padding: 3px 10px; border-radius: 100px; flex-shrink: 0; white-space: nowrap; margin-top: 2px; }
+  .roadmap-effort.done { background: var(--surface3); color: var(--green); }
+  .roadmap-effort.todo { background: var(--surface3); color: var(--muted); }
+  .roadmap-content h4 { font-size: 0.85rem; font-weight: 700; margin-bottom: 2px; }
+  .roadmap-content p { font-size: 0.76rem; color: var(--muted); line-height: 1.5; }
+
+  /* ── Footer ── */
+  footer { padding: 48px 0; border-top: 1px solid var(--surface3); text-align: center; }
+  footer .tagline { font-family: var(--mono); font-size: 0.76rem; color: var(--dim); margin-bottom: 8px; letter-spacing: 0.3px; }
+  footer .credits { font-size: 0.82rem; color: var(--muted); margin-bottom: 16px; }
+  footer .footer-link { font-size: 0.85rem; color: var(--accent2); font-weight: 600; font-family: var(--mono); }
+  footer .footer-link:hover { text-decoration: none; color: var(--text); }
+  footer .terminal-line { font-family: var(--mono); font-size: 0.7rem; color: var(--dim); margin-top: 20px; }
+  footer .terminal-line .green { color: var(--green); }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .stats-bar { grid-template-columns: repeat(4, 1fr); }
+    .code-grid, .contrib-grid, .docs-grid, .upcoming-grid { grid-template-columns: 1fr; }
+    .pipeline { flex-direction: column; }
+    .pipe-step::after { display: none; }
+    .roadmap-grid { grid-template-columns: 1fr; }
+    .vs-verdict { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 2.2rem; letter-spacing: -1.5px; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .stack-layer { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .layer-name { min-width: auto; }
+    .nav-links { display: none; }
+    section { padding: 56px 0; }
+    .container { padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="container">
+    <div class="nav-left">
+      <a href="zeno-vs-stack.html" class="logo">
+        <div class="logo-z">Z</div>
+        <span class="logo-label">Zeno</span>
+        <span class="logo-sep">/</span>
+        <span class="logo-sub">Dev Portal</span>
+      </a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#stack">Stack</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#extensibility">Extensibilite</a></li>
+      <li><a href="#velocity">Timeline</a></li>
+      <li><a href="#releases">Releases</a></li>
+      <li><a href="#contribute">Contribuer</a></li>
+      <li><a href="#docs">Docs</a></li>
+      <li><a href="zeno-vs-stack.html" class="nav-back">&larr; Page produit</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- All content rendered by JS from JSON data -->
+<main id="app"></main>
+
+<script>
+// ── Data loading ──
+Promise.all([
+  fetch('data/tech-landing.json').then(function(r) { return r.json(); }),
+  fetch('data/comparisons.json').then(function(r) { return r.json(); })
+]).then(function(results) {
+  renderPage(results[0], results[1]);
+  initReveal();
+}).catch(function(e) {
+  console.error('[Zeno Tech] Failed to load data:', e);
+  document.getElementById('app').innerHTML = '<div style="padding:120px 32px;text-align:center;color:var(--muted)">Erreur de chargement. Verifiez la console.</div>';
+});
+
+function esc(s) {
+  if (!s) return '';
+  var d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function syntaxHL(code, lang) {
+  var s = esc(code);
+  // Keywords
+  s = s.replace(/\b(import|export|default|from|const|let|var|function|return|if|new|true|false)\b/g, '<span class="kw">$1</span>');
+  // Strings (single + double quotes escaped)
+  s = s.replace(/(&#39;[^&#]*?&#39;)/g, '<span class="val">$1</span>');
+  s = s.replace(/(&quot;[^&]*?&quot;)/g, '<span class="val">$1</span>');
+  // JSX tags
+  s = s.replace(/(&lt;\/?)([\w]+)/g, '$1<span class="tag">$2</span>');
+  // Comments
+  s = s.replace(/(\/\/.*)/g, '<span class="cm">$1</span>');
+  // Object keys before colon
+  s = s.replace(/^(\s*)([\w]+)(\s*:)/gm, '$1<span class="prop">$2</span>$3');
+  return s;
+}
+
+function renderPage(data, comps) {
+  var html = '';
+
+  // ────────────────────────────────────────────
+  // 1. HERO
+  // ────────────────────────────────────────────
+  html += '<section class="hero">';
+  html += '<div class="container">';
+  html += '<div class="hero-badge">' + esc(data.hero.badge) + '</div>';
+  html += '<div class="terminal-prompt">';
+  html += '<span class="prompt-caret">&#10095;</span>';
+  html += '<span class="prompt-path">~/zeno</span>';
+  html += '<span class="prompt-text"> git log --oneline | wc -l</span>';
+  html += '<span class="prompt-cursor"></span>';
+  html += '</div>';
+  html += '<h1><span class="line1">' + esc(data.hero.titleLine1) + '</span><br><span class="gradient">' + esc(data.hero.titleGradient) + '</span></h1>';
+  html += '<p class="subtitle">' + esc(data.hero.subtitle) + '</p>';
+  html += '<p class="punch">' + esc(data.hero.punch) + '</p>';
+  html += '<div class="hero-ctas">';
+  data.hero.ctas.forEach(function(cta) {
+    var cls = cta.primary ? 'btn-primary' : 'btn-secondary';
+    html += '<a href="' + cta.href + '" class="btn ' + cls + '">';
+    if (cta.primary) {
+      html += '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>';
+    }
+    html += esc(cta.label) + '</a>';
+  });
+  html += '</div>';
+  // Stats bar
+  html += '<div class="stats-bar reveal">';
+  data.stats.forEach(function(s) {
+    html += '<div class="stat-cell"><div class="val">' + esc(s.value) + '</div><div class="lbl">' + esc(s.label) + '</div></div>';
+  });
+  html += '</div>';
+  html += '</div></section>';
+
+  // ────────────────────────────────────────────
+  // 2. STACK
+  // ────────────────────────────────────────────
+  html += '<section id="stack">';
+  html += '<div class="container">';
+  html += '<div class="section-header reveal"><div class="section-tag">Stack technique</div>';
+  html += '<div class="section-title">' + esc(data.stack.title) + '</div>';
+  html += '<div class="section-sub">' + esc(data.stack.subtitle) + '</div></div>';
+  var layerMap = { 'Frontend': 'frontend', 'Backend': 'backend', 'Data': 'data', 'Infrastructure': 'infrastructure', 'Securite': 'securite', 'Sécurité': 'securite', 'Integrations': 'integrations' };
+  data.stack.layers.forEach(function(layer) {
+    var lc = layerMap[layer.name] || 'frontend';
+    html += '<div class="stack-layer reveal" data-layer="' + lc + '">';
+    html += '<div class="layer-name ' + lc + '">' + esc(layer.name) + '</div>';
+    html += '<div class="layer-pills">';
+    layer.items.forEach(function(item) {
+      html += '<span class="pill">' + esc(item) + '</span>';
+    });
+    html += '</div></div>';
+  });
+  html += '</div></section>';
+
+  // ────────────────────────────────────────────
+  // 3. ARCHITECTURE
+  // ────────────────────────────────────────────
+  html += '<section id="architecture">';
+  html += '<div class="container">';
+  html += '<div class="section-header reveal"><div class="section-tag">Architecture</div>';
+  html += '<div class="section-title">3 fichiers, un module complet</div></div>';
+  // Story block
+  html += '<div class="arch-story reveal">' + data.architecture.story + '</div>';
+  // Pipeline
+  html += '<div class="pipeline reveal">';
+  data.architecture.pipeline.forEach(function(step) {
+    var icon = step.num === 'check' ? '&#10003;' : step.num;
+    html += '<div class="pipe-step" style="background:' + step.bg + '">';
+    html += '<div class="pipe-num">' + icon + '</div>';
+    html += '<div class="pipe-title">' + esc(step.title) + '</div>';
+    html += '<div class="pipe-desc">' + esc(step.desc) + '</div>';
+    html += '</div>';
+  });
+  html += '</div>';
+  // Bricks
+  html += '<div class="bricks-label reveal">12 briques infrastructure deja en place</div>';
+  html += '<div class="bricks-grid reveal">';
+  data.architecture.bricks.forEach(function(b) {
+    html += '<span class="brick" style="color:' + b.color + ';border-color:' + b.color + '">' + esc(b.label) + '</span>';
+  });
+  html += '</div>';
+  // Upcoming
+  html += '<div class="upcoming-label reveal">Prochains modules — prets a construire</div>';
+  html += '<div class="upcoming-grid reveal">';
+  data.architecture.upcoming.forEach(function(u) {
+    html += '<div class="upcoming-card"><h4>' + esc(u.title) + '</h4><p>' + esc(u.desc) + '</p><span class="upcoming-time">' + esc(u.time) + '</span></div>';
+  });
+  html += '</div>';
+  html += '</div></section>';
+
+  // ────────────────────────────────────────────
+  // 4. EXTENSIBILITY
+  // ────────────────────────────────────────────
+  html += '<section id="extensibility">';
+  html += '<div class="container">';
+  html += '<div class="section-header reveal"><div class="section-tag">Extensibilite</div>';
+  html += '<div class="section-title">' + esc(data.extensibility.title) + '</div>';
+  html += '<div class="section-sub">' + esc(data.extensibility.subtitle) + '</div></div>';
+  html += '<div class="code-grid reveal">';
+  data.extensibility.codeExamples.forEach(function(ex) {
+    html += '<div class="code-block">';
+    html += '<div class="code-header"><div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>';
+    html += '<span class="code-filename">' + esc(ex.filename) + '</span>';
+    html += '<span class="code-lang">' + esc(ex.language) + '</span>';
+    html += '<button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button>';
+    html += '</div>';
+    html += '<pre class="code-pre" data-raw="' + esc(ex.code).replace(/"/g, '&quot;') + '">' + syntaxHL(ex.code, ex.language) + '</pre>';
+    html += '</div>';
+  });
+  html += '</div>';
+  html += '<div class="ext-sub-note reveal"><span class="green">&#10095;</span> Le Dataset Engine genere automatiquement : liste paginee, recherche, filtres, vues (table/kanban/grid), export CSV, API REST.</div>';
+  html += '</div></section>';
+
+  // ────────────────────────────────────────────
+  // 5. VELOCITY TIMELINE
+  // ────────────────────────────────────────────
+  html += '<section id="velocity">';
+  html += '<div class="container">';
+  html += '<div class="section-header reveal"><div class="section-tag">Velocity</div>';
+  html += '<div class="section-title">' + esc(data.velocity.title) + '</div>';
+  html += '<div class="section-sub">' + esc(data.velocity.subtitle) + '</div></div>';
+  html += '<div class="timeline">';
+  data.velocity.weeks.forEach(function(w) {
+    var isCurrent = w.tag === 'cette semaine';
+    html += '<div class="tl-item reveal' + (isCurrent ? ' current' : '') + '">';
+    html += '<div class="tl-head"><span class="tl-label">' + esc(w.label) + '</span><span class="tl-tag">' + esc(w.tag) + '</span></div>';
+    html += '<div class="tl-desc">' + esc(w.desc) + '</div>';
+    html += '</div>';
+  });
+  html += '</div>';
+  html += '</div></section>';
+
+  // ────────────────────────────────────────────
+  // 6. RELEASE NOTES
+  // ────────────────────────────────────────────
+  html += '<section id="releases">';
+  html += '<div class="container">';
+  html += '<div class="section-header reveal"><div class="section-tag">' + esc(data.releaseNotes.tag) + '</div>';
+  html += '<div class="section-title">' + data.releaseNotes.title + '</div>';
+  html += '<div class="section-sub">' + esc(data.releaseNotes.subtitle) + '</div></div>';
+  data.releaseNotes.releases.forEach(function(rel, idx) {
+    html += '<div class="release reveal' + (idx === 0 ? ' open' : '') + '">';
+    html += '<div class="release-head" onclick="toggleRelease(this)">';
+    html += '<span class="release-version">' + esc(rel.version) + '</span>';
+    html += '<span class="release-badge ' + rel.badgeColor + '">' + esc(rel.badge) + '</span>';
+    html += '<span class="release-count">' + rel.items.length + ' feature' + (rel.items.length > 1 ? 's' : '') + '</span>';
+    html += '<span class="release-toggle">' + (idx === 0 ? '[-]' : '[+]') + '</span>';
+    html += '</div>';
+    html += '<div class="release-body">';
+    rel.items.forEach(function(item) {
+      html += '<div class="release-item">';
+      html += '<div class="release-item-title">' + esc(item.title) + '</div>';
+      html += '<div class="release-item-desc">' + esc(item.desc) + '</div>';
+      html += '<div class="release-tags">';
+      item.tags.forEach(function(t) { html += '<span class="release-tag">' + esc(t) + '</span>'; });
+      html += '</div></div>';
+    });
+    html += '</div></div>';
+  });
+  html += '</div></section>';
+
+  // ────────────────────────────────────────────
+  // 7. COMPARISONS
+  // ────────────────────────────────────────────
+  html += '<section id="comparisons">';
+  html += '<div class="container">';
+  html += '<div class="section-header center reveal"><div class="section-tag">Comparatifs</div>';
+  html += '<div class="section-title">' + esc(data.comparisons.title) + '</div>';
+  html += '<div class="section-sub">' + esc(data.comparisons.subtitle) + '</div></div>';
+  html += '<div class="vs-tabs reveal">';
+  comps.forEach(function(c, i) {
+    html += '<button type="button" class="vs-tab' + (i === 0 ? ' active' : '') + '" data-tab="' + c.id + '">' + esc(c.tabLabel) + '</button>';
+  });
+  html += '</div>';
+  comps.forEach(function(c, i) {
+    html += '<div class="vs-panel' + (i === 0 ? ' active' : '') + '" data-panel="' + c.id + '">';
+    html += '<div class="vs-header"><span class="vs-badge">' + esc(c.badge) + '</span><h3>' + esc(c.title) + '</h3></div>';
+    html += '<table class="vs-table"><thead><tr><th>Fonctionnalite</th><th>Zeno</th><th>' + esc(c.competitor) + '</th></tr></thead><tbody>';
+    c.rows.forEach(function(row) {
+      if (row.cost) {
+        html += '<tr class="cost-row"><td>' + row.feature + '</td><td>' + row.zeno + '</td><td>' + row.competitor + '</td></tr>';
+      } else {
+        html += '<tr><td>' + row.feature + '</td><td class="' + row.zenoClass + '">' + row.zenoText + '</td><td class="' + row.compClass + '">' + row.compText + '</td></tr>';
+      }
+    });
+    html += '</tbody></table>';
+    if (c.verdict) {
+      html += '<div class="vs-verdict">';
+      html += '<div class="verdict-card plus"><strong>' + c.verdict.plus.title + '</strong><ul>';
+      c.verdict.plus.items.forEach(function(li) { html += '<li>' + li + '</li>'; });
+      html += '</ul></div><div class="verdict-card minus"><strong>' + c.verdict.minus.title + '</strong><ul>';
+      c.verdict.minus.items.forEach(function(li) { html += '<li>' + li + '</li>'; });
+      html += '</ul></div></div>';
+    }
+    html += '</div>';
+  });
+  html += '</div></section>';
+
+  // ────────────────────────────────────────────
+  // 8. ROADMAP
+  // ────────────────────────────────────────────
+  html += '<section id="roadmap">';
+  html += '<div class="container">';
+  html += '<div class="section-header reveal"><div class="section-tag">Roadmap</div>';
+  html += '<div class="section-title">Prochaines etapes</div>';
+  html += '<div class="section-sub">Items marques "done" sont en production. Le reste est planifie.</div></div>';
+  html += '<div class="roadmap-grid">';
+  data.roadmap.forEach(function(item) {
+    var isDone = item.effort === 'done';
+    html += '<div class="roadmap-item reveal">';
+    html += '<span class="roadmap-effort ' + (isDone ? 'done' : 'todo') + '">' + (isDone ? '&#10003; done' : esc(item.effort)) + '</span>';
+    html += '<div class="roadmap-content"><h4>' + esc(item.title) + '</h4><p>' + esc(item.desc) + '</p></div>';
+    html += '</div>';
+  });
+  html += '</div>';
+  html += '</div></section>';
+
+  // ────────────────────────────────────────────
+  // 9. CONTRIBUTE
+  // ────────────────────────────────────────────
+  html += '<section id="contribute">';
+  html += '<div class="container">';
+  html += '<div class="section-header reveal"><div class="section-tag">Open Source</div>';
+  html += '<div class="section-title">' + esc(data.contribute.title) + '</div>';
+  html += '<div class="section-sub">' + esc(data.contribute.subtitle) + '</div></div>';
+  var icons = {
+    'GraduationCap': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.1 2.7 3 6 3s6-1.9 6-3v-5"/></svg>',
+    'Briefcase': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+    'School': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.1 2.7 3 6 3s6-1.9 6-3v-5"/><path d="M22 10v6"/></svg>'
+  };
+  html += '<div class="contrib-grid reveal">';
+  data.contribute.paths.forEach(function(p) {
+    html += '<div class="contrib-card">';
+    html += '<div class="contrib-icon">' + (icons[p.icon] || '') + '</div>';
+    html += '<h3>' + esc(p.title) + '</h3>';
+    html += '<p>' + esc(p.desc) + '</p>';
+    html += '<span class="contrib-cta">' + esc(p.cta) + ' &rarr;</span>';
+    html += '</div>';
+  });
+  html += '</div>';
+  html += '<div style="text-align:center;margin-top:20px;" class="reveal">';
+  html += '<a href="#" class="btn btn-primary">';
+  html += '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>';
+  html += 'Voir sur GitHub</a>';
+  html += '</div>';
+  html += '</div></section>';
+
+  // ────────────────────────────────────────────
+  // 10. DOCS
+  // ────────────────────────────────────────────
+  html += '<section id="docs">';
+  html += '<div class="container">';
+  html += '<div class="section-header reveal"><div class="section-tag">Ressources</div>';
+  html += '<div class="section-title">' + esc(data.docs.title) + '</div></div>';
+  html += '<div class="docs-grid reveal">';
+  data.docs.links.forEach(function(link) {
+    html += '<a href="' + link.href + '" class="doc-card">';
+    html += '<h3>' + esc(link.title) + '</h3>';
+    html += '<p>' + esc(link.desc) + '</p>';
+    html += '<span class="arrow">&rarr;</span>';
+    html += '</a>';
+  });
+  html += '</div>';
+  html += '</div></section>';
+
+  // ────────────────────────────────────────────
+  // FOOTER
+  // ────────────────────────────────────────────
+  html += '<footer>';
+  html += '<div class="container">';
+  html += '<div class="tagline">' + esc(data.footer.tagline) + '</div>';
+  html += '<div class="credits">' + esc(data.footer.credits) + '</div>';
+  html += '<a href="zeno-vs-stack.html" class="footer-link">Voir la page produit &rarr;</a>';
+  html += '<div class="terminal-line"><span class="green">&#10095;</span> exit 0</div>';
+  html += '</div></footer>';
+
+  document.getElementById('app').innerHTML = html;
+
+  // ── Bind VS tabs ──
+  document.querySelectorAll('.vs-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      var target = this.getAttribute('data-tab');
+      document.querySelectorAll('.vs-tab').forEach(function(t) { t.classList.remove('active'); });
+      document.querySelectorAll('.vs-panel').forEach(function(p) { p.classList.remove('active'); });
+      this.classList.add('active');
+      document.querySelector('[data-panel="' + target + '"]').classList.add('active');
+    });
+  });
+
+  // Re-init reveal for dynamically added elements
+  initReveal();
+}
+
+// ── Reveal on scroll (IntersectionObserver) ──
+function initReveal() {
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(function(el) {
+    if (!el.classList.contains('visible')) {
+      observer.observe(el);
+    }
+  });
+}
+
+// ── Copy code ──
+function copyCode(btn) {
+  var pre = btn.closest('.code-block').querySelector('.code-pre');
+  var raw = pre.getAttribute('data-raw') || pre.textContent;
+  navigator.clipboard.writeText(raw).then(function() {
+    btn.classList.add('copied');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Copied!';
+    setTimeout(function() {
+      btn.classList.remove('copied');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy';
+    }, 2000);
+  });
+}
+
+// ── Toggle release accordion ──
+function toggleRelease(head) {
+  var release = head.closest('.release');
+  var toggle = head.querySelector('.release-toggle');
+  release.classList.toggle('open');
+  toggle.textContent = release.classList.contains('open') ? '[-]' : '[+]';
+}
+</script>
+</body>
+</html>

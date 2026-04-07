@@ -1,0 +1,95 @@
+# Traefik dynamic configuration for local development
+# Routes:
+#   /api/*         → Zeno backend:3002
+#   /app/*         → Zeno Vite:5173 (React SPA)
+#   /admin/*       → EDMS admin:5174 (or :3000/admin in prod)
+#   /edms/*        → EDMS API:3000
+#   subdomains/*   → Zeno Vite:5173 (portal detection)
+#   /*             → EDMS website:3000 (public site, replaces Astro)
+#
+# Dev architecture:
+#   EDMS website    → localhost:3000 (cd EDMS && npx tsx examples/landing-page/server.ts)
+#   Vite React app  → localhost:5173 (npm run dev)
+#   Node.js API     → localhost:3002 (cd server && npm run dev)
+#   Traefik         → localhost:80   (make dev-local)
+#
+# Multi-portal subdomains (*.localhost):
+#   All subdomains route to Zeno — the React app
+#   detects the subdomain and renders the appropriate portal.
+#   e.g., etudiant.localhost/app/ → student portal
+#         candidat.localhost/app/ → candidate portal
+
+http:
+  routers:
+    # ── Zeno API — highest priority ──
+    api-dev:
+      rule: "PathPrefix(`/api`)"
+      entrypoints:
+        - web
+      service: api-dev
+      priority: 10
+
+    # ── EDMS API — /edms/* routes ──
+    edms-api-dev:
+      rule: "PathPrefix(`/edms`)"
+      entrypoints:
+        - web
+      service: edms-dev
+      priority: 9
+
+    # ── EDMS Admin UI — /admin/* routes ──
+    edms-admin-dev:
+      rule: "PathPrefix(`/admin`)"
+      entrypoints:
+        - web
+      service: edms-dev
+      priority: 8
+
+    # ── Docs & md-viewer — served by Vite middleware ──
+    docs-dev:
+      rule: "PathPrefix(`/docs`) || PathPrefix(`/md-viewer`)"
+      entrypoints:
+        - web
+      service: frontend-dev
+      priority: 6
+
+    # ── Zeno React SPA — /app/* routes (all subdomains) ──
+    frontend-dev:
+      rule: "PathPrefix(`/app`)"
+      entrypoints:
+        - web
+      service: frontend-dev
+      priority: 5
+
+    # ── Portal subdomains — route to Zeno (React handles portal detection) ──
+    portal-landing-dev:
+      rule: "HostRegexp(`{subdomain:etudiant|parent|alumni|partenaire|candidat|staff}.localhost`) && PathPrefix(`/`)"
+      entrypoints:
+        - web
+      service: frontend-dev
+      priority: 3
+
+    # ── EDMS website — catch-all for bare localhost (public site) ──
+    # Replaces Astro landing — EDMS serves the full public website
+    website-dev:
+      rule: "PathPrefix(`/`)"
+      entrypoints:
+        - web
+      service: edms-dev
+      priority: 1
+
+  services:
+    api-dev:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:3002"
+
+    frontend-dev:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:5173"
+
+    edms-dev:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:3000"

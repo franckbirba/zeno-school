@@ -1,0 +1,46 @@
+{
+  "zeno": {
+    "baseMonthly": 21,
+    "weights": { "staff": 3, "student": 2, "parent": 0.5, "partner": 0.3 },
+    "campusMultiplier": 0.6,
+    "hosting": [
+      { "upTo": 500,  "base": 15,  "over": 0,    "rate": 0 },
+      { "upTo": 1500, "base": 15,  "over": 500,  "rate": 0.015 },
+      { "upTo": 3000, "base": 30,  "over": 1500, "rate": 0.017 },
+      { "upTo": 6000, "base": 55,  "over": 3000, "rate": 0.02 },
+      { "upTo": null, "base": 115, "over": 6000, "rate": 0.015 }
+    ],
+    "emailFreeThreshold": 3000,
+    "emailPerThousand": 1,
+    "mailchimp": [
+      { "upTo": 500,   "cost": 0 },
+      { "upTo": 2500,  "cost": 13 },
+      { "upTo": 5000,  "cost": 30 },
+      { "upTo": 10000, "cost": 60 },
+      { "upTo": null,  "base": 60, "over": 10000, "per": 5000, "add": 30 }
+    ],
+    "whatsapp": {
+      "utilityRate": 0.02,
+      "marketingRate": 0.06,
+      "serviceFree": 1000,
+      "serviceRate": 0.01
+    }
+  },
+  "saas": {
+    "hubspot":  { "perSeat": 90 },
+    "make":     { "flat": 100 },
+    "brevo":    { "tier1": { "upTo": 300, "cost": 0 }, "tier2": { "upTo": 5000, "cost": 25 }, "tier3": 65 },
+    "fillout":  { "base": 30, "perExtraSeat": 15 },
+    "calendly": { "perSeat": 12 },
+    "pandadoc": { "perSeat": 35 },
+    "lemlist":  { "perSeat": 99 },
+    "powerbi":  { "perSeat": 8 },
+    "odoo": {
+      "hostingBase": 50,
+      "hostingPerCampus": 30,
+      "licencePerStudentAnnual": 6,
+      "licenceMin": 600,
+      "maintenance": 200
+    }
+  }
+}

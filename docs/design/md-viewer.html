@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zeno — Documentation</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/prism.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-javascript.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-jsx.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-typescript.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-bash.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-json.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-css.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-markdown.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FAFBFA;
+      --surface2: #F3F6F5;
+      --border: #E8EDEB;
+      --text: #1a1a2e;
+      --text-muted: #5a6478;
+      --accent: #5a9e8f;
+      --green: #10b981;
+      --radius: 8px;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
+    }
+
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.9);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-logo-z {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: #fff;
+    }
+
+    .nav-sep { color: var(--border); font-size: 1.2rem; }
+
+    #nav-title {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 400px;
+    }
+
+    .nav-back {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .nav-back:hover {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    /* ── Layout ── */
+    .layout {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 24px 96px;
+      display: flex;
+      gap: 0;
+    }
+
+    /* ── Sidebar TOC ── */
+    .toc {
+      width: 240px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 72px;
+      max-height: calc(100vh - 88px);
+      overflow-y: auto;
+      padding-right: 24px;
+      border-right: 1px solid var(--border);
+      margin-right: 40px;
+    }
+    .toc::-webkit-scrollbar { width: 3px; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .toc-title {
+      font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.5px; color: var(--text-muted); margin-bottom: 12px;
+    }
+    .toc a {
+      display: block; text-decoration: none; color: var(--text-muted);
+      font-size: 0.78rem; line-height: 1.4; padding: 4px 0;
+      transition: color 0.15s;
+      border-left: 2px solid transparent; padding-left: 10px; margin-left: -1px;
+    }
+    .toc a:hover { color: var(--text); }
+    .toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+    .toc a.toc-h3 { padding-left: 22px; font-size: 0.74rem; }
+    .toc a.toc-h4 { padding-left: 34px; font-size: 0.7rem; }
+    .toc-empty { display: none; }
+
+    #content { flex: 1; min-width: 0; max-width: 800px; }
+
+    @media (max-width: 900px) {
+      .layout { flex-direction: column; }
+      .toc { width: 100%; position: static; max-height: none; border-right: none; border-bottom: 1px solid var(--border); margin-right: 0; margin-bottom: 32px; padding-right: 0; padding-bottom: 16px; }
+    }
+
+    /* ── Loading / Error ── */
+    .state {
+      text-align: center;
+      padding: 80px 0;
+      color: var(--text-muted);
+    }
+
+    .state svg { margin-bottom: 16px; opacity: 0.4; }
+    .state h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--text); }
+    .state p { font-size: 0.9rem; }
+
+    /* ── Markdown content ── */
+    #content h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1.2; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    #content h2 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 40px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    #content h3 { font-size: 1.15rem; font-weight: 600; margin-top: 28px; margin-bottom: 8px; }
+    #content h4 { font-size: 1rem; font-weight: 600; margin-top: 20px; margin-bottom: 6px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.8rem; }
+    #content h5, #content h6 { font-size: 0.95rem; font-weight: 600; margin-top: 16px; margin-bottom: 6px; }
+
+    #content p { margin-bottom: 16px; color: var(--text); }
+
+    #content a { color: var(--accent); text-decoration: none; }
+    #content a:hover { text-decoration: underline; }
+
+    #content strong { font-weight: 700; color: var(--text); }
+    #content em { font-style: italic; color: var(--text); }
+
+    #content ul, #content ol { margin: 0 0 16px 24px; }
+    #content li { margin-bottom: 4px; }
+    #content li::marker { color: var(--text-muted); }
+
+    #content blockquote {
+      border-left: 3px solid var(--accent);
+      padding: 12px 16px;
+      margin: 20px 0;
+      background: rgba(173, 216, 206, 0.1);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      color: var(--text-muted);
+    }
+
+    #content blockquote p { margin-bottom: 0; }
+
+    #content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 32px 0;
+    }
+
+    /* Inline code — only code NOT inside pre blocks */
+    #content :not(pre) > code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: rgba(173, 216, 206, 0.15);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(173, 216, 206, 0.3);
+    }
+    /* Code inside pre blocks — Prism handles colors */
+    #content pre > code {
+      border: none !important;
+      padding: 0 !important;
+    }
+    #content pre[class*="language-"] {
+      margin: 20px 0;
+      border-radius: var(--radius);
+      font-size: 0.82rem;
+      line-height: 1.7;
+    }
+
+    /* Code blocks */
+    #content pre {
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    #content pre code.hljs {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.7;
+      padding: 20px 24px;
+      background: #fafafa !important;
+      border-radius: 0;
+    }
+
+    /* Tables */
+    #content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 0.9rem;
+      overflow: hidden;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    #content th {
+      background: var(--surface);
+      padding: 10px 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    #content td {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    #content tr:last-child td { border-bottom: none; }
+    #content tr:hover td { background: rgba(255,255,255,0.02); }
+
+    /* Checkboxes */
+    #content input[type="checkbox"] {
+      margin-right: 6px;
+      accent-color: var(--green);
+    }
+
+    /* Images */
+    #content img {
+      max-width: 100%;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="/">
+    <img src="/zeno-new-logo.png" alt="Z" width="28" height="28" style="border-radius:6px">
+    Zeno
+  </a>
+  <span class="nav-sep">/</span>
+  <span id="nav-title">Documentation</span>
+  <a class="nav-back" href="#" onclick="event.preventDefault(); history.back();">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    Retour
+  </a>
+</nav>
+
+<div class="layout">
+  <aside class="toc toc-empty" id="toc">
+    <div class="toc-title">Sur cette page</div>
+  </aside>
+  <div id="content">
+    <div class="state">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <h3>Chargement…</h3>
+      <p>Récupération du document en cours.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <a href="/">← Accueil Zeno</a> &nbsp;·&nbsp; Documentation générée depuis les fichiers source
+</footer>
+
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var src = params.get('src');
+
+  if (!src) {
+    document.getElementById('content').innerHTML =
+      '<div class="state"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><h3>Aucune source spécifiée</h3><p>Paramètre <code>?src=</code> manquant dans l\'URL.</p></div>';
+    return;
+  }
+
+  // Update page title and nav
+  var filename = src.split('/').pop();
+  document.title = 'Zeno — ' + filename;
+  document.getElementById('nav-title').textContent = src;
+
+  // Fetch and render
+  fetch(src)
+    .then(function(r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    })
+    .then(function(md) {
+      var html = marked.parse(md, { gfm: true, breaks: false });
+      document.getElementById('content').innerHTML = html;
+
+      // Syntax highlighting with Prism
+      if (typeof Prism !== 'undefined') {
+        document.querySelectorAll('#content pre code').forEach(function(block) {
+          var cls = block.className || '';
+          // Default untagged blocks to javascript
+          if (!cls.match(/language-/)) {
+            block.className = 'language-javascript';
+          }
+          // Map tsx to jsx
+          if (cls.match(/language-tsx/)) {
+            block.className = 'language-jsx';
+          }
+        });
+        Prism.highlightAllUnder(document.getElementById('content'));
+      }
+
+      // Build TOC from headings
+      var headings = document.querySelectorAll('#content h1, #content h2, #content h3');
+      var toc = document.getElementById('toc');
+      if (headings.length > 2) {
+        toc.classList.remove('toc-empty');
+        headings.forEach(function(h, i) {
+          var id = 'heading-' + i;
+          h.id = id;
+          var a = document.createElement('a');
+          a.href = '#' + id;
+          a.textContent = h.textContent;
+          a.className = 'toc-' + h.tagName.toLowerCase();
+          a.addEventListener('click', function(e) {
+            e.preventDefault();
+            var y = h.getBoundingClientRect().top + window.scrollY - 72;
+            window.scrollTo({ top: y, behavior: 'smooth' });
+          });
+          toc.appendChild(a);
+        });
+
+        // Scroll spy — based on scroll position
+        var tocLinks = toc.querySelectorAll('a');
+        var headingEls = Array.from(headings);
+        function updateActiveToc() {
+          var scrollY = window.scrollY + 100;
+          var current = null;
+          for (var j = headingEls.length - 1; j >= 0; j--) {
+            if (headingEls[j].offsetTop <= scrollY) { current = headingEls[j]; break; }
+          }
+          tocLinks.forEach(function(l) { l.classList.remove('active'); });
+          if (current) {
+            var active = toc.querySelector('a[href="#' + current.id + '"]');
+            if (active) active.classList.add('active');
+          }
+        }
+        window.addEventListener('scroll', updateActiveToc, { passive: true });
+        updateActiveToc();
+      }
+    })
+    .catch(function(e) {
+      document.getElementById('content').innerHTML =
+        '<div class="state"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' +
+        '<h3>Impossible de charger le document</h3>' +
+        '<p>' + src + '</p>' +
+        '<p style="margin-top:8px;font-size:0.85rem;">' + e.message + '</p></div>';
+    });
+})();
+</script>
+</body>
+</html>

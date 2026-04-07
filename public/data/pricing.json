@@ -1,0 +1,136 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "currency": "EUR",
+    "period": "month"
+  },
+  "weights": {
+    "staff": 1.0,
+    "student": 0.3,
+    "parent": 0.05,
+    "partner": 0.1
+  },
+  "zeno": {
+    "hosting": [
+      { "upTo": 200, "price": 25 },
+      { "upTo": 500, "price": 45 },
+      { "upTo": 1000, "price": 75 },
+      { "upTo": 3000, "price": 120 },
+      { "upTo": 10000, "price": 200 }
+    ],
+    "resend": {
+      "freeThreshold": 3000,
+      "perThousand": 1.0,
+      "emailsPerUser": 8
+    },
+    "sarbacane": {
+      "flat": 69
+    },
+    "mailchimp": [
+      { "upTo": 500, "price": 0 },
+      { "upTo": 1500, "price": 13 },
+      { "upTo": 5000, "price": 34 },
+      { "upTo": 10000, "price": 60 },
+      { "upTo": 50000, "price": 175 }
+    ],
+    "whatsapp": {
+      "utility": { "perMsg": 0.005, "msgsPerStudent": 4 },
+      "marketing": { "perMsg": 0.025, "msgsPerStudent": 2 },
+      "service": { "perMsg": 0.0, "msgsPerStudent": 6 }
+    },
+    "metricool": {
+      "flat": 18
+    },
+    "domain": {
+      "flat": 1
+    },
+    "selfHosted": [
+      { "name": "Portail candidat", "price": 0 },
+      { "name": "Portail etudiant", "price": 0 },
+      { "name": "Portail parent", "price": 0 },
+      { "name": "Quiz & Formulaires", "price": 0 },
+      { "name": "Pedagogie & Notes", "price": 0 },
+      { "name": "Career Center", "price": 0 },
+      { "name": "Automations", "price": 0 },
+      { "name": "PDF Builder", "price": 0 }
+    ]
+  },
+  "saas": {
+    "hubspot": {
+      "name": "HubSpot CRM",
+      "domain": "hubspot.com",
+      "perSeat": 90,
+      "roles": ["comm", "admissions", "direction", "campus"],
+      "desc": "CRM + pipeline + emails"
+    },
+    "make": {
+      "name": "Make (Integromat)",
+      "domain": "make.com",
+      "flat": 29,
+      "desc": "Automations & workflows"
+    },
+    "brevo": {
+      "name": "Brevo",
+      "domain": "brevo.com",
+      "tiers": [
+        { "upTo": 500, "price": 0 },
+        { "upTo": 1000, "price": 19 },
+        { "upTo": 5000, "price": 39 },
+        { "upTo": 10000, "price": 59 },
+        { "upTo": 50000, "price": 129 }
+      ],
+      "desc": "Email marketing + transactionnel"
+    },
+    "fillout": {
+      "name": "Fillout",
+      "domain": "fillout.com",
+      "base": 49,
+      "seatsIncluded": 3,
+      "perExtra": 29,
+      "roles": ["admissions", "comm", "pedago"],
+      "desc": "Formulaires & quizzes"
+    },
+    "calendly": {
+      "name": "Calendly",
+      "domain": "calendly.com",
+      "perSeat": 12,
+      "roles": ["admissions", "comm", "direction"],
+      "desc": "Prise de rendez-vous"
+    },
+    "pandadoc": {
+      "name": "PandaDoc",
+      "domain": "pandadoc.com",
+      "perSeat": 35,
+      "roles": ["admissions", "finance", "direction"],
+      "desc": "Documents & signatures"
+    },
+    "lemlist": {
+      "name": "Lemlist",
+      "domain": "lemlist.com",
+      "perSeat": 59,
+      "roles": ["comm"],
+      "desc": "Sequences email outbound"
+    },
+    "powerbi": {
+      "name": "Power BI",
+      "domain": "powerbi.microsoft.com",
+      "perSeat": 10,
+      "roles": ["direction", "finance", "comm", "admissions"],
+      "desc": "Tableaux de bord & reporting"
+    },
+    "odoo": {
+      "name": "Odoo",
+      "domain": "odoo.com",
+      "hosting": 72,
+      "licence": 24,
+      "maintenance": 50,
+      "desc": "ERP / Facturation"
+    }
+  },
+  "saasNA": [
+    { "name": "Portail candidat", "desc": "N/A — pas d'equivalent SaaS" },
+    { "name": "Portail etudiant", "desc": "N/A — pas d'equivalent SaaS" },
+    { "name": "Portail parent", "desc": "N/A — pas d'equivalent SaaS" },
+    { "name": "Pedagogie & Notes", "desc": "N/A — Moodle est gratuit mais ne fait pas tout" }
+  ]
+}

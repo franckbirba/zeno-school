@@ -1,0 +1,83 @@
+# Traefik dynamic configuration for production
+# Defines all routes — no Docker provider needed
+
+http:
+  routers:
+    # API Backend — highest priority (path-specific)
+    api:
+      rule: "PathPrefix(`/api`)"
+      entryPoints:
+        - web
+      service: api
+
+    # Dozzle — admin-only log viewer
+    dozzle:
+      rule: "PathPrefix(`/services/dozzle`)"
+      entryPoints:
+        - web
+      service: dozzle
+      middlewares:
+        - services-auth
+
+    # Bull Board — admin-only queue dashboard
+    queues:
+      rule: "PathPrefix(`/services/queues`)"
+      entryPoints:
+        - web
+      service: api
+      middlewares:
+        - services-auth
+
+    # Frontend — catch-all (lowest priority)
+    app:
+      rule: "PathPrefix(`/`)"
+      entryPoints:
+        - web
+      service: app
+      priority: 1
+      middlewares:
+        - maintenance-page
+
+    # Maintenance page server (serves static HTML during downtime)
+    maintenance:
+      rule: "PathPrefix(`/maintenance`)"
+      entryPoints:
+        - web
+      service: maintenance
+      priority: 100
+
+  services:
+    api:
+      loadBalancer:
+        servers:
+          - url: "http://epitech-api:3002"
+
+    dozzle:
+      loadBalancer:
+        servers:
+          - url: "http://dozzle:8080"
+
+    app:
+      loadBalancer:
+        servers:
+          - url: "http://epitech-app:80"
+
+    maintenance:
+      loadBalancer:
+        servers:
+          - url: "http://maintenance:80"
+
+  middlewares:
+    services-auth:
+      forwardAuth:
+        address: "http://epitech-api:3002/api/auth/verify-admin"
+        trustForwardHeader: true
+
+    # Show maintenance page when app/api returns 502 or 503
+    maintenance-page:
+      errors:
+        status:
+          - "502"
+          - "503"
+        service: maintenance
+        query: "/"

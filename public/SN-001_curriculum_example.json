@@ -1,0 +1,166 @@
+{
+  "cursus": {
+    "id": "CUR-SECURITY-2026",
+    "code": "SN-001",
+    "name": "Sécurité Numérique",
+    "description": "Programme de formation en cybersécurité axé sur Red Team, Blue Team et GRC",
+    "duration": "27 semaines",
+    "level": "Bac+3/5",
+    "color": "bg-gradient-to-br from-red-500 to-orange-600",
+    "createdAt": "2025-12-12"
+  },
+  "modules": [
+    {
+      "id": "MOD-SN-001",
+      "code": "SN-PISCINE-C",
+      "name": "Piscine C",
+      "category": "programming",
+      "cursusId": "CUR-SECURITY-2026",
+      "semester": "S1",
+      "credits": 3,
+      "hours": 40,
+      "description": "Immersion intensive dans la programmation C pour poser les bases techniques",
+      "objectives": [
+        "Maîtriser les commandes Unix",
+        "Programmer en C",
+        "Comprendre la gestion mémoire"
+      ],
+      "gradingScale": [
+        { "name": "Exercices C quotidiens", "weight": 60, "type": "tp" },
+        { "name": "Mini-projet final", "weight": 30, "type": "project" },
+        { "name": "Évaluation continue", "weight": 10, "type": "exam" }
+      ],
+      "phases": [
+        {
+          "name": "Découverte Linux & Shell",
+          "type": "course",
+          "hours": 8,
+          "description": "Maîtrise des commandes Unix et scripts Bash - 1 journée",
+          "recurrence": "once",
+          "startDate": "2026-01-05",
+          "defenseSlotDuration": 0,
+          "workMode": "individual"
+        },
+        {
+          "name": "Programmation C intensive",
+          "type": "tp",
+          "hours": 8,
+          "description": "Exercices pratiques quotidiens en C - 4 journées de 8h",
+          "recurrence": "daily",
+          "recurrencePattern": {
+            "frequency": 1,
+            "weekdays": [1, 2, 3, 4, 5],
+            "occurrences": 4
+          },
+          "startDate": "2026-01-06",
+          "defenseSlotDuration": 0,
+          "workMode": "individual"
+        }
+      ]
+    },
+    {
+      "id": "MOD-SN-002",
+      "code": "SN-COURSERA",
+      "name": "Coursera Cybersecurity",
+      "category": "security",
+      "cursusId": "CUR-SECURITY-2026",
+      "semester": "S1",
+      "credits": 10,
+      "hours": 120,
+      "description": "Certification Google Cybersecurity Professional avec projets hebdomadaires",
+      "objectives": [
+        "Obtenir la certification Google Cybersecurity",
+        "Maîtriser les fondamentaux de la sécurité",
+        "Réaliser des projets pratiques"
+      ],
+      "gradingScale": [
+        { "name": "Certification Coursera", "weight": 40, "type": "exam" },
+        { "name": "Mini-projets hebdomadaires", "weight": 40, "type": "project" },
+        { "name": "King of the Hill", "weight": 20, "type": "tp" }
+      ],
+      "phases": [
+        {
+          "name": "Fondamentaux Cybersécurité",
+          "type": "course",
+          "hours": 3,
+          "description": "Introduction à la cybersécurité - 1 semaine intensive de 3h/jour",
+          "recurrence": "daily",
+          "recurrencePattern": {
+            "frequency": 1,
+            "weekdays": [1, 2, 3, 4, 5],
+            "occurrences": 5
+          },
+          "startDate": "2026-01-12",
+          "defenseSlotDuration": 0,
+          "workMode": "individual"
+        },
+        {
+          "name": "Formation Coursera (autonome)",
+          "type": "online",
+          "hours": 0,
+          "description": "Formation Google Cybersecurity en autonomie - Coursera",
+          "recurrence": "daily",
+          "recurrencePattern": {
+            "frequency": 1,
+            "weekdays": [1, 2, 3, 4, 5],
+            "occurrences": 40
+          },
+          "startDate": "2026-01-19",
+          "defenseSlotDuration": 0,
+          "workMode": "individual",
+          "isPeriod": true
+        },
+        {
+          "name": "Mini-projets hebdomadaires",
+          "type": "tp",
+          "hours": 10,
+          "description": "Projets pratiques sur les notions Coursera - 8 vendredis de 10h",
+          "recurrence": "weekly",
+          "recurrencePattern": {
+            "frequency": 1,
+            "weekdays": [5],
+            "occurrences": 8
+          },
+          "startDate": "2026-01-16",
+          "defenseSlotDuration": 0,
+          "workMode": "pair"
+        },
+        {
+          "name": "King of the Hill Sessions",
+          "type": "other",
+          "hours": 3,
+          "description": "Sessions de quiz compétitifs type flashcards - 8 vendredis de 3h",
+          "recurrence": "weekly",
+          "recurrencePattern": {
+            "frequency": 1,
+            "weekdays": [5],
+            "occurrences": 8
+          },
+          "startDate": "2026-01-16",
+          "defenseSlotDuration": 0,
+          "workMode": "individual"
+        },
+        {
+          "name": "Masterclass SOC & SIEM",
+          "type": "masterclass",
+          "hours": 3,
+          "description": "Intervention expert SOC sur les technologies SIEM - 1 session",
+          "recurrence": "once",
+          "startDate": "2026-02-20",
+          "defenseSlotDuration": 0,
+          "workMode": "individual"
+        },
+        {
+          "name": "Intervention ANSSI",
+          "type": "intervention",
+          "hours": 2,
+          "description": "Présentation des métiers et certifications en cybersécurité",
+          "recurrence": "once",
+          "startDate": "2026-03-06",
+          "defenseSlotDuration": 0,
+          "workMode": "individual"
+        }
+      ]
+    }
+  ]
+}

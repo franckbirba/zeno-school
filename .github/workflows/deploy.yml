@@ -1,0 +1,255 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Secret scanning — Gitleaks
+      run: |
+        curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz
+        ./gitleaks detect --source . --verbose --no-git --config .gitleaks.toml
+
+    - name: Setup Node.js 22
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Install and test backend
+      run: |
+        cd server
+        npm ci
+        npm run test
+
+    - name: Audit backend dependencies
+      run: cd server && npm audit --audit-level=critical
+
+    - name: Lint frontend
+      run: |
+        npm ci
+        npm run lint
+
+    - name: Audit frontend dependencies
+      run: npm audit --audit-level=critical
+
+    - name: Generate environment files
+      run: |
+        chmod +x .github/scripts/generate-env.sh
+        .github/scripts/generate-env.sh
+        echo "📂 Vérification des fichiers générés:"
+        ls -la server/
+        echo "✅ server/.env generated (contents hidden for security)"
+      env:
+        # Backend secrets
+        MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        CORS_ORIGIN: ${{ secrets.CORS_ORIGIN }}
+        JWT_SECRET: ${{ secrets.JWT_SECRET }}
+        JWT_EXPIRES_IN: ${{ secrets.JWT_EXPIRES_IN }}
+        SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+        MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
+        MICROSOFT_CLIENT_SECRET: ${{ secrets.MICROSOFT_CLIENT_SECRET }}
+        MICROSOFT_REDIRECT_URI: ${{ secrets.MICROSOFT_REDIRECT_URI }}
+        GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+        GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        GOOGLE_REDIRECT_URI: ${{ secrets.GOOGLE_REDIRECT_URI }}
+        FRONTEND_URL: ${{ secrets.FRONTEND_URL }}
+        DEFAULT_ADMIN_EMAIL: ${{ secrets.DEFAULT_ADMIN_EMAIL }}
+
+        # Database passwords
+        MONGO_ROOT_PASSWORD: ${{ secrets.MONGO_ROOT_PASSWORD }}
+
+        # Services passwords
+        DOCUSEAL_SECRET_KEY: ${{ secrets.DOCUSEAL_SECRET_KEY }}
+        DOCUSEAL_ADMIN_PASSWORD: ${{ secrets.DOCUSEAL_ADMIN_PASSWORD }}
+
+        # MinIO
+        MINIO_ACCESS_KEY: ${{ secrets.MINIO_ACCESS_KEY }}
+        MINIO_SECRET_KEY: ${{ secrets.MINIO_SECRET_KEY }}
+
+        # Optional: Email configuration
+        SMTP_HOST: ${{ secrets.SMTP_HOST }}
+        SMTP_PORT: ${{ secrets.SMTP_PORT }}
+        SMTP_USER: ${{ secrets.SMTP_USER }}
+        SMTP_PASS: ${{ secrets.SMTP_PASS }}
+        SMTP_FROM: ${{ secrets.SMTP_FROM }}
+        REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
+
+    - name: Build Docker images
+      run: |
+        docker build -f Dockerfile.prod --no-cache \
+          --build-arg VITE_API_URL=https://zeno.epitools.bj/api \
+          --build-arg VITE_DOCUSEAL_URL=https://zeno.epitools.bj/docuseal \
+          --build-arg VITE_MOODLE_URL=https://zeno.epitools.bj/moodle \
+          --build-arg VITE_MOODLE_API_URL=https://zeno.epitools.bj/moodle/webservice/rest/server.php \
+          -t epitech-app:latest .
+        docker build -f server/Dockerfile --no-cache \
+          --build-arg API_HOST=zeno.epitools.bj \
+          -t epitech-api:latest ./server
+        echo "📋 Images créées:"
+        docker images | grep -E "epitech-app|epitech-api"
+        echo "📦 Vérification des fichiers buildés:"
+        docker run --rm epitech-app:latest ls -lah /usr/share/nginx/html/app/assets/ | head -10
+        echo "📦 Vérification landing Astro:"
+        docker run --rm epitech-app:latest ls -lah /usr/share/nginx/html/landing/ | head -10
+        docker save epitech-app:latest epitech-api:latest | gzip > app.tar.gz
+
+    - name: Scan Docker images for CVEs — Trivy
+      uses: aquasecurity/trivy-action@master
+      with:
+        image-ref: 'epitech-api:latest'
+        format: 'table'
+        exit-code: '1'
+        ignore-unfixed: true
+        severity: 'CRITICAL'
+
+    - name: Prepare VPS directories
+      uses: appleboy/ssh-action@v1.2.0
+      with:
+        host: ${{ secrets.VPS_HOST }}
+        username: ${{ secrets.VPS_USERNAME }}
+        key: ${{ secrets.VPS_SSH_KEY }}
+        script: |
+          mkdir -p /apps/Zeno/Zeno/server
+
+    - name: Copy files to VPS
+      uses: appleboy/scp-action@v0.1.7
+      with:
+        host: ${{ secrets.VPS_HOST }}
+        username: ${{ secrets.VPS_USERNAME }}
+        key: ${{ secrets.VPS_SSH_KEY }}
+        source: "app.tar.gz,docker-compose.prod.yml,.env,traefik-prod.yml"
+        target: "/apps/Zeno/Zeno/"
+
+    - name: Copy server .env file
+      uses: appleboy/scp-action@v0.1.7
+      with:
+        host: ${{ secrets.VPS_HOST }}
+        username: ${{ secrets.VPS_USERNAME }}
+        key: ${{ secrets.VPS_SSH_KEY }}
+        source: "server/.env"
+        target: "/apps/Zeno/Zeno/"
+        strip_components: 0
+
+    - name: Deploy on VPS
+      uses: appleboy/ssh-action@v1.2.0
+      env:
+        MONGO_ROOT_PASSWORD: ${{ secrets.MONGO_ROOT_PASSWORD }}
+      with:
+        host: ${{ secrets.VPS_HOST }}
+        username: ${{ secrets.VPS_USERNAME }}
+        key: ${{ secrets.VPS_SSH_KEY }}
+        envs: MONGO_ROOT_PASSWORD
+        script: |
+          cd /apps/Zeno/Zeno
+
+          echo "📦 Vérification des fichiers copiés..."
+          ls -la
+          echo "📂 Contenu de server/:"
+          ls -la server/ || echo "Le répertoire server n'existe pas"
+
+          echo "🐳 Chargement des images Docker..."
+          gunzip -c app.tar.gz | docker load
+
+          echo "📋 Images chargées:"
+          docker images | grep -E "epitech-app|epitech-api"
+
+          echo "🛡️ Démarrage de la page de maintenance..."
+          docker compose -f docker-compose.prod.yml up -d maintenance
+          sleep 2
+
+          echo "🔄 Pull des images tierces (force correct platform)..."
+          docker compose -f docker-compose.prod.yml pull mongodb redis minio || true
+
+          echo "🚀 Démarrage de MongoDB d'abord..."
+          docker compose -f docker-compose.prod.yml up -d mongodb
+          echo "⏳ Attente que MongoDB soit prêt..."
+          for i in $(seq 1 12); do
+            if docker compose -f docker-compose.prod.yml exec -T mongodb mongosh --quiet --eval "db.adminCommand('ping')" 2>/dev/null; then
+              echo "✅ MongoDB prêt"
+              break
+            fi
+            echo "  ⏳ Tentative $i/12..."
+            sleep 5
+          done
+
+          echo "🔑 Synchronisation du mot de passe MongoDB..."
+          # Try to update admin password to match current secret
+          # This handles the case where the volume was initialized with a different password
+          docker compose -f docker-compose.prod.yml exec -T mongodb mongosh --quiet \
+            --eval "
+              try {
+                db.getSiblingDB('admin').changeUserPassword('admin', '${MONGO_ROOT_PASSWORD}');
+                print('✅ MongoDB admin password synced');
+              } catch(e) {
+                print('⚠️  Password update attempted: ' + e.message);
+              }
+            " 2>/dev/null || echo "⚠️  Could not update password with current auth — trying without auth..."
+
+          # If the above failed (wrong current password), restart MongoDB without auth temporarily
+          if ! docker compose -f docker-compose.prod.yml exec -T mongodb mongosh --quiet \
+            -u admin -p "${MONGO_ROOT_PASSWORD}" --authenticationDatabase admin \
+            --eval "db.adminCommand('ping')" 2>/dev/null; then
+            echo "🔧 Resetting MongoDB password via noauth restart..."
+            # Get the actual volume name from the running container
+            MONGO_VOLUME=$(docker inspect epitech-mongodb-prod --format '{{range .Mounts}}{{if eq .Destination "/data/db"}}{{.Name}}{{end}}{{end}}')
+            echo "  📦 MongoDB volume: ${MONGO_VOLUME}"
+            docker compose -f docker-compose.prod.yml stop mongodb
+            # Start a temporary MongoDB without auth using the same data volume
+            docker run --rm -d --name mongo-noauth \
+              -v "${MONGO_VOLUME}:/data/db" \
+              mongo:7.0 mongod --noauth --bind_ip_all
+            echo "  ⏳ Waiting for noauth MongoDB..."
+            sleep 8
+            docker exec mongo-noauth mongosh --quiet --eval "
+              db.getSiblingDB('admin').changeUserPassword('admin', '${MONGO_ROOT_PASSWORD}');
+              print('✅ MongoDB password reset successfully');
+            "
+            docker stop mongo-noauth
+            sleep 3
+            docker compose -f docker-compose.prod.yml up -d mongodb
+            echo "  ⏳ Waiting for MongoDB to restart..."
+            sleep 10
+            echo "✅ MongoDB restarted with correct password"
+          else
+            echo "✅ MongoDB credentials are correct"
+          fi
+
+          echo "🚀 Démarrage de tous les conteneurs..."
+          docker compose -f docker-compose.prod.yml up -d --force-recreate --remove-orphans
+
+          echo "⏳ Attente du démarrage des services..."
+          for i in $(seq 1 18); do
+            if docker compose -f docker-compose.prod.yml exec -T epitech-api node -e "require('http').get('http://localhost:3002/health', r => { process.exit(r.statusCode === 200 ? 0 : 1) })" 2>/dev/null; then
+              echo "✅ API opérationnelle après ~${i}0s"
+              break
+            fi
+            echo "  ⏳ Tentative $i/18 — en attente..."
+            sleep 10
+          done
+
+          echo "📋 Vérification des conteneurs..."
+          docker compose -f docker-compose.prod.yml ps
+
+          echo "📜 Logs récents..."
+          docker compose -f docker-compose.prod.yml logs mongodb --tail 30 || true
+          docker compose -f docker-compose.prod.yml logs epitech-api --tail 20 || true
+          docker compose -f docker-compose.prod.yml logs traefik --tail 50 || true
+
+          echo "📊 État des conteneurs:"
+          docker ps -a | grep epitech
+
+          echo "🧹 Nettoyage des anciennes images..."
+          docker image prune -f
+
+          echo "✅ Déploiement terminé"
+          docker compose -f docker-compose.prod.yml ps
+

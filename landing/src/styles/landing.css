@@ -1,0 +1,340 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #FAFBFA;
+  --surface2: #F3F6F5;
+  --surface3: #E8EDEB;
+  --text: #1a1a2e;
+  --muted: #5a6478;
+  --dim: #8892a8;
+  --accent: #ADD8CE;
+  --accent2: #5a9e8f;
+  --accent-glow: rgba(173,216,206,0.15);
+  --green: #ADD8CE;
+  --red: #ef4444;
+  --amber: #f59e0b;
+  --blue: #3b82f6;
+  --cyan: #06b6d4;
+}
+
+/* ── Bridge: SPA UI component CSS vars → landing values ──
+   This allows @ui/* components (Card, Badge, Text, etc.) to render
+   correctly when imported into the Astro landing page.
+   Maps the SPA's var names to the landing's existing palette. */
+:root {
+  --bg-base: var(--bg);
+  --bg-surface: var(--surface);
+  --bg-elevated: var(--surface2);
+  --bg-secondary: var(--surface);
+  --bg-tertiary: var(--surface2);
+
+  --text-primary: var(--text);
+  --text-secondary: var(--muted);
+  --text-tertiary: var(--dim);
+  --text-muted: var(--dim);
+  --text-on-accent: var(--text);
+
+  --accent-primary: var(--accent);
+  --accent-secondary: var(--accent2);
+  --accent-primary-subtle: var(--accent-glow);
+  --accent-muted: var(--dim);
+  --accent-info: var(--blue);
+  --accent-warning: var(--amber);
+  --accent-error: var(--red);
+  --accent-success: #10b981;
+
+  --border-subtle: var(--surface3);
+  --border-default: var(--surface3);
+  --border-strong: #D4D4D4;
+  --border-primary: var(--accent);
+  --border-secondary: var(--surface3);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --font-mono: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent2); text-decoration: none; }
+a:hover { color: var(--text); }
+.gradient { color: var(--accent2); }
+
+/* ── Shadows ── */
+:root {
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+  --shadow-xl: 0 16px 48px rgba(0,0,0,0.1);
+}
+
+/* ── Floating Zenos ── */
+.zeno-float {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.12;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.06));
+  z-index: 0;
+}
+.zeno-float.interactive {
+  opacity: 0.25;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 0.3s, transform 0.3s;
+}
+.zeno-float.interactive:hover {
+  opacity: 0.6;
+  transform: scale(1.1) rotate(0deg) !important;
+}
+
+/* ── Scroll reveal ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-d1 { transition-delay: 0.1s; }
+.reveal-d2 { transition-delay: 0.2s; }
+.reveal-d3 { transition-delay: 0.3s; }
+
+/* ── Landing card hover ── */
+.landing-card {
+  background: #fff;
+  border: 1px solid var(--surface3);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.3s, transform 0.3s, border-color 0.3s;
+}
+.landing-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+/* ── Stat card ── */
+.stat-item {
+  padding: 28px 24px;
+  position: relative;
+  transition: background 0.3s;
+}
+.stat-item:hover {
+  background: var(--surface);
+}
+.stat-item .stat-value {
+  font-size: 3rem;
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.stat-item .stat-label {
+  font-size: 0.75rem;
+  color: var(--dim);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* ── Feature tab ── */
+.feat-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--dim);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+  font-family: inherit;
+}
+.feat-tab:hover {
+  color: var(--text);
+  background: var(--surface);
+  border-radius: 8px 8px 0 0;
+}
+.feat-tab.active {
+  border-bottom-color: var(--accent2);
+  color: var(--text);
+}
+.feat-tab .tab-num {
+  font-size: 0.72rem;
+  opacity: 0.5;
+}
+
+/* ── Feature card hover ── */
+.feat-item {
+  padding: 24px;
+  border: none;
+  transition: background 0.2s;
+  border-radius: 8px;
+}
+.feat-item:hover {
+  background: var(--surface);
+}
+.feat-item:nth-child(even) {
+  padding-left: 28px;
+}
+
+/* ── Pipeline step ── */
+.pipe-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text);
+  background: var(--surface2);
+  transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
+  border: 2px solid transparent;
+}
+.pipe-step:hover .pipe-circle {
+  transform: scale(1.1);
+  box-shadow: var(--shadow-md);
+  background: var(--accent);
+  color: var(--text);
+  border-color: white;
+}
+
+/* ── Release card ── */
+.release-card {
+  background: var(--surface);
+  border: none;
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 16px;
+  box-shadow: none;
+  transition: box-shadow 0.3s, transform 0.2s;
+}
+.release-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+/* ── Integration pill hover ── */
+.int-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  margin-right: 8px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+  border-radius: 8px;
+}
+.int-pill:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+.int-pill img {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+
+/* ── Gallery extra card ── */
+.gallery-extra {
+  background: var(--surface);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.gallery-extra:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ── Nav link hover ── */
+.nav-link {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s;
+  padding: 4px 0;
+  position: relative;
+}
+.nav-link:hover {
+  color: var(--text);
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.2s;
+}
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+.nav-tech {
+  border: 1px solid var(--surface3);
+  padding: 5px 14px;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+.nav-tech:hover {
+  border-color: var(--accent2);
+  color: var(--accent2);
+  background: var(--accent-glow);
+}
+
+/* ── Section header ── */
+.section-tag {
+  color: var(--accent2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .stats-grid-resp { grid-template-columns: repeat(2, 1fr) !important; }
+  .feat-grid-resp { grid-template-columns: 1fr !important; }
+  .pipe-grid-resp { grid-template-columns: repeat(3, 1fr) !important; gap: 16px !important; }
+  .release-grid-resp { grid-template-columns: 1fr !important; }
+  .hero-grid-resp { grid-template-columns: 1fr !important; text-align: center; }
+  .hero-grid-resp img { margin: 0 auto; width: 120px !important; height: 120px !important; }
+}
+@media (max-width: 600px) {
+  .stats-grid-resp { grid-template-columns: 1fr !important; }
+  .pipe-grid-resp { grid-template-columns: 1fr !important; }
+  .hero-grid-resp h1 { font-size: 2.2rem !important; }
+}

@@ -1,0 +1,934 @@
+[
+  {
+    "id": "hubspot",
+    "tabLabel": "HubSpot",
+    "badge": "CRM",
+    "title": "Zeno vs HubSpot",
+    "competitor": "HubSpot",
+    "rows": [
+      {
+        "feature": "Pipeline candidats (Kanban)",
+        "zenoClass": "y",
+        "zenoText": "En production",
+        "compClass": "y",
+        "compText": "Oui (générique)"
+      },
+      {
+        "feature": "Lead scoring",
+        "zenoClass": "y",
+        "zenoText": "Scoring actions x poids x recency",
+        "compClass": "y",
+        "compText": "Oui (tous plans)"
+      },
+      {
+        "feature": "Attribution par source (UTM)",
+        "zenoClass": "y",
+        "zenoText": "UTMBuilder + useUTMCapture",
+        "compClass": "y",
+        "compText": "Natif, plus mature"
+      },
+      {
+        "feature": "Portail candidat self-service",
+        "zenoClass": "y",
+        "zenoText": "CandidatePortal — formulaire + suivi",
+        "compClass": "n",
+        "compText": "Non disponible"
+      },
+      {
+        "feature": "Portails étudiant / parent / partenaire",
+        "zenoClass": "y",
+        "zenoText": "5 portails (40+ pages)",
+        "compClass": "n",
+        "compText": "Non disponible"
+      },
+      {
+        "feature": "Gestion pédagogique",
+        "zenoClass": "y",
+        "zenoText": "45 pages (notes, présences, cursus, TIG)",
+        "compClass": "n",
+        "compText": "Non — CRM commercial"
+      },
+      {
+        "feature": "Finance (paiements, échéanciers)",
+        "zenoClass": "y",
+        "zenoText": "8 pages finance",
+        "compClass": "n",
+        "compText": "Non disponible"
+      },
+      {
+        "feature": "Écosystème d'apps et marketplace",
+        "zenoClass": "n",
+        "zenoText": "Non — solution sur mesure",
+        "compClass": "y",
+        "compText": "1 500+ intégrations marketplace"
+      },
+      {
+        "feature": "Workflows visuels drag-and-drop",
+        "zenoClass": "y",
+        "zenoText": "Automation builder visuel + BullMQ",
+        "compClass": "y",
+        "compText": "Oui (plan Pro)"
+      },
+      {
+        "feature": "Support et documentation",
+        "zenoClass": "p",
+        "zenoText": "Documentation interne, équipe dédiée",
+        "compClass": "y",
+        "compText": "Support 24/7, HubSpot Academy, communauté"
+      },
+      {
+        "feature": "Scalabilite multi-campus",
+        "zenoClass": "p",
+        "zenoText": "Mono-marque multi-bâtiments — federation d'instances prévue",
+        "compClass": "y",
+        "compText": "Multi-entité natif"
+      },
+      {
+        "feature": "Coût indicatif",
+        "zeno": "Hostinger (~50 EUR/mois), pas de coût par utilisateur",
+        "competitor": "~2 700 EUR/mois (Pro, 30 seats)",
+        "cost": true
+      }
+    ],
+    "verdict": {
+      "plus": {
+        "title": "Forces de Zeno",
+        "items": [
+          "Concu pour l'education (portails, pédagogie, finance)",
+          "Données centralisées, pas de sync entre outils",
+          "Pas de coût de licence par utilisateur"
+        ]
+      },
+      "minus": {
+        "title": "Faiblesses de Zeno",
+        "items": [
+          "Pas de marketplace d'extensions",
+          "Moins mature sur le reporting marketing avancé",
+          "Maintenance et evolution portees par une équipe interne"
+        ]
+      }
+    }
+  },
+  {
+    "id": "odoo",
+    "tabLabel": "Odoo + OpenEduCat",
+    "badge": "ERP Éducation",
+    "title": "Zeno vs Odoo Community + OpenEduCat",
+    "competitor": "Odoo Community + OpenEduCat",
+    "rows": [
+      {
+        "feature": "Pipeline admissions (Kanban)",
+        "zenoClass": "y",
+        "zenoText": "18 pages — scoring, campagnes, portail candidat",
+        "compClass": "p",
+        "compText": "CRM générique Odoo — pas spécialisé admissions"
+      },
+      {
+        "feature": "Portails self-service",
+        "zenoClass": "y",
+        "zenoText": "5 portails (candidat, étudiant, parent, partenaire, partner)",
+        "compClass": "p",
+        "compText": "Portail Odoo générique — personnalisation limitée en Community"
+      },
+      {
+        "feature": "Gestion pédagogique",
+        "zenoClass": "y",
+        "zenoText": "45 pages — notes (6 systèmes), présences, perdiem, TIG",
+        "compClass": "y",
+        "compText": "OpenEduCat : cours, présences, examens"
+      },
+      {
+        "feature": "Finance et paiements",
+        "zenoClass": "y",
+        "zenoText": "8 pages — échéanciers, validation workflow",
+        "compClass": "y",
+        "compText": "Comptabilite Odoo native — plus complete"
+      },
+      {
+        "feature": "Multi-canal (email + WhatsApp)",
+        "zenoClass": "y",
+        "zenoText": "3 providers email + WhatsApp Cloud API",
+        "compClass": "p",
+        "compText": "Email natif, WhatsApp via module payant (Enterprise)"
+      },
+      {
+        "feature": "Signature électronique",
+        "zenoClass": "y",
+        "zenoText": "DocuSeal self-hosted — inclus",
+        "compClass": "p",
+        "compText": "Module Sign payant (Enterprise uniquement)"
+      },
+      {
+        "feature": "Gestion documentaire",
+        "zenoClass": "y",
+        "zenoText": "FileExplorer + MinIO S3 + templates builder",
+        "compClass": "p",
+        "compText": "Documents basique en Community, DMS payant"
+      },
+      {
+        "feature": "Marketing Intelligence",
+        "zenoClass": "y",
+        "zenoText": "10 pages — GA4, UTM, funnels, personas",
+        "compClass": "n",
+        "compText": "Odoo Marketing = Enterprise uniquement"
+      },
+      {
+        "feature": "Comptabilite complete",
+        "zenoClass": "n",
+        "zenoText": "Non — paiements uniquement",
+        "compClass": "y",
+        "compText": "Comptabilite, facturation, TVA, bilan"
+      },
+      {
+        "feature": "RH / conges / contrats",
+        "zenoClass": "n",
+        "zenoText": "Non disponible",
+        "compClass": "y",
+        "compText": "Module RH natif"
+      },
+      {
+        "feature": "Gestion de projets",
+        "zenoClass": "y",
+        "zenoText": "RetroPlanning — Gantt, Kanban, Table",
+        "compClass": "y",
+        "compText": "Module Projet Odoo — Kanban, timeline"
+      },
+      {
+        "feature": "Inventaire et achats",
+        "zenoClass": "y",
+        "zenoText": "Inventaire campus basique",
+        "compClass": "y",
+        "compText": "Odoo Inventory/Purchase — plus complet"
+      },
+      {
+        "feature": "Modules educatifs spécialisés",
+        "zenoClass": "y",
+        "zenoText": "Conseils de classe, TIG, badges, alumni, carnet pédagogique",
+        "compClass": "p",
+        "compText": "OpenEduCat couvre les bases — moins de modules spécialisés"
+      },
+      {
+        "feature": "Personnalisation sans code",
+        "zenoClass": "n",
+        "zenoText": "Nécessite du développement",
+        "compClass": "y",
+        "compText": "Odoo Studio (Enterprise) — personnalisation visuelle"
+      },
+      {
+        "feature": "Communauté et écosystème",
+        "zenoClass": "n",
+        "zenoText": "Solution interne, pas de communauté externe",
+        "compClass": "y",
+        "compText": "15 000+ modules communautaires, large écosystème"
+      },
+      {
+        "feature": "UX / interface moderne",
+        "zenoClass": "y",
+        "zenoText": "React + Tailwind — design moderne et reactif",
+        "compClass": "p",
+        "compText": "Interface fonctionnelle mais datee (OWL framework)"
+      },
+      {
+        "feature": "API REST",
+        "zenoClass": "y",
+        "zenoText": "414 routes REST, 547 opérations documentées",
+        "compClass": "y",
+        "compText": "XML-RPC + JSON-RPC (REST via module)"
+      },
+      {
+        "feature": "Self-hosted / souveraineté",
+        "zenoClass": "y",
+        "zenoText": "Docker compose — stack complete",
+        "compClass": "y",
+        "compText": "Self-hosted possible"
+      },
+      {
+        "feature": "Coût indicatif",
+        "zeno": "~50 EUR/mois serveur + équipe dev interne",
+        "competitor": "Community = gratuit (self-hosted) | Enterprise = ~20-45 EUR/user/mois + OpenEduCat ~15 EUR/user/mois",
+        "cost": true
+      }
+    ],
+    "verdict": {
+      "plus": {
+        "title": "Forces de Zeno",
+        "items": [
+          "UX moderne React — plus fluide que l'interface Odoo",
+          "Specialisation education poussee (TIG, perdiem, conseils, carnet peda, 6 systèmes de notation)",
+          "5 portails self-service dédiés (vs portail générique Odoo)",
+          "Marketing Intelligence intégré (GA4, UTM, funnels) — absent en Community",
+          "WhatsApp + multi-provider email inclus sans module payant"
+        ]
+      },
+      "minus": {
+        "title": "Faiblesses de Zeno",
+        "items": [
+          "Pas de comptabilite (facturation, TVA, bilan) — Odoo est nativement un ERP comptable",
+          "Pas de module RH (conges, contrats, fiches de paie)",
+          "Pas de personnalisation visuelle (Odoo Studio en Enterprise)",
+          "Écosystème ferme — pas de marketplace de modules",
+          "Inventaire/achats basique comparé à Odoo Inventory",
+          "Communauté limitée — Odoo a 15 000+ modules et une large base d'intégrateurs"
+        ]
+      }
+    }
+  },
+  {
+    "id": "make",
+    "tabLabel": "Make",
+    "badge": "Orchestration",
+    "title": "Zeno vs Make (Integromat)",
+    "competitor": "Make",
+    "rows": [
+      {
+        "feature": "API REST complete",
+        "zenoClass": "y",
+        "zenoText": "414 routes REST",
+        "compClass": "n",
+        "compText": "N'est pas une source de données"
+      },
+      {
+        "feature": "Webhooks entrants",
+        "zenoClass": "y",
+        "zenoText": "DocuSeal, Resend, Sarbacane, WhatsApp",
+        "compClass": "y",
+        "compText": "Recepteur universel"
+      },
+      {
+        "feature": "Routage email multi-provider",
+        "zenoClass": "y",
+        "zenoText": "emailService — routing par équipe",
+        "compClass": "y",
+        "compText": "Via scénarios visuels"
+      },
+      {
+        "feature": "Scenarios visuels (no-code)",
+        "zenoClass": "n",
+        "zenoText": "Non disponible",
+        "compClass": "y",
+        "compText": "Core feature — interface drag-and-drop"
+      },
+      {
+        "feature": "Connexion à 1 000+ services tiers",
+        "zenoClass": "n",
+        "zenoText": "12 intégrations ciblées",
+        "compClass": "y",
+        "compText": "Connecteurs universels"
+      },
+      {
+        "feature": "Maintenance des automatisations",
+        "zenoClass": "y",
+        "zenoText": "Logique dans le code — versionne",
+        "compClass": "p",
+        "compText": "Scenarios fragiles si API change"
+      },
+      {
+        "feature": "Moteur de triggers automatiques",
+        "zenoClass": "y",
+        "zenoText": "9 actions, 8 triggers, BullMQ",
+        "compClass": "y",
+        "compText": "Core feature"
+      },
+      {
+        "feature": "Coût indicatif",
+        "zeno": "Inclus dans l'infrastructure",
+        "competitor": "~30-100 EUR/mois selon volume",
+        "cost": true
+      }
+    ],
+    "verdict": {
+      "plus": {
+        "title": "Forces de Zeno",
+        "items": [
+          "Toutes les données dans un seul système",
+          "Pas de mapping entre outils à maintenir",
+          "Logique versionnee dans le code (Git)"
+        ]
+      },
+      "minus": {
+        "title": "Faiblesses de Zeno",
+        "items": [
+          "Pas d'interface visuelle pour les automatisations",
+          "Nécessite un développeur pour toute nouvelle automatisation",
+          "Intégrations limitées aux 12 services connectés"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brevo",
+    "tabLabel": "Brevo",
+    "badge": "Communication",
+    "title": "Zeno vs Brevo (ex-Sendinblue)",
+    "competitor": "Brevo",
+    "rows": [
+      {
+        "feature": "Email transactionnel",
+        "zenoClass": "y",
+        "zenoText": "Resend (webhooks open/click/bounce)",
+        "compClass": "y",
+        "compText": "Oui"
+      },
+      {
+        "feature": "Campagnes email",
+        "zenoClass": "y",
+        "zenoText": "Sarbacane (sync contacts, webhooks, stats)",
+        "compClass": "y",
+        "compText": "Oui — éditeur visuel avancé"
+      },
+      {
+        "feature": "Routage intelligent multi-provider",
+        "zenoClass": "y",
+        "zenoText": "emailService — routing par équipe + fallback",
+        "compClass": "n",
+        "compText": "Un seul provider"
+      },
+      {
+        "feature": "WhatsApp",
+        "zenoClass": "y",
+        "zenoText": "Cloud API — templates, media, tracking",
+        "compClass": "p",
+        "compText": "Disponible mais API limitée"
+      },
+      {
+        "feature": "Éditeur email visuel",
+        "zenoClass": "y",
+        "zenoText": "Moteur de templates avec variables CRM + éditeur rich text",
+        "compClass": "y",
+        "compText": "Core feature, éditeur drag-and-drop mature"
+      },
+      {
+        "feature": "Sequences automatiques",
+        "zenoClass": "y",
+        "zenoText": "Production — 9 actions, 8 triggers, BullMQ",
+        "compClass": "y",
+        "compText": "Oui — workflows visuels"
+      },
+      {
+        "feature": "SMS",
+        "zenoClass": "p",
+        "zenoText": "Prévu — fournisseur local à intégrer",
+        "compClass": "y",
+        "compText": "Oui mais couverture Afrique variable"
+      },
+      {
+        "feature": "A/B testing email",
+        "zenoClass": "n",
+        "zenoText": "Non disponible",
+        "compClass": "y",
+        "compText": "Oui natif"
+      },
+      {
+        "feature": "Données CRM liées nativement",
+        "zenoClass": "y",
+        "zenoText": "Candidat/étudiant = même base",
+        "compClass": "n",
+        "compText": "Contacts à synchroniser"
+      },
+      {
+        "feature": "Coût indicatif",
+        "zeno": "Providers existants déjà payes",
+        "competitor": "~25-65 EUR/mois + 0.06 EUR/SMS",
+        "cost": true
+      }
+    ],
+    "verdict": {
+      "plus": {
+        "title": "Forces de Zeno",
+        "items": [
+          "3 providers email avec fallback automatique",
+          "WhatsApp Cloud API complet intégré",
+          "Pas de duplication de contacts entre outils"
+        ]
+      },
+      "minus": {
+        "title": "Faiblesses de Zeno",
+        "items": [
+          "Éditeur email rich text (pas de drag-and-drop de blocs comme Brevo)",
+          "Pas d'A/B testing",
+          "SMS non intégré pour l'instant"
+        ]
+      }
+    }
+  },
+  {
+    "id": "fillout",
+    "tabLabel": "Fillout",
+    "badge": "Formulaires",
+    "title": "Zeno vs Fillout",
+    "competitor": "Fillout",
+    "rows": [
+      {
+        "feature": "Formulaire preinscription candidat",
+        "zenoClass": "y",
+        "zenoText": "CandidateSignup + CandidatePortal",
+        "compClass": "y",
+        "compText": "Oui"
+      },
+      {
+        "feature": "Données directement dans le CRM",
+        "zenoClass": "y",
+        "zenoText": "Natif — même base MongoDB",
+        "compClass": "n",
+        "compText": "Nécessite webhook ou intégration"
+      },
+      {
+        "feature": "Pas de rupture de parcours utilisateur",
+        "zenoClass": "y",
+        "zenoText": "Même URL et interface",
+        "compClass": "n",
+        "compText": "Redirection vers fillout.com"
+      },
+      {
+        "feature": "Tracking UTM du formulaire",
+        "zenoClass": "y",
+        "zenoText": "useUTMCapture automatique",
+        "compClass": "p",
+        "compText": "Via parametres URL manuels"
+      },
+      {
+        "feature": "Formulaires génériques",
+        "zenoClass": "y",
+        "zenoText": "Form Builder natif — 12 types de champs, drag &amp; drop, logique conditionnelle, 113 tests",
+        "compClass": "y",
+        "compText": "Core feature — éditeur drag-and-drop"
+      },
+      {
+        "feature": "Logique conditionnelle avancée",
+        "zenoClass": "y",
+        "zenoText": "Logique conditionnelle + React Flow visualisation",
+        "compClass": "y",
+        "compText": "Oui — branching, calculs"
+      },
+      {
+        "feature": "Formulaires embarques dans portails",
+        "zenoClass": "y",
+        "zenoText": "Natif — même interface, même base",
+        "compClass": "p",
+        "compText": "Embed via iframe ou lien externe"
+      },
+      {
+        "feature": "Coût indicatif",
+        "zeno": "Inclus",
+        "competitor": "~30 EUR/mois",
+        "cost": true
+      }
+    ],
+    "verdict": {
+      "plus": {
+        "title": "Forces de Zeno",
+        "items": [
+          "Données directement dans le CRM — pas de sync",
+          "Expérience continue pour le candidat (même site)",
+          "Form Builder natif avec 12 types de champs"
+        ]
+      },
+      "minus": {
+        "title": "Faiblesses de Zeno",
+        "items": [
+          "Éditeur plus jeune que Fillout — pas de branching avec calculs dynamiques"
+        ]
+      }
+    }
+  },
+  {
+    "id": "calendly",
+    "tabLabel": "Calendly",
+    "badge": "Rendez-vous",
+    "title": "Zeno vs Calendly",
+    "competitor": "Calendly",
+    "rows": [
+      {
+        "feature": "Creneaux d'interview / rendez-vous",
+        "zenoClass": "y",
+        "zenoText": "MeetingSlot universel — lifecycle, token booking, invitations",
+        "compClass": "y",
+        "compText": "Core feature"
+      },
+      {
+        "feature": "Prise de RDV par le candidat",
+        "zenoClass": "y",
+        "zenoText": "Booking par token public sur tous les portails",
+        "compClass": "y",
+        "compText": "Core feature"
+      },
+      {
+        "feature": "Sync calendrier Google/Outlook",
+        "zenoClass": "p",
+        "zenoText": "Prévu — push one-way Zeno → Outlook (catégorie dédiée)",
+        "compClass": "y",
+        "compText": "Core feature"
+      },
+      {
+        "feature": "Rappels automatiques",
+        "zenoClass": "y",
+        "zenoText": "Email + WhatsApp + cron job",
+        "compClass": "y",
+        "compText": "Email + SMS"
+      },
+      {
+        "feature": "Expérience intégrée (même site)",
+        "zenoClass": "y",
+        "zenoText": "Portails sans redirection",
+        "compClass": "n",
+        "compText": "Redirection vers calendly.com"
+      },
+      {
+        "feature": "Lien CRM candidat automatique",
+        "zenoClass": "y",
+        "zenoText": "Même base — slot = candidat natif",
+        "compClass": "n",
+        "compText": "Nécessite intégration"
+      },
+      {
+        "feature": "Coût indicatif",
+        "zeno": "Inclus — module universel déployé",
+        "competitor": "~12 EUR/user/mois",
+        "cost": true
+      }
+    ],
+    "verdict": {
+      "plus": {
+        "title": "Forces de Zeno",
+        "items": [
+          "Expérience intégrée sans rupture de parcours",
+          "Données liées au dossier candidat nativement"
+        ]
+      },
+      "minus": {
+        "title": "Faiblesses de Zeno",
+        "items": [
+          "Sync calendrier Outlook prévu (one-way push, pas de lecture)",
+          "Pas de SMS (WhatsApp uniquement pour les rappels)"
+        ]
+      }
+    }
+  },
+  {
+    "id": "pandadoc",
+    "tabLabel": "PandaDoc",
+    "badge": "Signature",
+    "title": "Zeno (DocuSeal) vs PandaDoc / DocuSign",
+    "competitor": "PandaDoc / DocuSign",
+    "rows": [
+      {
+        "feature": "Signature électronique",
+        "zenoClass": "y",
+        "zenoText": "DocuSeal self-hosted",
+        "compClass": "y",
+        "compText": "SaaS"
+      },
+      {
+        "feature": "Multi-documents en 1 envoi",
+        "zenoClass": "y",
+        "zenoText": "Enveloppes DocuSeal",
+        "compClass": "y",
+        "compText": "Oui"
+      },
+      {
+        "feature": "Template builder PDF",
+        "zenoClass": "y",
+        "zenoText": "TemplateBuilder — auto-détection signataires",
+        "compClass": "y",
+        "compText": "Éditeur plus avancé"
+      },
+      {
+        "feature": "Webhooks + archivage auto",
+        "zenoClass": "y",
+        "zenoText": "Webhooks + ContractSubmission model",
+        "compClass": "y",
+        "compText": "Oui"
+      },
+      {
+        "feature": "Valeur légale des signatures",
+        "zenoClass": "p",
+        "zenoText": "DocuSeal OSS — conformité à vérifier par pays",
+        "compClass": "y",
+        "compText": "eIDAS, ESIGN Act"
+      },
+      {
+        "feature": "Données souveraines (self-hosted)",
+        "zenoClass": "y",
+        "zenoText": "Tourne dans le cluster Zeno",
+        "compClass": "n",
+        "compText": "Données chez un tiers"
+      },
+      {
+        "feature": "CRM / propositions commerciales",
+        "zenoClass": "n",
+        "zenoText": "Non — signature uniquement",
+        "compClass": "y",
+        "compText": "PandaDoc : devis + propositions"
+      },
+      {
+        "feature": "Coût indicatif",
+        "zeno": "Inclus (DocuSeal OSS)",
+        "competitor": "~35 EUR/user/mois",
+        "cost": true
+      }
+    ],
+    "verdict": {
+      "plus": {
+        "title": "Forces de Zeno",
+        "items": [
+          "Self-hosted — données souveraines",
+          "Lie au dossier candidat/étudiant nativement",
+          "Pas de coût par utilisateur"
+        ]
+      },
+      "minus": {
+        "title": "Faiblesses de Zeno",
+        "items": [
+          "Conformité légale à valider selon les juridictions",
+          "Template builder complet mais certains types de champs manquants (checkbox, etc.)",
+          "Pas de propositions commerciales"
+        ]
+      }
+    }
+  },
+  {
+    "id": "looker",
+    "tabLabel": "Looker / Power BI",
+    "badge": "Dashboards",
+    "title": "Zeno vs Looker Studio / Power BI",
+    "competitor": "Looker Studio / Power BI",
+    "rows": [
+      {
+        "feature": "Dashboards pre-construits",
+        "zenoClass": "y",
+        "zenoText": "Marketing, Finance, Pédagogie, GA4",
+        "compClass": "n",
+        "compText": "A creer manuellement"
+      },
+      {
+        "feature": "Données temps réel",
+        "zenoClass": "y",
+        "zenoText": "API live — pas de sync à configurer",
+        "compClass": "p",
+        "compText": "Refresh schedule"
+      },
+      {
+        "feature": "Actions depuis le dashboard",
+        "zenoClass": "y",
+        "zenoText": "Click → profil candidat, envoi email",
+        "compClass": "n",
+        "compText": "Lecture seule"
+      },
+      {
+        "feature": "Dashboards personnalisés",
+        "zenoClass": "n",
+        "zenoText": "Pre-construits uniquement",
+        "compClass": "y",
+        "compText": "Core feature — 100% customisable"
+      },
+      {
+        "feature": "Connexion à des sources externes",
+        "zenoClass": "p",
+        "zenoText": "GA4 + Metricool uniquement",
+        "compClass": "y",
+        "compText": "800+ connecteurs"
+      },
+      {
+        "feature": "Requetes SQL / formules avancées",
+        "zenoClass": "n",
+        "zenoText": "Non disponible",
+        "compClass": "y",
+        "compText": "SQL, DAX, formules"
+      },
+      {
+        "feature": "Partage externe (lien public)",
+        "zenoClass": "n",
+        "zenoText": "Accès authentifie uniquement",
+        "compClass": "y",
+        "compText": "Liens publics, embed"
+      },
+      {
+        "feature": "Competence BI requise",
+        "zenoClass": "y",
+        "zenoText": "Aucune — dashboards pre-construits",
+        "compClass": "n",
+        "compText": "SQL/BI nécessaire pour creer"
+      },
+      {
+        "feature": "Coût indicatif",
+        "zeno": "Inclus",
+        "competitor": "Gratuit (Looker) | ~8 EUR/user/mois (Power BI)",
+        "cost": true
+      }
+    ],
+    "verdict": {
+      "plus": {
+        "title": "Forces de Zeno",
+        "items": [
+          "Dashboards prêts à l'emploi, pas de configuration",
+          "Données live + actions directes",
+          "Pas de compétence BI requise"
+        ]
+      },
+      "minus": {
+        "title": "Faiblesses de Zeno",
+        "items": [
+          "Dashboards non personnalisables par l'utilisateur",
+          "Pas de requêtes SQL ou formules avancées",
+          "Impossible de connecter des sources externes arbitraires",
+          "Pas de partage par lien public"
+        ]
+      }
+    }
+  },
+  {
+    "id": "lemlist",
+    "tabLabel": "Lemlist",
+    "badge": "Prospection",
+    "title": "Zeno vs Lemlist",
+    "competitor": "Lemlist",
+    "rows": [
+      {
+        "feature": "Envoi email personalise",
+        "zenoClass": "y",
+        "zenoText": "Templates + variables dynamiques",
+        "compClass": "y",
+        "compText": "Core feature"
+      },
+      {
+        "feature": "Sequences multi-étapes",
+        "zenoClass": "y",
+        "zenoText": "Workflow builder + BullMQ — en production",
+        "compClass": "y",
+        "compText": "Oui — sequences avancées"
+      },
+      {
+        "feature": "Tracking ouverture/clic",
+        "zenoClass": "y",
+        "zenoText": "Webhooks Resend + Sarbacane",
+        "compClass": "y",
+        "compText": "Oui"
+      },
+      {
+        "feature": "A/B testing",
+        "zenoClass": "n",
+        "zenoText": "Non disponible",
+        "compClass": "y",
+        "compText": "Oui"
+      },
+      {
+        "feature": "Multi-canal (email + WhatsApp)",
+        "zenoClass": "y",
+        "zenoText": "Email + WhatsApp unifie",
+        "compClass": "p",
+        "compText": "Email + LinkedIn"
+      },
+      {
+        "feature": "Personalisation d'images",
+        "zenoClass": "n",
+        "zenoText": "Non disponible",
+        "compClass": "y",
+        "compText": "Core feature"
+      },
+      {
+        "feature": "Warm-up email",
+        "zenoClass": "n",
+        "zenoText": "Non disponible",
+        "compClass": "y",
+        "compText": "Oui"
+      },
+      {
+        "feature": "Coût indicatif",
+        "zeno": "Inclus",
+        "competitor": "~59-99 EUR/mois",
+        "cost": true
+      }
+    ],
+    "verdict": {
+      "plus": {
+        "title": "Forces de Zeno",
+        "items": [
+          "Données CRM liées nativement — envoi + profil en 1 clic",
+          "WhatsApp intégré (dominant en Afrique de l'Ouest)"
+        ]
+      },
+      "minus": {
+        "title": "Faiblesses de Zeno",
+        "items": [
+          "Pas d'A/B testing ni warm-up",
+          "Pas de personalisation d'images",
+          "Outils de prospection moins avances"
+        ]
+      }
+    }
+  },
+  {
+    "id": "notion",
+    "tabLabel": "Notion",
+    "badge": "Wiki / Projets",
+    "title": "Zeno vs Notion",
+    "competitor": "Notion",
+    "rows": [
+      {
+        "feature": "Gestion de projets (Kanban, Gantt, Table)",
+        "zenoClass": "y",
+        "zenoText": "RetroPlanning — 3 vues + templates",
+        "compClass": "y",
+        "compText": "Oui"
+      },
+      {
+        "feature": "Planning académique",
+        "zenoClass": "y",
+        "zenoText": "Planning académique — Gantt, Kanban, Table",
+        "compClass": "p",
+        "compText": "Possible mais pas spécialisé"
+      },
+      {
+        "feature": "Wiki / documentation interne",
+        "zenoClass": "n",
+        "zenoText": "Non prevu",
+        "compClass": "y",
+        "compText": "Core feature"
+      },
+      {
+        "feature": "Notes collaboratives",
+        "zenoClass": "n",
+        "zenoText": "Non disponible",
+        "compClass": "y",
+        "compText": "Core feature"
+      },
+      {
+        "feature": "Bases de données relationnelles",
+        "zenoClass": "y",
+        "zenoText": "MongoDB — 68 modèles",
+        "compClass": "y",
+        "compText": "Oui — vues multiples"
+      },
+      {
+        "feature": "API ouverte",
+        "zenoClass": "y",
+        "zenoText": "414 routes REST",
+        "compClass": "y",
+        "compText": "Oui"
+      },
+      {
+        "feature": "Coût indicatif",
+        "zeno": "Inclus (planning/projets)",
+        "competitor": "~8-15 EUR/user/mois",
+        "cost": true
+      }
+    ],
+    "verdict": {
+      "plus": {
+        "title": "Complementarite",
+        "items": [
+          "Zeno pour le planning académique et opérationnel",
+          "Notion pour le wiki, la documentation et les notes",
+          "Pas de conflit — cas d'usage differents"
+        ]
+      },
+      "minus": {
+        "title": "Faiblesses de Zeno",
+        "items": [
+          "Pas de wiki ni de notes collaboratives",
+          "Pas de pages libres éditables par les utilisateurs"
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Student Editor | Zeno Academy</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-highest": "#e0e3e5",
+              "surface-variant": "#e0e3e5",
+              "inverse-on-surface": "#eff1f3",
+              "tertiary-fixed": "#ffdbc7",
+              "surface-bright": "#f7f9fb",
+              "on-tertiary": "#ffffff",
+              "secondary": "#515f74",
+              "primary-fixed": "#bcedde",
+              "surface": "#f7f9fb",
+              "tertiary-fixed-dim": "#ecbda0",
+              "surface-container": "#eceef0",
+              "on-secondary-fixed": "#0d1c2f",
+              "secondary-container": "#d5e3fd",
+              "inverse-surface": "#2d3133",
+              "on-primary-container": "#39665b",
+              "surface-container-high": "#e6e8ea",
+              "on-tertiary-fixed": "#2e1504",
+              "on-surface-variant": "#404846",
+              "surface-tint": "#3a675c",
+              "on-tertiary-container": "#7a563f",
+              "on-secondary": "#ffffff",
+              "on-background": "#191c1e",
+              "on-error-container": "#93000a",
+              "on-error": "#ffffff",
+              "on-primary-fixed-variant": "#204e44",
+              "inverse-primary": "#a1d0c3",
+              "surface-dim": "#d8dadc",
+              "surface-container-lowest": "#ffffff",
+              "on-secondary-fixed-variant": "#3a485c",
+              "error": "#ba1a1a",
+              "secondary-fixed": "#d5e3fd",
+              "tertiary": "#7b563f",
+              "outline": "#717976",
+              "tertiary-container": "#ffceb1",
+              "on-primary": "#ffffff",
+              "primary-fixed-dim": "#a1d0c3",
+              "primary-container": "#b2e2d4",
+              "on-surface": "#191c1e",
+              "surface-container-low": "#f2f4f6",
+              "outline-variant": "#c0c8c4",
+              "on-secondary-container": "#57657b",
+              "on-primary-fixed": "#00201a",
+              "secondary-fixed-dim": "#b9c7e0",
+              "on-tertiary-fixed-variant": "#603f2a",
+              "error-container": "#ffdad6",
+              "primary": "#3a675c",
+              "background": "#f7f9fb"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Manrope"],
+              "label": ["Manrope"]
+            },
+            borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Manrope', sans-serif; }
+        h1, h2, h3, .font-headline { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .no-shadow { box-shadow: none; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #B2E2D4; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface">
+<!-- SideNavBar (Shared Component) -->
+<aside class="fixed left-0 top-0 h-screen w-64 bg-slate-50 dark:bg-slate-900 border-r-0 flex flex-col py-6 z-50">
+<div class="px-6 mb-10 flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-primary" data-icon="school">school</span>
+</div>
+<div>
+<h1 class="text-xl font-bold text-[#3A675C] dark:text-[#B2E2D4]">Zeno Academy</h1>
+<p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-semibold">The Ethereal Campus</p>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800 rounded-full mx-2 px-4 py-3 flex items-center gap-3 transition-transform duration-200 hover:scale-[1.02]" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-['Plus_Jakarta_Sans'] font-medium text-sm tracking-tight">Dashboard</span>
+</a>
+<a class="bg-[#B2E2D4] dark:bg-[#3A675C] text-[#191C1E] dark:text-[#F7F9FB] rounded-full mx-2 px-4 py-3 flex items-center gap-3 transition-transform duration-200 hover:scale-[1.02]" href="#">
+<span class="material-symbols-outlined" data-icon="group" style="font-variation-settings: 'FILL' 1;">group</span>
+<span class="font-['Plus_Jakarta_Sans'] font-medium text-sm tracking-tight">Students</span>
+</a>
+<a class="text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800 rounded-full mx-2 px-4 py-3 flex items-center gap-3 transition-transform duration-200 hover:scale-[1.02]" href="#">
+<span class="material-symbols-outlined" data-icon="import_contacts">import_contacts</span>
+<span class="font-['Plus_Jakarta_Sans'] font-medium text-sm tracking-tight">Modules</span>
+</a>
+<a class="text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800 rounded-full mx-2 px-4 py-3 flex items-center gap-3 transition-transform duration-200 hover:scale-[1.02]" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span class="font-['Plus_Jakarta_Sans'] font-medium text-sm tracking-tight">Schedules</span>
+</a>
+<a class="text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800 rounded-full mx-2 px-4 py-3 flex items-center gap-3 transition-transform duration-200 hover:scale-[1.02]" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-['Plus_Jakarta_Sans'] font-medium text-sm tracking-tight">Settings</span>
+</a>
+</nav>
+<div class="px-4 mt-auto">
+<button class="w-full bg-primary text-on-primary py-4 rounded-full font-headline font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:scale-[1.02] transition-all active:opacity-90">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+                New Registration
+            </button>
+</div>
+</aside>
+<!-- TopNavBar (Shared Component) -->
+<header class="fixed top-0 right-0 left-64 h-20 flex justify-between items-center px-8 z-40 bg-[#F7F9FB]/70 dark:bg-[#191C1E]/70 backdrop-blur-xl shadow-sm">
+<div class="flex items-center gap-8">
+<div class="relative w-72">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="search">search</span>
+<input class="w-full bg-surface-container-highest border-none rounded-full py-2.5 pl-12 pr-4 focus:ring-2 focus:ring-primary/20 text-sm" placeholder="Search students..." type="text"/>
+</div>
+<nav class="flex items-center gap-6">
+<a class="text-slate-500 dark:text-slate-400 hover:text-[#3A675C] font-['Plus_Jakarta_Sans'] font-semibold text-base transition-colors" href="#">Directory</a>
+<a class="text-[#3A675C] dark:text-[#B2E2D4] border-b-2 border-[#3A675C] font-['Plus_Jakarta_Sans'] font-semibold text-base py-6" href="#">Analytics</a>
+</nav>
+</div>
+<div class="flex items-center gap-5">
+<button class="p-2 text-on-surface-variant hover:bg-surface-container rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="help_outline">help_outline</span>
+</button>
+<div class="h-10 w-10 rounded-full bg-surface-container-highest overflow-hidden cursor-pointer border-2 border-primary-container">
+<img alt="Admin Profile" class="w-full h-full object-cover" data-alt="Admin user avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCrO2h59L2Mcg0fiKaq28HVQnfldenSqThJ40AMiWRgFG68wf9pYc8VwM_rV6S5UB8T4-Pw36xvplh2800DWBatIOkshhtALc2VNJqjQmE8UTdkJ6zll1_hyXT2yG9Aj7cUCL5JdSFeVhPvD44sQfqOBdX119mcpqgCBSeSBItbXXFUN7AkAlcY7Px0av72zj5BA989qRCiI_yhwX2EhbwiPXT1BpZYaZW45DckdOf31cBH1kbWvD65vgKHLw8z3snXbB4ChGULVbyj"/>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="ml-64 pt-24 p-8 min-h-screen">
+<div class="max-w-5xl mx-auto">
+<!-- Page Header -->
+<div class="mb-10 flex items-end justify-between">
+<div>
+<nav class="flex items-center gap-2 text-on-surface-variant text-sm mb-2">
+<span>Students</span>
+<span class="material-symbols-outlined text-xs" data-icon="chevron_right">chevron_right</span>
+<span class="text-primary font-semibold">Student Editor</span>
+</nav>
+<h2 class="text-4xl font-headline font-extrabold tracking-tight text-on-surface">Edit Profile: <span class="text-primary">Julian Thorne</span></h2>
+</div>
+<div class="flex items-center gap-3">
+<span class="px-4 py-1.5 bg-primary-container text-primary rounded-full text-xs font-bold uppercase tracking-widest">ID: ZA-2024-089</span>
+</div>
+</div>
+<!-- Editor Form Layout: Bento Style -->
+<form class="grid grid-cols-12 gap-8 pb-20">
+<!-- Left Column: Primary Details -->
+<div class="col-span-12 lg:col-span-8 space-y-8">
+<!-- General Information Card -->
+<section class="bg-surface-container-lowest rounded-xl p-8 shadow-sm">
+<div class="flex items-center gap-3 mb-8">
+<div class="w-1.5 h-6 bg-primary rounded-full"></div>
+<h3 class="font-headline font-bold text-lg">General Information</h3>
+</div>
+<div class="grid grid-cols-2 gap-x-6 gap-y-8">
+<div class="col-span-2 flex items-center gap-8 mb-4">
+<div class="relative group">
+<div class="w-32 h-32 rounded-xl bg-surface-container-highest overflow-hidden border-4 border-surface ring-1 ring-outline-variant/30 relative">
+<img alt="Student Profile" class="w-full h-full object-cover" data-alt="Student profile headshot photo" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAo1hAsX1OhbFUu92Fdes2Q0Q19h7VjGS8TvwML93_Fg_6PjtVjDRCJdz0hgfiBplmRjEyMYf3sSNjlfIS3SBOdWKsvittUQQjID9--4BSsIzbGzre-2_hIYA9mdPGOSn-SVqLkdSuqvGhWu8h7v6flotXUICgfmKv7oGw1XsPTPbYpCqrZG9K5rtbnOGEwRkVtnRuO8e51WbW8I_svKxbuce8rxW5LkKwVsPwLLTxEi-SPhwGfCPx8i0HmlHwFgpQgh_xSacd3qVwm"/>
+<button class="absolute inset-0 bg-primary/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white" type="button">
+<span class="material-symbols-outlined" data-icon="photo_camera">photo_camera</span>
+</button>
+</div>
+<div class="absolute -bottom-2 -right-2 w-8 h-8 bg-primary rounded-full border-2 border-white flex items-center justify-center text-white cursor-pointer">
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span>
+</div>
+</div>
+<div class="space-y-1">
+<p class="font-headline font-bold text-on-surface">Julian Thorne</p>
+<p class="text-sm text-on-surface-variant">Profile Picture: 400x400px recommended</p>
+<button class="text-primary font-bold text-xs uppercase tracking-widest mt-2 hover:underline" type="button">Update Mascot Theme</button>
+</div>
+</div>
+<div class="col-span-1 space-y-2">
+<label class="text-sm font-semibold text-on-surface-variant ml-1">Full Name</label>
+<input class="w-full bg-surface-container-low border-none rounded-xl py-4 px-5 focus:ring-2 focus:ring-primary/20 font-medium" type="text" value="Julian Thorne"/>
+</div>
+<div class="col-span-1 space-y-2">
+<label class="text-sm font-semibold text-on-surface-variant ml-1">Academic Email</label>
+<input class="w-full bg-surface-container-low border-none rounded-xl py-4 px-5 focus:ring-2 focus:ring-primary/20 font-medium" type="email" value="j.thorne@zenoacademy.edu"/>
+</div>
+<div class="col-span-1 space-y-2">
+<label class="text-sm font-semibold text-on-surface-variant ml-1">Promotion</label>
+<select class="w-full bg-surface-container-low border-none rounded-xl py-4 px-5 focus:ring-2 focus:ring-primary/20 font-medium appearance-none">
+<option>Class of 2024 (Aurora)</option>
+<option selected="">Class of 2025 (Zenith)</option>
+<option>Class of 2026 (Nebula)</option>
+</select>
+</div>
+<div class="col-span-1 space-y-2">
+<label class="text-sm font-semibold text-on-surface-variant ml-1">Level</label>
+<div class="flex gap-4">
+<label class="flex-1 cursor-pointer">
+<input checked="" class="hidden peer" name="level" type="radio" value="ug"/>
+<div class="w-full text-center py-4 rounded-xl border-2 border-transparent bg-surface-container-low peer-checked:bg-primary-container peer-checked:text-primary peer-checked:border-primary/20 transition-all font-bold text-sm">Undergraduate</div>
+</label>
+<label class="flex-1 cursor-pointer">
+<input class="hidden peer" name="level" type="radio" value="grad"/>
+<div class="w-full text-center py-4 rounded-xl border-2 border-transparent bg-surface-container-low peer-checked:bg-primary-container peer-checked:text-primary peer-checked:border-primary/20 transition-all font-bold text-sm">Graduate</div>
+</label>
+</div>
+</div>
+</div>
+</section>
+<!-- Academic Performance Card -->
+<section class="bg-surface-container-lowest rounded-xl p-8 shadow-sm">
+<div class="flex items-center gap-3 mb-8">
+<div class="w-1.5 h-6 bg-primary rounded-full"></div>
+<h3 class="font-headline font-bold text-lg">Academic Performance</h3>
+</div>
+<div class="grid grid-cols-3 gap-6">
+<div class="col-span-1 bg-surface-container-low rounded-xl p-6 border-b-4 border-primary/20">
+<label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-4 block">Current GPA</label>
+<div class="flex items-center gap-2">
+<input class="w-full bg-transparent border-none p-0 text-3xl font-headline font-extrabold text-on-surface focus:ring-0" type="text" value="3.82"/>
+<span class="text-primary font-bold">/ 4.0</span>
+</div>
+<p class="text-[10px] text-green-600 font-bold mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-xs" data-icon="trending_up">trending_up</span> Top 5%
+                                </p>
+</div>
+<div class="col-span-1 bg-surface-container-low rounded-xl p-6 border-b-4 border-primary/20">
+<label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-4 block">Presence</label>
+<div class="flex items-end justify-between mb-2">
+<span class="text-3xl font-headline font-extrabold text-on-surface">94<span class="text-lg font-bold">%</span></span>
+<span class="text-[10px] font-bold text-on-surface-variant">Last 30 Days</span>
+</div>
+<div class="w-full h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 94%"></div>
+</div>
+</div>
+<div class="col-span-1 bg-surface-container-low rounded-xl p-6 border-b-4 border-primary/20">
+<label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-4 block">Credits Earned</label>
+<div class="flex items-baseline gap-1">
+<input class="w-16 bg-transparent border-none p-0 text-3xl font-headline font-extrabold text-on-surface focus:ring-0" type="text" value="172"/>
+<span class="text-on-surface-variant font-bold">/ 180</span>
+</div>
+<div class="flex gap-1 mt-3">
+<div class="h-1 flex-1 bg-primary rounded-full"></div>
+<div class="h-1 flex-1 bg-primary rounded-full"></div>
+<div class="h-1 flex-1 bg-primary rounded-full"></div>
+<div class="h-1 flex-1 bg-surface-container-highest rounded-full"></div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column: Status & Actions -->
+<div class="col-span-12 lg:col-span-4 space-y-8">
+<!-- Enrollment & Status -->
+<section class="bg-surface-container-lowest rounded-xl p-8 shadow-sm">
+<div class="flex items-center gap-3 mb-8">
+<div class="w-1.5 h-6 bg-primary rounded-full"></div>
+<h3 class="font-headline font-bold text-lg">Enrollment &amp; Status</h3>
+</div>
+<div class="space-y-6">
+<div class="space-y-2">
+<label class="text-sm font-semibold text-on-surface-variant ml-1">Lifecycle Status</label>
+<div class="relative group">
+<select class="w-full bg-surface-container-low border-none rounded-xl py-4 px-5 focus:ring-2 focus:ring-primary/20 font-bold text-primary appearance-none pr-10">
+<option selected="">Active</option>
+<option>Diplomé</option>
+<option>Dismissed</option>
+<option>On Leave</option>
+</select>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-primary pointer-events-none" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+<div class="space-y-2">
+<label class="text-sm font-semibold text-on-surface-variant ml-1">Payment Status</label>
+<div class="relative group">
+<select class="w-full bg-surface-container-low border-none rounded-xl py-4 px-5 focus:ring-2 focus:ring-primary/20 font-bold appearance-none pr-10">
+<option selected="">Solde</option>
+<option>Partiel</option>
+<option class="text-error">En retard</option>
+</select>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" data-icon="account_balance_wallet">account_balance_wallet</span>
+</div>
+</div>
+<div class="pt-4 space-y-4">
+<div class="p-4 bg-primary-container/30 rounded-xl border-l-4 border-primary">
+<div class="flex gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="info" style="font-variation-settings: 'FILL' 1;">info</span>
+<div>
+<p class="text-xs font-bold text-primary uppercase tracking-tight">System Note</p>
+<p class="text-xs text-on-primary-container leading-relaxed mt-1">Status changes trigger automated notifications to the student's personal portal.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Profile Bio / Mascot -->
+<section class="bg-primary overflow-hidden rounded-xl p-8 relative shadow-xl shadow-primary/10">
+<div class="relative z-10">
+<h3 class="font-headline font-bold text-lg text-white mb-2">Campus Profile</h3>
+<p class="text-primary-fixed text-sm mb-6 leading-relaxed">Customize Julian's dashboard motif and access privileges.</p>
+<button class="w-full bg-white text-primary py-3 rounded-full font-headline font-bold text-sm hover:bg-primary-fixed transition-colors" type="button">
+                                View Public Profile
+                            </button>
+</div>
+<!-- Abstract Organic Mascot Motif (Asymmetric design) -->
+<div class="absolute -right-10 -bottom-10 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
+<div class="absolute right-4 top-4 opacity-20">
+<span class="material-symbols-outlined text-7xl text-white" data-icon="auto_awesome">auto_awesome</span>
+</div>
+</section>
+</div>
+<!-- Footer Actions -->
+<div class="col-span-12 mt-4">
+<div class="bg-surface-container-low rounded-xl p-6 flex items-center justify-between border border-outline-variant/15">
+<div class="flex items-center gap-4 text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="text-sm font-medium">Last edited by Admin on Oct 24, 2023</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="px-8 py-3.5 rounded-full font-headline font-bold text-on-surface-variant hover:bg-surface-container-highest transition-colors" type="button">
+                                Cancel
+                            </button>
+<button class="px-10 py-3.5 bg-primary text-on-primary rounded-full font-headline font-extrabold shadow-lg shadow-primary/30 hover:scale-[1.02] active:scale-[0.98] transition-all" type="submit">
+                                Save Changes
+                            </button>
+</div>
+</div>
+</div>
+</form>
+</div>
+</main>
+<!-- Asymmetric Decorative Element -->
+<div class="fixed bottom-0 right-0 pointer-events-none opacity-5">
+<span class="material-symbols-outlined text-[20rem] text-primary" data-icon="token">token</span>
+</div>
+</body></html>

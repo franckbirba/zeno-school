@@ -1,0 +1,32 @@
+# Gitleaks configuration — allowlist for false positives in documentation
+# These are example/placeholder values, not real secrets.
+
+title = "Zeno Gitleaks Config"
+
+[allowlist]
+  description = "Documentation examples and placeholders"
+
+  paths = [
+    '''docs/api/.*\.md''',
+    '''docs/integrations/.*\.md''',
+  ]
+
+  [[allowlist.rules]]
+    description = "Sidekiq example in README (cafebabe:deadbeef)"
+    id = "sidekiq-secret"
+    path = '''README\.md'''
+
+  [[allowlist.rules]]
+    description = "Example JWT tokens in docs (not real)"
+    id = "jwt"
+    path = '''docs/'''
+
+  [[allowlist.rules]]
+    description = "Example curl auth header with YOUR_DOCUSEAL_API_KEY placeholder"
+    id = "curl-auth-header"
+    path = '''docs/'''
+
+  [[allowlist.rules]]
+    description = "Example API key in docs"
+    id = "generic-api-key"
+    path = '''docs/'''

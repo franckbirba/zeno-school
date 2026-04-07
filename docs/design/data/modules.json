@@ -1,0 +1,128 @@
+[
+  {
+    "group": "Admissions (18 pages, 6 API routes)",
+    "rows": [
+      { "category": "Pipeline", "feature": "Admissions Kanban + scoring + automations", "statusClass": "impl", "statusText": "Production", "description": "Pipeline visuel drag & drop, scoring automatique des candidats, automations de relance, dashboard campagnes en temps réel" },
+      { "category": "Campaigns", "feature": "Campaigns Dataset + Détail", "statusClass": "impl", "statusText": "Production", "description": "Creation et suivi de campagnes de recrutement, attribution UTM, mesure ROI par canal, ciblage par cohorte" },
+      { "category": "Candidates", "feature": "Dataset, Profile, Portal, Signup", "statusClass": "impl", "statusText": "Production", "description": "Fiche candidat 360°, historique complet des interactions, portail self-service, pre-inscription en ligne" },
+      { "category": "Enrollments", "feature": "Dataset + Détail", "statusClass": "impl", "statusText": "Production", "description": "Suivi du parcours d'inscription de bout en bout, documents requis, validation par étapes, signature électronique" },
+      { "category": "Interviews", "feature": "Slots Dataset + Form", "statusClass": "impl", "statusText": "Production", "description": "Gestion de créneaux d'entretien, reservation par le candidat, grille d'évaluation, attribution automatique aux jurys" },
+      { "category": "Tests", "feature": "Quizzes + Quiz Form + Question Form", "statusClass": "impl", "statusText": "Production", "description": "Moteur de quiz natif, banque de questions, scoring automatique, timer, résultats instantanes" }
+    ]
+  },
+  {
+    "group": "Marketing Intelligence (10 pages, 5 API routes)",
+    "rows": [
+      { "category": "Dashboard", "feature": "Marketing Dashboard", "statusClass": "impl", "statusText": "Production", "description": "Vue unifiee KPIs marketing, funnels de conversion, performance par canal, comparaison périodes" },
+      { "category": "Analytics", "feature": "GA4, Social/SEO, UTM, Funnels, Personas", "statusClass": "impl", "statusText": "Production", "description": "Intégration GA4 Data API, suivi SEO epitech.africa, tracking réseaux sociaux Metricool, personas visiteurs" },
+      { "category": "Automation", "feature": "Email Automation, Journey, Architecture", "statusClass": "impl", "statusText": "Production", "description": "Workflows email multi-étapes, parcours candidat automatisé, architecture d'orchestration visuelle" },
+      { "category": "Personas", "feature": "Personas éditables + sequences", "statusClass": "impl", "statusText": "Production", "description": "Personas avec séquences d'engagement, rapport de faisabilité, génération automatique de workflows" }
+    ]
+  },
+  {
+    "group": "Form Builder (8 pages, 3 API routes, 113 tests) — NEW",
+    "rows": [
+      { "category": "Builder", "feature": "Form Builder visuel drag & drop", "statusClass": "impl", "statusText": "Production", "description": "12 types de champs, multi-step avec stepper, mode Typeform, logique conditionnelle, React Flow" },
+      { "category": "Renderer", "feature": "Form Renderer engine", "statusClass": "impl", "statusText": "Production", "description": "Rendu classic + typeform, validation client, auto-save, quiz avec timer, tracking 6 événements" },
+      { "category": "Surveys", "feature": "Survey system pour portails", "statusClass": "impl", "statusText": "Production", "description": "Popup/slide-in sur portails, fréquence caps, support anonyme, 4 surveys étudiants seedés" },
+      { "category": "Analytics", "feature": "Réponses + analytics", "statusClass": "impl", "statusText": "Production", "description": "Table des soumissions, graphiques par champ, timeline, scores quiz, export JSON" },
+      { "category": "Tests", "feature": "Suite de tests complète (113 tests)", "statusClass": "impl", "statusText": "Production", "description": "113 tests couvrant le builder, le renderer, la logique conditionnelle, les quiz, les soumissions et l'analytics" }
+    ]
+  },
+  {
+    "group": "Automations &amp; Workflows (6 pages, 4 API routes) — NEW",
+    "rows": [
+      { "category": "Builder", "feature": "Automation Builder visuel", "statusClass": "impl", "statusText": "Production", "description": "Workflow no-code : trigger + actions séquentielles, conditions, branchements then/else" },
+      { "category": "Actions", "feature": "9 types d'actions", "statusClass": "impl", "statusText": "Production", "description": "Email, WhatsApp, update status, add tag, notify team, webhook, create task, send document, condition" },
+      { "category": "Triggers", "feature": "8 types de triggers", "statusClass": "impl", "statusText": "Production", "description": "Status change, form submitted, score threshold, payment received, document signed, field updated, date reached, time elapsed" },
+      { "category": "Queue", "feature": "BullMQ + Bull Board", "statusClass": "impl", "statusText": "Production", "description": "Jobs persistants avec retries, delays, scheduling cron. Dashboard de monitoring admin-only" }
+    ]
+  },
+  {
+    "group": "Pédagogie (45 pages, 12 API routes)",
+    "rows": [
+      { "category": "Students", "feature": "Dataset, Profile, Form, Pedagogical Page", "statusClass": "impl", "statusText": "Production", "description": "Fiche étudiant complète avec photo, page pédagogique détaillée, historique académique, documents personnels" },
+      { "category": "Promotions", "feature": "Dataset, Détail, Form", "statusClass": "impl", "statusText": "Production", "description": "Gestion des cohortes, planning Gantt par promotion, statistiques de réussite, affectation modules" },
+      { "category": "Modules", "feature": "Dataset, Détail, Form + Cursus", "statusClass": "impl", "statusText": "Production", "description": "6 types de modules, éditeur de cursus, gestion des credits ECTS, prerequis et dependances" },
+      { "category": "Grades", "feature": "Grades, Entry, Competency, Student Grades", "statusClass": "impl", "statusText": "Production", "description": "6 systèmes de notation (numérique, lettre, compétence...), import CSV, agrégation multi-niveaux, bulletins" },
+      { "category": "Attendance", "feature": "Tracking + perdiem", "statusClass": "impl", "statusText": "Production", "description": "Pointage quotidien, 4 statuts (present, retard, absent justifie/injustifie), calcul perdiem automatique" },
+      { "category": "Teachers", "feature": "Dataset, Détail, Form, Team", "statusClass": "impl", "statusText": "Production", "description": "Fiches enseignants, équipe pédagogique, affectation aux modules, charge horaire, disponibilites" },
+      { "category": "Analytics", "feature": "Pedagogical Analytics + Record", "statusClass": "impl", "statusText": "Production", "description": "Dashboard pédagogique en temps réel, carnet de suivi individuel, alertes décrochage, indicateurs de progression" },
+      { "category": "Planning", "feature": "Dataset, Détail, Form, Templates", "statusClass": "impl", "statusText": "Production", "description": "Emploi du temps par promotion/salle/enseignant, templates réutilisables, gestion des conflits" },
+      { "category": "Councils", "feature": "Class + Disciplinary + TIG + Incidents", "statusClass": "impl", "statusText": "Production", "description": "Conseils de classe et disciplinaires, gestion TIG, registre d'incidents, workflow de sanctions" }
+    ]
+  },
+  {
+    "group": "CRM &amp; Documents (15 pages, 5 API routes)",
+    "rows": [
+      { "category": "Contacts", "feature": "Contacts, Détail, Form", "statusClass": "impl", "statusText": "Production", "description": "CRM contacts unifié (entreprises, parents, partenaires), historique des echanges, tags et segmentation" },
+      { "category": "Documents", "feature": "FileExplorer, Détail, Upload, Folders, Validation", "statusClass": "impl", "statusText": "Production", "description": "Explorateur de fichiers type cloud, stockage MinIO S3, signature électronique DocuSeal, workflow de validation" },
+      { "category": "Templates", "feature": "Dataset, Form, Builder", "statusClass": "impl", "statusText": "Production", "description": "Builder de templates Email, SMS et WhatsApp, generateur PDF avec variables dynamiques, previsualisation" }
+    ]
+  },
+  {
+    "group": "Portails (40+ pages, 5 portails)",
+    "rows": [
+      { "category": "Candidat", "feature": "Candidate Portal (booking universel)", "statusClass": "impl", "statusText": "Production", "description": "Portail self-service candidat : suivi de candidature, upload documents, pre-inscription, tracking UTM, prise de RDV par token" },
+      { "category": "Étudiant", "feature": "9 sous-pages + onglet rendez-vous", "statusClass": "impl", "statusText": "Production", "description": "Portail complet : dashboard, notes, présences, finance, documents, événements, chat, emploi du temps, rendez-vous" },
+      { "category": "Parent", "feature": "10 sous-pages (slot booking)", "statusClass": "impl", "statusText": "Production", "description": "Portail parent : suivi académique de l'enfant, paiements, documents, prise de RDV par créneaux (slot booking), chat avec l'équipe, EDT" },
+      { "category": "Partenaire", "feature": "Partner Portal — NEW", "statusClass": "impl", "statusText": "Production", "description": "Portail partenaire avec authentification dédiée (mot de passe + magic link), dashboard, gestion des rendez-vous, profil entreprise" }
+    ]
+  },
+  {
+    "group": "Rendez-vous (6 pages, 4 API routes) — NEW",
+    "rows": [
+      { "category": "MeetingSlot", "feature": "MeetingSlot model + lifecycle API", "statusClass": "impl", "statusText": "Production", "description": "Modèle universel de créneaux avec lifecycle complet (draft → published → booked → completed/cancelled), token-based public booking" },
+      { "category": "Invitations", "feature": "Invitation system + notifications", "statusClass": "impl", "statusText": "Production", "description": "Système d'invitations avec notifications email + WhatsApp, rappels automatiques par cron job" },
+      { "category": "Calendar", "feature": "Calendar view in dataset", "statusClass": "impl", "statusText": "Production", "description": "Vue calendrier intégrée dans le dataset pour visualiser les créneaux par jour/semaine/mois" },
+      { "category": "Portails", "feature": "Booking sur 4 portails", "statusClass": "impl", "statusText": "Production", "description": "Prise de RDV self-service sur les portails candidat, étudiant, parent et partenaire" }
+    ]
+  },
+  {
+    "group": "Partenaires (8 pages, 3 API routes) — NEW",
+    "rows": [
+      { "category": "Admin", "feature": "Partners Dataset + Détail + Form", "statusClass": "impl", "statusText": "Production", "description": "CRUD complet des partenaires côté admin : dataset, fiche détail, formulaire de création/édition" },
+      { "category": "Portal", "feature": "Partner Portal (auth dédiée)", "statusClass": "impl", "statusText": "Production", "description": "Portail partenaire avec double authentification (mot de passe + magic link), dashboard, meetings, profil" }
+    ]
+  },
+  {
+    "group": "Finance (8 pages) &middot; Campus (8 pages) &middot; Career (8 pages) &middot; Projects (13 pages)",
+    "rows": [
+      { "category": "Finance", "feature": "Dataset, Dashboard, Payments, Installments, Import", "statusClass": "impl", "statusText": "Production", "description": "Suivi des paiements en temps réel, échéanciers personnalisés, import CSV comptable, dashboard financier" },
+      { "category": "Campus", "feature": "Events, Rooms, Buildings, Inventory", "statusClass": "impl", "statusText": "Production", "description": "Gestion événements campus (JPO, hackathons), reservation de salles, inventaire materiel et mobilier" },
+      { "category": "Career", "feature": "Career, Alumni, Achievements, Expériences, Jobs", "statusClass": "impl", "statusText": "Production", "description": "Centre carrière, réseau alumni, système de badges et achievements, offres de stage, suivi expériences pro" },
+      { "category": "Projects", "feature": "Planning, RetroPlanning, TeamDashboard", "statusClass": "impl", "statusText": "Production", "description": "Gestion de projets avec vues Gantt, Kanban et Table, retro-planning, templates de projets, dashboard équipe" }
+    ]
+  },
+  {
+    "group": "Communication multi-canal (4 services, 8 API routes, 6 webhooks)",
+    "rows": [
+      { "category": "Email", "feature": "Smart routing Sarbacane/Resend/Mailchimp", "statusClass": "impl", "statusText": "Production", "description": "Routage intelligent par équipe (admissions → Sarbacane, pedagogue → Resend), fallback automatique" },
+      { "category": "WhatsApp", "feature": "WhatsApp Cloud API", "statusClass": "impl", "statusText": "Production", "description": "Envoi via WhatsApp Business Cloud API, templates pre-approuves, media, synchronisation des contacts" },
+      { "category": "Tracking", "feature": "Event tracking + GA4 + Metricool", "statusClass": "impl", "statusText": "Production", "description": "Service de tracking centralisé, intégration GA4 Measurement Protocol, analytics réseaux sociaux Metricool" }
+    ]
+  },
+  {
+    "group": "Infrastructure (19 services Docker + CI/CD + DevTools)",
+    "rows": [
+      { "category": "Docker", "feature": "Traefik, MongoDB, PostgreSQL, Redis, Permify, MinIO, DocuSeal, Dozzle", "statusClass": "impl", "statusText": "Production", "description": "Stack Docker Compose complete, reverse proxy Traefik avec TLS auto, zéro licence propriétaire" },
+      { "category": "Build", "feature": "Terser, source map blocking, gzip, CI/CD", "statusClass": "impl", "statusText": "Production", "description": "Pipeline de build sécurisé, minification Terser, source maps bloquées en prod, compression gzip" },
+      { "category": "DevTools", "feature": "VSCode Zeno Admin Extension + Claude Commands", "statusClass": "impl", "statusText": "Production", "description": "Extension VSCode custom (gestion Docker, MongoDB/Redis, Quick Actions) + 17 commandes Claude AI pour créer des modules (<code>/new-module</code>), debugger (<code>/debug-module</code>), orchestrer la team et maintenir la doc" }
+    ]
+  },
+  {
+    "group": "Features planifiées (~35)",
+    "rows": [
+      { "category": "Notifications", "feature": "Notification Center + real-time", "statusClass": "planned", "statusText": "Planifié", "description": "Centre de notifications in-app, push navigateur, digest email configurable par utilisateur" },
+      { "category": "Planning", "feature": "Vues partagees + calendrier fusionne", "statusClass": "planned", "statusText": "Planifié", "description": "Calendrier unifié fusionnant cours, événements et RDV, partage par lien ou iCal" },
+      { "category": "Finance", "feature": "Bourses et aides financières", "statusClass": "planned", "statusText": "Planifié", "description": "Gestion des bourses, demandes d'aide, attribution par critères, suivi des versements" },
+      { "category": "HR", "feature": "Conges + contrats staff", "statusClass": "planned", "statusText": "Planifié", "description": "Workflow de demande de conges, gestion des contrats, solde de jours, approbation manager" },
+      { "category": "Maintenance", "feature": "Tickets maintenance campus", "statusClass": "planned", "statusText": "Planifié", "description": "Tickets liés aux salles et bâtiments, suivi des interventions, priorités, assignation technicien" },
+      { "category": "Wellbeing", "feature": "Suivi bien-etre étudiant", "statusClass": "planned", "statusText": "Planifié", "description": "Suivi du bien-etre, prise de RDV counseling, alertes pour l'équipe pédagogique" },
+      { "category": "Goodies", "feature": "Gestion stocks + distribution", "statusClass": "planned", "statusText": "Planifié", "description": "Gestion des stocks de goodies, distribution par événement, suivi inventaire" },
+      { "category": "Projets Étudiants", "feature": "Backend projets étudiants", "statusClass": "planned", "statusText": "Planifié", "description": "API backend pour les projets étudiants (model, route, CRUD). Les pages frontend existent déjà (Dataset, Détail, Form) mais utilisent un store local sans persistance" },
+      { "category": "Multi-pays", "feature": "Gestion multi-pays / multi-sites", "statusClass": "planned", "statusText": "Planifié", "description": "Architecture multi-pays pour un groupe scolaire : chaque pays/site a sa configuration (devise, langue, fuseau horaire, réglementation), consolidation des données au niveau groupe, dashboards comparatifs inter-sites" },
+      { "category": "Outlook Sync", "feature": "Sync Zeno → Outlook Calendar", "statusClass": "planned", "statusText": "Planifié", "description": "Push one-way des événements Zeno (cours, RDV, événements campus) vers le calendrier Outlook de l'utilisateur. Les événements apparaissent dans une catégorie 'Zeno' dédiée. Zeno ne lit pas le calendrier de l'utilisateur — il écrit uniquement" }
+    ]
+  }
+]

@@ -1,0 +1,1482 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========================================
+   ZENO DESIGN SYSTEM — "The Ethereal Campus"
+   Soft Tech · Organic Asymmetry · Tonal Layering
+   Based on Stitch design system (March 2026)
+   ======================================== */
+
+:root {
+  /* Surface Hierarchy — Stacked matte paper layers */
+  --bg-base: #F7F9FB;               /* surface */
+  --bg-surface: #F2F4F6;            /* surface_container_low */
+  --bg-elevated: #ECEEF0;           /* surface_container */
+  --bg-surface-high: #E6E8EA;       /* surface_container_high */
+  --bg-surface-highest: #E0E3E5;    /* surface_container_highest */
+  --bg-card: #FFFFFF;               /* surface_container_lowest — cards pop */
+
+  /* Text — Charcoal hierarchy, no pure black */
+  --text-primary: #191C1E;          /* on_surface */
+  --text-secondary: #404846;        /* on_surface_variant */
+  --text-tertiary: #717976;         /* outline */
+  --text-muted: #8A928F;           /* outline_variant — darkened for readability */
+  --text-on-accent: #FFFFFF;        /* on_primary */
+
+  /* Primary — Rejuvenating mint/teal */
+  --accent-primary: #3A675C;        /* primary — dark teal for CTAs */
+  --accent-secondary: #204E44;      /* on_primary_fixed_variant — deeper shade */
+  --accent-container: #B2E2D4;      /* primary_container — soft mint bg */
+  --accent-on-container: #39665B;   /* on_primary_container */
+  --accent-fixed: #BCEDDE;          /* primary_fixed */
+  --accent-fixed-dim: #A1D0C3;      /* primary_fixed_dim */
+
+  /* Status Colors */
+  --accent-info: #515F74;           /* secondary */
+  --accent-warning: #7B563F;        /* tertiary — warm brown */
+  --accent-error: #BA1A1A;          /* error */
+  --accent-success: #3A675C;        /* reuses primary */
+
+  /* Dashboard palette — vivid accents for stats, charts, metrics */
+  --dash-blue: #3B82F6;             /* sky blue — info/count metrics */
+  --dash-blue-bg: rgba(59,130,246,0.1);
+  --dash-emerald: #10B981;          /* emerald — success/positive */
+  --dash-emerald-bg: rgba(16,185,129,0.1);
+  --dash-coral: #F97066;            /* coral — warm highlight */
+  --dash-coral-bg: rgba(249,112,102,0.1);
+  --dash-amber: #F59E0B;            /* amber — warning/pending */
+  --dash-amber-bg: rgba(245,158,11,0.1);
+  --dash-violet: #8B5CF6;           /* violet — secondary metric */
+  --dash-violet-bg: rgba(139,92,246,0.1);
+  --dash-sky: #06B6D4;              /* cyan — tertiary metric */
+  --dash-sky-bg: rgba(6,182,212,0.1);
+  --dash-rose: #F43F5E;             /* rose — error/critical */
+  --dash-rose-bg: rgba(244,63,94,0.1);
+  --dash-orange: #F97316;           /* orange — warning alt */
+  --dash-orange-bg: rgba(249,115,22,0.1);
+
+  /* Accent glow — tinted container backgrounds */
+  --accent-glow: rgba(178,226,212,0.25);
+
+  /* Borders — Ghost borders: felt, not seen (outline_variant @ 15% opacity) */
+  --border-subtle: transparent;                     /* No-Line Rule: no borders */
+  --border-default: rgba(192,200,196,0.15);         /* ghost border */
+  --border-strong: rgba(192,200,196,0.35);          /* stronger ghost */
+
+  /* Shadows — Ambient, tinted with on_surface color */
+  --shadow-sm: 0 2px 8px -2px rgba(25,28,30,0.04);
+  --shadow-md: 0 10px 40px -10px rgba(25,28,30,0.06);
+  --shadow-lg: 0 16px 48px -12px rgba(25,28,30,0.08);
+  --shadow-xl: 0 24px 64px -16px rgba(25,28,30,0.12);
+
+  /* Spacing — Generous "breathing room" (Stitch spacingScale: 3) */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+
+  /* Border Radius — Soft Geometry: rounded DNA */
+  --radius-none: 0;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-full: 9999px;
+
+  /* Font — Dual-font strategy */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* ---- Ethereal Campus: body — Manrope workhorse ---- */
+body {
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--bg-base);
+}
+
+/* ---- Ethereal Campus: headings — Plus Jakarta Sans, locked tracking ---- */
+h1, h2, h3 {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+/* ---- Ethereal Campus: sidebar — no extra overrides, styled inline ---- */
+
+/* ---- Ethereal Campus: header — Glass & Gradient rule ---- */
+header {
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  background-color: rgba(255,255,255,0.7);
+  box-shadow: 0 10px 40px -10px rgba(25,28,30,0.06);
+}
+
+/* ========================================
+   EPITECH THEME
+   Based on my.epitech.eu visual identity
+   ======================================== */
+
+[data-theme="epitech"] {
+  /* Backgrounds — Mantine light scheme */
+  --bg-base: #ffffff;               /* mantine-color-body = white */
+  --bg-surface: #f8f9fa;            /* mantine-color-gray-0 */
+  --bg-elevated: #f1f3f5;           /* mantine-color-gray-1 */
+
+  /* Text — Mantine light scheme */
+  --text-primary: #212529;          /* mantine-color-gray-9 */
+  --text-secondary: #495057;        /* mantine-color-gray-7 */
+  --text-tertiary: #868e96;         /* mantine-color-gray-6 */
+  --text-muted: #868e96;            /* mantine-color-gray-6 — darkened for readability */
+  --text-on-accent: #FFFFFF;
+
+  /* Accent Colors — real Epitech blue + brand palette */
+  --accent-primary: #013AFB;        /* Epitech electric blue */
+  --accent-secondary: #809DFD;      /* Epitech blue-secondary */
+  --accent-info: #4dabf7;           /* mantine-color-blue-4 */
+  --accent-warning: #f59f00;        /* mantine-color-yellow-7 */
+  --accent-error: #fa5252;          /* mantine-color-red-6 */
+  --accent-success: #40c057;        /* mantine-color-green-6 */
+
+  /* Borders — Mantine gray scale */
+  --border-subtle: #e9ecef;         /* mantine-color-gray-2 */
+  --border-default: #ced4da;        /* mantine-color-gray-4 */
+  --border-strong: #adb5bd;         /* mantine-color-gray-5 */
+
+  /* Spacing — Mantine scale */
+  --space-xs: 10px;   /* mantine-spacing-xs */
+  --space-sm: 12px;   /* mantine-spacing-sm */
+  --space-md: 16px;   /* mantine-spacing-md */
+  --space-lg: 20px;   /* mantine-spacing-lg */
+  --space-xl: 32px;   /* mantine-spacing-xl */
+  --space-2xl: 40px;
+  --space-3xl: 48px;
+
+  /* Border Radius — Mantine defaults (4px base, NOT 0) */
+  --radius-none: 0;
+  --radius-sm: 4px;   /* mantine-radius-sm = 0.25rem */
+  --radius-md: 8px;   /* mantine-radius-md = 0.5rem */
+
+  /* Font — IBM Plex Sans (loaded via @font-face in epitech-2.css) */
+  --font-mono: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Shadows — Mantine shadow-xs/sm */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.05), 0 1px 2px rgba(0,0,0,.1);
+  --shadow-md: 0 1px 3px rgba(0,0,0,.05), rgba(0,0,0,.05) 0 10px 15px -5px, rgba(0,0,0,.04) 0 7px 7px -5px;
+
+  /* Line height — Mantine default */
+  --line-height: 1.55;
+}
+
+/* ========================================
+   ZENO DARK THEME
+   Dark, modern, glassmorphism, sage accent
+   ======================================== */
+
+[data-theme="zeno-dark"] {
+  /* Backgrounds — Dark palette */
+  --bg-base: #0f1419;
+  --bg-surface: #161c24;
+  --bg-elevated: #1e2630;
+
+  /* Text — Light on dark */
+  --text-primary: #e8ecf0;
+  --text-secondary: #8892a8;
+  --text-tertiary: #5a6480;
+  --text-muted: #3d4660;
+  --text-on-accent: #0f1419;
+
+  /* Accent Colors — Zeno sage green */
+  --accent-primary: #ADD8CE;
+  --accent-secondary: #7ebfb0;
+  --accent-info: #06b6d4;
+  --accent-warning: #f59e0b;
+  --accent-error: #ef4444;
+  --accent-success: #10b981;
+
+  /* Borders — Dark */
+  --border-subtle: #1e2630;
+  --border-default: #2a3340;
+  --border-strong: #3d4a5a;
+
+  /* Spacing — Same as default */
+  --space-xs: 4px;
+  --space-sm: 6px;
+  --space-md: 8px;
+  --space-lg: 12px;
+  --space-xl: 16px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+
+  /* Border Radius — Softer, matching landing page */
+  --radius-none: 0;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+
+  /* Font — Inter (landing page) */
+  --font-mono: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Shadows — Glow style */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+  --shadow-md: 0 4px 24px rgba(0,0,0,.4);
+}
+
+/* ---- Zeno Dark: body ---- */
+[data-theme="zeno-dark"] body {
+  font-family: 'Inter', -apple-system, sans-serif !important;
+  -webkit-font-smoothing: antialiased !important;
+}
+
+/* ---- Zeno Dark: sidebar — dark glass ---- */
+[data-theme="zeno-dark"] aside {
+  background-color: #0d1220 !important;
+  border-right-color: #1c2333 !important;
+}
+
+/* Logo area: sage green brand */
+[data-theme="zeno-dark"] aside > div:first-child {
+  background: #ADD8CE !important;
+  border-bottom: 1px solid rgba(173,216,206,0.3) !important;
+}
+
+[data-theme="zeno-dark"] aside > div:first-child h1 {
+  color: #1a1a2e !important;
+}
+
+[data-theme="zeno-dark"] aside > div:first-child svg {
+  color: rgba(26, 26, 46, 0.9) !important;
+}
+
+/* Nav links */
+[data-theme="zeno-dark"] aside nav a,
+[data-theme="zeno-dark"] aside nav button {
+  color: #8892a8 !important;
+  border-radius: 6px !important;
+  background-color: transparent !important;
+}
+
+[data-theme="zeno-dark"] aside nav svg {
+  color: #5a6480 !important;
+  stroke: #5a6480 !important;
+}
+
+/* Section headers */
+[data-theme="zeno-dark"] aside nav > div > button,
+[data-theme="zeno-dark"] aside nav > div > div > button {
+  color: #5a6480 !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.1em !important;
+}
+
+/* Hover */
+[data-theme="zeno-dark"] aside nav a:hover,
+[data-theme="zeno-dark"] aside nav button:hover {
+  color: #e8ecf0 !important;
+  background-color: rgba(173,216,206,0.08) !important;
+}
+
+[data-theme="zeno-dark"] aside nav a:hover svg,
+[data-theme="zeno-dark"] aside nav button:hover svg {
+  color: #7ebfb0 !important;
+}
+
+/* Active nav item — sage green glow */
+[data-theme="zeno-dark"] aside nav a[class*="font-medium"] {
+  color: #FFFFFF !important;
+  background: linear-gradient(135deg, rgba(173,216,206,0.2), rgba(90,158,143,0.15)) !important;
+  border: 1px solid rgba(173,216,206,0.3) !important;
+}
+
+[data-theme="zeno-dark"] aside nav a[class*="font-medium"] svg {
+  color: #7ebfb0 !important;
+  stroke: #7ebfb0 !important;
+}
+
+[data-theme="zeno-dark"] aside nav a[class*="font-medium"] span[class*="absolute"] {
+  display: none !important;
+}
+
+/* Sub-menu tree line */
+[data-theme="zeno-dark"] aside .border-l {
+  border-left-color: #252d42 !important;
+}
+
+/* Sidebar scrollbar */
+[data-theme="zeno-dark"] aside nav {
+  scrollbar-color: #252d42 transparent;
+}
+
+/* Global scrollbar — dark theme */
+[data-theme="zeno-dark"] *,
+[data-theme="zeno-dark"] {
+  scrollbar-color: rgba(255,255,255,0.08) transparent;
+  scrollbar-width: thin;
+}
+
+[data-theme="zeno-dark"] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+[data-theme="zeno-dark"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[data-theme="zeno-dark"] ::-webkit-scrollbar-thumb {
+  background-color: rgba(255,255,255,0.1);
+  border-radius: 3px;
+}
+
+[data-theme="zeno-dark"] ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255,255,255,0.2);
+}
+
+[data-theme="zeno-dark"] ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ---- Zeno Dark: header — dark glass with blur ---- */
+[data-theme="zeno-dark"] header {
+  background-color: rgba(13,18,32,0.85) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  backdrop-filter: blur(20px) !important;
+  border-bottom-color: #1c2333 !important;
+}
+
+[data-theme="zeno-dark"] header > div svg,
+[data-theme="zeno-dark"] header > div > div > button svg {
+  color: #8892a8 !important;
+  stroke: #8892a8 !important;
+}
+
+[data-theme="zeno-dark"] header > div span,
+[data-theme="zeno-dark"] header > div p,
+[data-theme="zeno-dark"] header > div > div > button span {
+  color: #e8ecf4 !important;
+}
+
+[data-theme="zeno-dark"] header > div button:hover {
+  background-color: rgba(173,216,206,0.1) !important;
+}
+
+/* Header: search input — dark glass */
+[data-theme="zeno-dark"] header input,
+[data-theme="zeno-dark"] header input[type="text"],
+[data-theme="zeno-dark"] header input[type="search"] {
+  background-color: #1c2333 !important;
+  border-color: #252d42 !important;
+  color: #e8ecf4 !important;
+  border-radius: 8px !important;
+}
+
+[data-theme="zeno-dark"] header input::placeholder {
+  color: #5a6480 !important;
+}
+
+[data-theme="zeno-dark"] header svg[class*="absolute"] {
+  color: #ADD8CE !important;
+  stroke: #ADD8CE !important;
+}
+
+/* Header: TabList */
+[data-theme="zeno-dark"] header .inline-flex[class*="bg-"] {
+  background-color: rgba(173,216,206,0.1) !important;
+  border-radius: 8px !important;
+}
+
+[data-theme="zeno-dark"] header .inline-flex button {
+  color: #5a6480 !important;
+  background-color: transparent !important;
+}
+
+[data-theme="zeno-dark"] header .inline-flex button[class*="bg-"] {
+  background-color: rgba(173,216,206,0.2) !important;
+  color: #e8ecf0 !important;
+}
+
+/* Header: user avatar */
+[data-theme="zeno-dark"] header .bg-\[var\(--accent-primary\)\] {
+  background: #ADD8CE !important;
+  border: 1px solid rgba(173,216,206,0.4) !important;
+}
+
+/* Header: dropdown menus (z-50 containers that are also positioned) — NOT icons/dots */
+[data-theme="zeno-dark"] header > div > div > .absolute.z-50,
+[data-theme="zeno-dark"] header .absolute.right-0.z-50 {
+  background-color: #131825 !important;
+  border-color: #252d42 !important;
+}
+
+/* Backdrop overlay — make it transparent, not styled */
+[data-theme="zeno-dark"] header .fixed.inset-0 {
+  background-color: transparent !important;
+}
+
+/* ---- Zeno Dark: badges ---- */
+[data-theme="zeno-dark"] .badge-primary {
+  color: #ADD8CE;
+  background-color: rgba(173,216,206,0.15);
+}
+
+[data-theme="zeno-dark"] .badge-success {
+  color: #10b981;
+  background-color: rgba(16,185,129,0.1);
+}
+
+[data-theme="zeno-dark"] .badge-warning {
+  color: #f59e0b;
+  background-color: rgba(245,158,11,0.1);
+}
+
+[data-theme="zeno-dark"] .badge-error {
+  color: #ef4444;
+  background-color: rgba(239,68,68,0.1);
+}
+
+[data-theme="zeno-dark"] .badge-info {
+  color: #06b6d4;
+  background-color: rgba(6,182,212,0.1);
+}
+
+[data-theme="zeno-dark"] .badge-subtle {
+  color: #8892a8;
+  background-color: #1c2333;
+}
+
+/* ---- Zeno Dark: cards — glass effect ---- */
+[data-theme="zeno-dark"] .card,
+[data-theme="zeno-dark"] .card-bordered {
+  background-color: #131825 !important;
+  border-color: #1c2333 !important;
+}
+
+[data-theme="zeno-dark"] .card-hover:hover {
+  background-color: #1c2333 !important;
+  border-color: #252d42 !important;
+}
+
+/* ---- Zeno Dark: table component classes ---- */
+[data-theme="zeno-dark"] .table-row {
+  border-bottom-color: rgba(255,255,255,0.04) !important;
+}
+
+[data-theme="zeno-dark"] .table-row:hover {
+  background-color: rgba(173,216,206,0.04) !important;
+}
+
+[data-theme="zeno-dark"] .table-header {
+  color: #5a6480 !important;
+}
+
+[data-theme="zeno-dark"] .border-gray-50 {
+  border-color: rgba(255,255,255,0.03) !important;
+}
+
+/* ---- Zeno Dark: inputs ---- */
+[data-theme="zeno-dark"] .input,
+[data-theme="zeno-dark"] input,
+[data-theme="zeno-dark"] select,
+[data-theme="zeno-dark"] textarea {
+  background-color: #131825 !important;
+  border-color: #252d42 !important;
+  color: #e8ecf4 !important;
+}
+
+[data-theme="zeno-dark"] .input:focus,
+[data-theme="zeno-dark"] input:focus,
+[data-theme="zeno-dark"] select:focus,
+[data-theme="zeno-dark"] textarea:focus {
+  border-color: #ADD8CE !important;
+  box-shadow: 0 0 0 2px rgba(173,216,206,0.15) !important;
+}
+
+/* ---- Zeno Dark: buttons ---- */
+[data-theme="zeno-dark"] .btn-primary {
+  background: #ADD8CE !important;
+  color: #0f1419 !important;
+  box-shadow: 0 2px 12px rgba(173,216,206,0.3) !important;
+}
+
+[data-theme="zeno-dark"] .btn-primary:hover {
+  box-shadow: 0 4px 20px rgba(173,216,206,0.5) !important;
+}
+
+[data-theme="zeno-dark"] .btn-secondary {
+  background-color: #1c2333 !important;
+  border-color: #252d42 !important;
+  color: #e8ecf4 !important;
+}
+
+[data-theme="zeno-dark"] .btn-secondary:hover {
+  border-color: #ADD8CE !important;
+  background-color: rgba(173,216,206,0.08) !important;
+}
+
+[data-theme="zeno-dark"] .btn-ghost {
+  color: #8892a8 !important;
+}
+
+[data-theme="zeno-dark"] .btn-ghost:hover {
+  color: #e8ecf0 !important;
+  background-color: rgba(173,216,206,0.08) !important;
+}
+
+/* ---- Zeno Dark: modal ---- */
+[data-theme="zeno-dark"] .modal-overlay {
+  background-color: rgba(0,0,0,0.6) !important;
+}
+
+[data-theme="zeno-dark"] .modal-content {
+  background-color: #131825 !important;
+  border-color: #252d42 !important;
+}
+
+/* ---- Zeno Dark: tabs ---- */
+[data-theme="zeno-dark"] .tabs {
+  border-bottom-color: #1c2333 !important;
+}
+
+[data-theme="zeno-dark"] .tab-active {
+  border-bottom-color: #ADD8CE !important;
+}
+
+/* ---- Zeno Dark: progress bar ---- */
+[data-theme="zeno-dark"] .progress-bar {
+  background-color: #1c2333 !important;
+}
+
+[data-theme="zeno-dark"] .progress-bar-fill {
+  background: linear-gradient(90deg, #ADD8CE, #7ebfb0) !important;
+}
+
+/* ---- Zeno Dark: headings ---- */
+[data-theme="zeno-dark"] h1,
+[data-theme="zeno-dark"] h2,
+[data-theme="zeno-dark"] h3 {
+  font-family: 'Inter', -apple-system, sans-serif !important;
+}
+
+/* ---- Zeno Dark: border radius — softer ---- */
+[data-theme="zeno-dark"] .rounded-lg,
+[data-theme="zeno-dark"] .rounded-xl,
+[data-theme="zeno-dark"] .rounded-2xl {
+  border-radius: 12px !important;
+}
+
+[data-theme="zeno-dark"] .rounded-md,
+[data-theme="zeno-dark"] .rounded {
+  border-radius: 8px !important;
+}
+
+/* ---- Zeno Dark: Tailwind bg/text color overrides for common patterns ---- */
+[data-theme="zeno-dark"] .bg-white {
+  background-color: #131825 !important;
+}
+
+[data-theme="zeno-dark"] .bg-gray-50,
+[data-theme="zeno-dark"] .bg-gray-100 {
+  background-color: #161c2e !important;
+}
+
+[data-theme="zeno-dark"] .bg-gray-200 {
+  background-color: #1c2333 !important;
+}
+
+[data-theme="zeno-dark"] .text-gray-900,
+[data-theme="zeno-dark"] .text-gray-800 {
+  color: #e8ecf4 !important;
+}
+
+[data-theme="zeno-dark"] .text-gray-700,
+[data-theme="zeno-dark"] .text-gray-600 {
+  color: #8892a8 !important;
+}
+
+[data-theme="zeno-dark"] .text-gray-500,
+[data-theme="zeno-dark"] .text-gray-400 {
+  color: #5a6480 !important;
+}
+
+[data-theme="zeno-dark"] .text-gray-300 {
+  color: #3d4660 !important;
+}
+
+[data-theme="zeno-dark"] .border-gray-200,
+[data-theme="zeno-dark"] .border-gray-100 {
+  border-color: rgba(255,255,255,0.06) !important;
+}
+
+[data-theme="zeno-dark"] .border-gray-300 {
+  border-color: rgba(255,255,255,0.1) !important;
+}
+
+[data-theme="zeno-dark"] .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+[data-theme="zeno-dark"] .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255,255,255,0.06) !important;
+}
+
+/* ---- Zeno Dark: hover states ---- */
+[data-theme="zeno-dark"] .hover\:bg-gray-50:hover,
+[data-theme="zeno-dark"] .hover\:bg-gray-100:hover {
+  background-color: rgba(173,216,206,0.06) !important;
+}
+
+/* ---- Zeno Dark: DataTable — clean borderless look ---- */
+[data-theme="zeno-dark"] table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+
+[data-theme="zeno-dark"] thead tr {
+  border-bottom-color: rgba(255,255,255,0.08) !important;
+}
+
+[data-theme="zeno-dark"] thead th {
+  color: #5a6480 !important;
+  background-color: #131825 !important;
+  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+  font-weight: 500 !important;
+}
+
+[data-theme="zeno-dark"] tbody tr {
+  border-bottom-color: rgba(255,255,255,0.04) !important;
+  transition: background-color 0.15s ease !important;
+}
+
+[data-theme="zeno-dark"] tbody tr:hover {
+  background-color: rgba(173,216,206,0.04) !important;
+}
+
+[data-theme="zeno-dark"] tbody td {
+  color: #c8d0e0 !important;
+  border-bottom: 1px solid rgba(255,255,255,0.04) !important;
+}
+
+[data-theme="zeno-dark"] tbody tr:last-child td {
+  border-bottom: none !important;
+}
+
+/* DataTable: column filter dropdowns */
+[data-theme="zeno-dark"] table + div[class*="absolute"],
+[data-theme="zeno-dark"] th [class*="absolute"] {
+  background-color: #1c2333 !important;
+  border-color: #252d42 !important;
+}
+
+/* DataTable: pagination footer */
+[data-theme="zeno-dark"] .border-t.border-gray-100 {
+  border-top-color: rgba(255,255,255,0.06) !important;
+}
+
+/* ---- Zeno Dark: shadow removal — use subtle border glow ---- */
+[data-theme="zeno-dark"] .shadow,
+[data-theme="zeno-dark"] .shadow-sm,
+[data-theme="zeno-dark"] .shadow-md,
+[data-theme="zeno-dark"] .shadow-lg {
+  box-shadow: none !important;
+}
+
+[data-theme="zeno-dark"] .shadow-lg {
+  box-shadow: 0 4px 32px rgba(0,0,0,0.4) !important;
+}
+
+/* ---- Zeno Dark: colored borders (finance, etc.) — dim them ---- */
+[data-theme="zeno-dark"] .border-emerald-200 { border-color: rgba(16,185,129,0.2) !important; }
+[data-theme="zeno-dark"] .border-amber-200 { border-color: rgba(245,158,11,0.2) !important; }
+[data-theme="zeno-dark"] .border-red-200,
+[data-theme="zeno-dark"] .border-red-100 { border-color: rgba(239,68,68,0.2) !important; }
+[data-theme="zeno-dark"] .border-violet-100 { border-color: rgba(173,216,206,0.2) !important; }
+[data-theme="zeno-dark"] .border-blue-100 { border-color: rgba(59,130,246,0.2) !important; }
+
+/* ---- Zeno Dark: colored backgrounds (badges, status pills) — dim them ---- */
+[data-theme="zeno-dark"] .bg-emerald-50 { background-color: rgba(16,185,129,0.1) !important; }
+[data-theme="zeno-dark"] .bg-amber-50 { background-color: rgba(245,158,11,0.1) !important; }
+[data-theme="zeno-dark"] .bg-red-50 { background-color: rgba(239,68,68,0.1) !important; }
+[data-theme="zeno-dark"] .bg-violet-50 { background-color: rgba(173,216,206,0.1) !important; }
+[data-theme="zeno-dark"] .bg-sky-50 { background-color: rgba(14,165,233,0.1) !important; }
+[data-theme="zeno-dark"] .bg-blue-50 { background-color: rgba(59,130,246,0.1) !important; }
+[data-theme="zeno-dark"] .bg-green-50 { background-color: rgba(16,185,129,0.1) !important; }
+[data-theme="zeno-dark"] .bg-orange-50 { background-color: rgba(249,115,22,0.1) !important; }
+[data-theme="zeno-dark"] .bg-purple-50 { background-color: rgba(168,85,247,0.1) !important; }
+[data-theme="zeno-dark"] .bg-indigo-50 { background-color: rgba(173,216,206,0.1) !important; }
+
+/* ---- Zeno Dark: colored text for badges — brighten on dark ---- */
+[data-theme="zeno-dark"] .text-emerald-700 { color: #34d399 !important; }
+[data-theme="zeno-dark"] .text-amber-700 { color: #fbbf24 !important; }
+[data-theme="zeno-dark"] .text-red-700 { color: #f87171 !important; }
+[data-theme="zeno-dark"] .text-violet-700 { color: #ADD8CE !important; }
+[data-theme="zeno-dark"] .text-sky-700 { color: #38bdf8 !important; }
+[data-theme="zeno-dark"] .text-blue-700 { color: #60a5fa !important; }
+
+/* ---- Zeno Dark: ring/focus — indigo ---- */
+[data-theme="zeno-dark"] .ring-1,
+[data-theme="zeno-dark"] .ring-gray-200 {
+  --tw-ring-color: rgba(255,255,255,0.08) !important;
+}
+
+/* ---- Zeno Dark: cards with direct style — ensure dark bg ---- */
+[data-theme="zeno-dark"] [class*="rounded"][class*="border"][class*="bg-white"],
+[data-theme="zeno-dark"] [class*="rounded"][class*="shadow"] {
+  background-color: #131825 !important;
+  border-color: rgba(255,255,255,0.06) !important;
+}
+
+/* ---- Zeno Dark: event/grid cards ---- */
+[data-theme="zeno-dark"] .group[class*="rounded"] {
+  background-color: #131825 !important;
+  border-color: rgba(255,255,255,0.06) !important;
+}
+
+[data-theme="zeno-dark"] .group[class*="rounded"]:hover {
+  border-color: rgba(173,216,206,0.2) !important;
+  background-color: #1a2228 !important;
+}
+
+/* ---- Epitech: badge overrides ---- */
+[data-theme="epitech"] .badge-primary {
+  color: #004499;
+  background-color: #E8F0FB;
+}
+
+/* ---- Epitech: sidebar — white, light, matches real my.epitech.eu ---- */
+[data-theme="epitech"] aside {
+  background-color: #ffffff !important;
+  border-right-color: #e8ecf5 !important;
+}
+
+/* Logo area: blue background matching header, same height (h-14 = 56px) */
+[data-theme="epitech"] aside > div:first-child {
+  background-color: #013AFB !important;
+  border-bottom: 1px solid #0030D0 !important;
+  height: 3.5rem !important;  /* matches header h-14 */
+  min-height: 3.5rem !important;
+}
+
+/* Logo "Zeno" text — white on blue */
+[data-theme="epitech"] aside > div:first-child h1 {
+  color: #ffffff !important;
+}
+
+/* Logo SVG/icons — white on blue */
+[data-theme="epitech"] aside > div:first-child svg {
+  color: rgba(255, 255, 255, 0.9) !important;
+  stroke: rgba(255, 255, 255, 0.9);
+}
+
+/* Nav links & section buttons: dark text, transparent bg (no icon square) */
+[data-theme="epitech"] aside nav a,
+[data-theme="epitech"] aside nav button {
+  color: #1a1a2e !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+}
+
+/* Nav icons: blue — broad selector to override any inherited/inline color */
+[data-theme="epitech"] aside nav svg {
+  color: #013AFB !important;
+  stroke: #013AFB !important;
+}
+
+/* Section category headers (collapsible buttons) — blue uppercase label style */
+[data-theme="epitech"] aside nav > div > button,
+[data-theme="epitech"] aside nav > div > div > button {
+  color: #013AFB !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+}
+
+/* Section header icons: blue */
+[data-theme="epitech"] aside nav > div > button svg,
+[data-theme="epitech"] aside nav > div > div > button svg {
+  color: #013AFB !important;
+}
+
+/* Hover state — light blue tint */
+[data-theme="epitech"] aside nav a:hover,
+[data-theme="epitech"] aside nav button:hover {
+  color: #013AFB !important;
+  background-color: rgba(1, 58, 251, 0.08) !important;
+}
+
+/* Hover icon stays blue */
+[data-theme="epitech"] aside nav a:hover svg,
+[data-theme="epitech"] aside nav button:hover svg {
+  color: #013AFB !important;
+}
+
+/* Expanded section button — no background, just blue text */
+[data-theme="epitech"] aside nav button[class*="bg-\[var"] {
+  background-color: transparent !important;
+  color: #013AFB !important;
+}
+
+/* Active nav items — blue-filled (#013afb) + white text */
+[data-theme="epitech"] aside nav a[class*="font-medium"] {
+  color: #FFFFFF !important;
+  background-color: #013AFB !important;
+}
+
+/* Active item icons: white */
+[data-theme="epitech"] aside nav a[class*="font-medium"] svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+
+/* Active item: remove the left-border indicator (blue bg is enough) */
+[data-theme="epitech"] aside nav a[class*="font-medium"] span[class*="absolute"] {
+  display: none !important;
+}
+
+/* Sub-menu tree line */
+[data-theme="epitech"] aside .border-l {
+  border-left-color: #e0e4f0 !important;
+}
+
+/* Sidebar scrollbar */
+[data-theme="epitech"] aside nav {
+  scrollbar-color: #c8d0e0 transparent;
+}
+
+/* Collapsed sidebar popup */
+[data-theme="epitech"] aside ~ div[class*="fixed"][class*="z-50"] {
+  background-color: #ffffff !important;
+  border-color: #e8ecf5 !important;
+}
+
+/* ---- Epitech: header bar - electric blue #013AFB ---- */
+[data-theme="epitech"] header {
+  background-color: #013AFB !important;
+  border-bottom-color: #0030D0 !important;
+}
+
+/* Header: icons white (not inside dropdowns) */
+[data-theme="epitech"] header > div svg,
+[data-theme="epitech"] header > div > div > button svg {
+  color: rgba(255, 255, 255, 0.85) !important;
+  stroke: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* Header: text white (breadcrumb, labels - not inside dropdowns) */
+[data-theme="epitech"] header > div span,
+[data-theme="epitech"] header > div p,
+[data-theme="epitech"] header > div > div > button span {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Header: button hover */
+[data-theme="epitech"] header > div button:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Header: search input — solid white, dark text (matches real my.epitech.eu) */
+[data-theme="epitech"] header input,
+[data-theme="epitech"] header input[type="text"],
+[data-theme="epitech"] header input[type="search"] {
+  background-color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  color: #212529 !important;
+  border-radius: 4px !important;
+}
+[data-theme="epitech"] header input::placeholder,
+[data-theme="epitech"] header input[type="text"]::placeholder,
+[data-theme="epitech"] header input[type="search"]::placeholder {
+  color: #868e96 !important;   /* mantine gray-6 */
+}
+/* Search loupe — targets the SVG that has "absolute" class directly on it.
+   Higher specificity (0,2,2) than the white header > div svg rule (0,1,3) */
+[data-theme="epitech"] header svg[class*="absolute"] {
+  color: #013AFB !important;
+  stroke: #013AFB !important;
+}
+/* Search wrapper: clear any bg */
+[data-theme="epitech"] header form,
+[data-theme="epitech"] header div:has(> input) {
+  background-color: transparent !important;
+}
+
+/* Header: TabList container (view-mode toggle) — frosted pill on blue */
+[data-theme="epitech"] header .inline-flex[class*="bg-"] {
+  background-color: rgba(255, 255, 255, 0.15) !important;
+  border-radius: 4px !important;
+}
+/* TabItem: inactive */
+[data-theme="epitech"] header .inline-flex button {
+  color: rgba(255, 255, 255, 0.75) !important;
+  background-color: transparent !important;
+}
+/* TabItem: active — slightly brighter */
+[data-theme="epitech"] header .inline-flex button[class*="bg-"] {
+  background-color: rgba(255, 255, 255, 0.3) !important;
+  color: #ffffff !important;
+}
+/* TabItem SVGs */
+[data-theme="epitech"] header .inline-flex button svg {
+  color: inherit !important;
+}
+
+/* Header: user avatar visible on blue bg */
+[data-theme="epitech"] header .bg-\[var\(--accent-primary\)\] {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+}
+
+/* ---- Epitech: ALL floating dropdowns/z-50 inside header = white bg + dark text ---- */
+[data-theme="epitech"] header [class*="z-50"],
+[data-theme="epitech"] header .absolute {
+  background-color: #FFFFFF !important;
+  border-color: #C8D0E0 !important;
+}
+[data-theme="epitech"] header [class*="z-50"] span,
+[data-theme="epitech"] header [class*="z-50"] p,
+[data-theme="epitech"] header [class*="z-50"] a,
+[data-theme="epitech"] header [class*="z-50"] button,
+[data-theme="epitech"] header .absolute span,
+[data-theme="epitech"] header .absolute p,
+[data-theme="epitech"] header .absolute a,
+[data-theme="epitech"] header .absolute button {
+  color: #0A0A1A !important;
+}
+[data-theme="epitech"] header [class*="z-50"] svg,
+[data-theme="epitech"] header .absolute svg {
+  color: #6B7A9A !important;
+  stroke: #6B7A9A !important;
+}
+[data-theme="epitech"] header [class*="z-50"] a:hover,
+[data-theme="epitech"] header .absolute a:hover {
+  background-color: #E8ECF5 !important;
+}
+/* Accent links in dropdowns (active items) stay blue */
+[data-theme="epitech"] header [class*="z-50"] a[class*="accent"],
+[data-theme="epitech"] header [class*="z-50"] a[class*="font-medium"] {
+  color: #013AFB !important;
+}
+
+/* ---- Epitech: form fields (Mantine pattern: label font-weight 500) ---- */
+[data-theme="epitech"] label {
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+  cursor: default;
+}
+
+[data-theme="epitech"] input,
+[data-theme="epitech"] select,
+[data-theme="epitech"] textarea {
+  font-family: 'IBM Plex Sans', sans-serif !important;
+  font-size: 14px !important;
+  border-radius: 4px !important;   /* mantine-radius-sm */
+}
+
+/* ---- Epitech: code/mono text keeps its monospace font ---- */
+
+/* ---- Epitech: body (Mantine body defaults) ---- */
+[data-theme="epitech"] body {
+  font-family: 'IBM Plex Sans', sans-serif !important;
+  font-size: 14px !important;
+  line-height: 1.55 !important;    /* --mantine-line-height */
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+}
+
+/* ---- Epitech: headings (Mantine heading weights: 700) ---- */
+[data-theme="epitech"] h1 {
+  font-family: 'Anton', sans-serif !important;
+  font-size: 2.125rem !important;  /* mantine-h1-font-size = 34px */
+  font-weight: 400 !important;     /* Anton has only weight 400 */
+  line-height: 1.3 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+[data-theme="epitech"] h2 {
+  font-family: 'IBM Plex Sans', sans-serif !important;
+  font-size: 1.625rem !important;  /* mantine-h2-font-size = 26px */
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+[data-theme="epitech"] h3 {
+  font-family: 'IBM Plex Sans', sans-serif !important;
+  font-size: 1.375rem !important;  /* mantine-h3-font-size = 22px */
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+
+/* ---- Epitech: border radius — Mantine defaults (not zero) ---- */
+/* Avatars/pills stay slightly rounded (mantine-radius-xl = 32px) */
+[data-theme="epitech"] .rounded-full {
+  border-radius: 4px !important;   /* square-ish, Epitech prefers sharp UI */
+}
+/* Cards and containers: mantine-radius-sm = 4px */
+[data-theme="epitech"] .rounded-lg,
+[data-theme="epitech"] .rounded-xl,
+[data-theme="epitech"] .rounded-2xl {
+  border-radius: 8px !important;   /* mantine-radius-md */
+}
+[data-theme="epitech"] .rounded-md,
+[data-theme="epitech"] .rounded {
+  border-radius: 4px !important;   /* mantine-radius-sm */
+}
+
+/* ---- Epitech: active accent on primary blue (not sky) ---- */
+[data-theme="epitech"] .nav-item-active {
+  color: #0066CC;
+  background-color: rgba(0, 102, 204, 0.1);
+}
+
+/* ========================================
+   GLOBAL LAYOUT FIXES (both themes)
+   ======================================== */
+
+/* Sidebar collapsed (w-20): center icons — the hidden text/chevron still
+   occupy flex space, so we override alignment and strip item padding */
+aside[class*="w-20"] nav a,
+aside[class*="w-20"] nav button {
+  justify-content: center !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  gap: 0 !important;
+}
+/* Hide the invisible text/chevron from layout entirely in collapsed mode */
+aside[class*="w-20"] nav span[class*="opacity-0"],
+aside[class*="w-20"] nav svg[class*="opacity-0"] {
+  display: none !important;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  *:focus {
+    outline: none;
+  }
+
+  *:focus-visible {
+    outline: 1px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* ----------------------------------------
+     BUTTONS - Terminal style
+     ---------------------------------------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 font-medium transition-all duration-100;
+    font-family: var(--font-mono);
+  }
+
+  .btn-primary {
+    @apply btn px-4 py-2 rounded;
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
+  }
+
+  .btn-primary:hover {
+    filter: brightness(0.95);
+  }
+
+  .btn-secondary {
+    @apply btn px-4 py-2 rounded;
+    background-color: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--bg-elevated);
+    border-color: var(--border-strong);
+  }
+
+  .btn-ghost {
+    @apply btn px-3 py-2;
+    color: var(--text-secondary);
+  }
+
+  .btn-ghost:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-elevated);
+  }
+
+  .btn-danger {
+    @apply btn px-4 py-2 rounded;
+    background-color: var(--accent-error);
+    color: white;
+  }
+
+  .btn-danger:hover {
+    filter: brightness(0.95);
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-sm gap-1;
+  }
+
+  .btn-lg {
+    @apply px-5 py-2.5 text-base;
+  }
+
+  .btn-primary-solid {
+    @apply btn-primary;
+  }
+
+  /* ----------------------------------------
+     INPUTS - Light terminal style
+     ---------------------------------------- */
+  .input {
+    @apply w-full px-3 py-2 text-sm rounded;
+    font-family: var(--font-mono);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+  }
+
+  .input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .input:focus {
+    border-color: var(--accent-primary);
+    background-color: var(--bg-base);
+  }
+
+  .select {
+    @apply input appearance-none cursor-pointer pr-8;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23737373' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-size: 1rem;
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+  }
+
+  /* ----------------------------------------
+     BADGES - Minimal colored text
+     ---------------------------------------- */
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 text-xs font-medium rounded;
+    font-family: var(--font-mono);
+  }
+
+  .badge-subtle {
+    @apply badge;
+    color: var(--text-tertiary);
+    background-color: var(--bg-elevated);
+  }
+
+  .badge-primary {
+    @apply badge text-emerald-700 bg-emerald-50;
+  }
+
+  .badge-success {
+    @apply badge text-emerald-700 bg-emerald-50;
+  }
+
+  .badge-warning {
+    @apply badge text-amber-700 bg-amber-50;
+  }
+
+  .badge-error {
+    @apply badge text-red-700 bg-red-50;
+  }
+
+  .badge-info {
+    @apply badge text-sky-700 bg-sky-50;
+  }
+
+  /* ----------------------------------------
+     TYPOGRAPHY
+     ---------------------------------------- */
+  .heading-1 {
+    @apply text-2xl font-semibold;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+  }
+
+  .heading-2 {
+    @apply text-xl font-semibold;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+  }
+
+  .heading-3 {
+    @apply text-lg font-medium;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+  }
+
+  .heading-4 {
+    @apply text-base font-medium;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+  }
+
+  /* ----------------------------------------
+     CARDS - Light surface with border
+     ---------------------------------------- */
+  .card {
+    background-color: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .card-bordered {
+    @apply card;
+  }
+
+  .card-hover {
+    @apply card cursor-pointer transition-colors;
+  }
+
+  .card-hover:hover {
+    background-color: var(--bg-surface);
+    border-color: var(--border-default);
+  }
+
+  /* ----------------------------------------
+     STATS
+     ---------------------------------------- */
+  .stat-value {
+    @apply text-2xl font-semibold tabular-nums;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+  }
+
+  .stat-label {
+    @apply text-xs uppercase tracking-wide;
+    color: var(--text-tertiary);
+    font-family: var(--font-mono);
+  }
+
+  /* ----------------------------------------
+     TABLE
+     ---------------------------------------- */
+  .table-header {
+    @apply text-xs font-medium uppercase tracking-wide;
+    color: var(--text-tertiary);
+    font-family: var(--font-mono);
+  }
+
+  .table-row {
+    border-bottom: 1px solid var(--border-subtle);
+    transition: background-color 0.1s;
+  }
+
+  .table-row:hover {
+    background-color: var(--bg-surface);
+  }
+
+  .table-cell {
+    @apply py-3 text-sm;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+  }
+
+  /* ----------------------------------------
+     MODAL
+     ---------------------------------------- */
+  .modal-overlay {
+    @apply fixed inset-0 flex items-center justify-center p-4 z-50;
+    background-color: rgba(0, 0, 0, 0.3);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-content {
+    background-color: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+    @apply max-h-[90vh] overflow-hidden;
+  }
+
+  /* ----------------------------------------
+     SIDEBAR
+     ---------------------------------------- */
+  .sidebar {
+    background-color: var(--bg-surface);
+    border-right: 1px solid var(--border-subtle);
+  }
+
+  .nav-item {
+    @apply flex items-center gap-3 px-3 py-2 rounded text-sm transition-colors;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+  }
+
+  .nav-item:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-elevated);
+  }
+
+  .nav-item-active {
+    color: var(--accent-primary);
+    background-color: rgba(173, 216, 206, 0.1);
+  }
+
+  /* ----------------------------------------
+     TABS
+     ---------------------------------------- */
+  .tabs {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .tab {
+    @apply px-4 py-2 text-sm font-medium transition-colors;
+    color: var(--text-tertiary);
+    font-family: var(--font-mono);
+  }
+
+  .tab:hover {
+    color: var(--text-primary);
+  }
+
+  .tab-active {
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--accent-primary);
+  }
+
+  /* ----------------------------------------
+     DIVIDERS
+     ---------------------------------------- */
+  .divider {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  /* ----------------------------------------
+     PROGRESS BAR
+     ---------------------------------------- */
+  .progress-bar {
+    @apply h-1.5 rounded-full overflow-hidden;
+    background-color: var(--bg-elevated);
+  }
+
+  .progress-bar-fill {
+    @apply h-full rounded-full transition-all;
+    background-color: var(--accent-primary);
+  }
+
+  /* ----------------------------------------
+     METRIC CARD
+     ---------------------------------------- */
+  .metric-card {
+    @apply card p-5;
+  }
+
+  .metric-card .metric-label {
+    @apply text-xs mb-2;
+    color: var(--text-tertiary);
+  }
+
+  .metric-card .metric-value {
+    @apply text-3xl font-semibold;
+    color: var(--text-primary);
+  }
+
+  .metric-card .metric-change {
+    @apply text-xs mt-2;
+  }
+
+  .metric-card .metric-change.positive {
+    color: var(--accent-primary);
+  }
+
+  .metric-card .metric-change.negative {
+    color: var(--accent-error);
+  }
+}
+
+@layer utilities {
+  /* Row actions - hidden by default, visible on hover */
+  .row-actions {
+    @apply opacity-0 transition-opacity duration-150;
+  }
+
+  tr:hover .row-actions,
+  .group:hover .row-actions {
+    @apply opacity-100;
+  }
+
+  .scrollbar-minimal {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  .scrollbar-minimal::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-minimal::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
+    border-radius: 3px;
+  }
+
+  .scrollbar-minimal::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Terminal text colors */
+  .text-accent-primary {
+    color: var(--accent-primary);
+  }
+
+  .text-accent-info {
+    color: var(--accent-info);
+  }
+
+  .text-accent-warning {
+    color: var(--accent-warning);
+  }
+
+  .text-accent-error {
+    color: var(--accent-error);
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;  /* Chrome, Safari and Opera */
+  }
+}

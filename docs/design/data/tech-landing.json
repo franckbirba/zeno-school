@@ -1,0 +1,512 @@
+{
+  "meta": {
+    "title": "Zeno — Developer Portal",
+    "version": "1.0.0",
+    "lastUpdated": "2026-03-29"
+  },
+  "hero": {
+    "badge": "Open Source",
+    "titleLine1": "Fork it. Extend it.",
+    "titleGradient": "Ship it.",
+    "subtitle": "Un OS campus complet — React 19, Node.js, MongoDB, 19 conteneurs Docker. 196K lignes de code. Framework extensible avec modules config-driven.",
+    "punch": "Construit par 1 développeur + Claude AI en 81 jours. Le code est open-source. Contribuez, forkez, adaptez à votre campus.",
+    "ctas": [
+      { "label": "Quick Start", "href": "#quickstart", "primary": true },
+      { "label": "API Docs", "href": "/api/docs", "primary": false },
+      { "label": "GitHub", "href": "https://github.com/EpitechAfrik/Zeno", "primary": false }
+    ]
+  },
+  "stats": [
+    { "value": "196K", "label": "Lignes de code" },
+    { "value": "390", "label": "Commits" },
+    { "value": "81", "label": "Jours de dev" },
+    { "value": "2 422", "label": "Lignes / jour" },
+    { "value": "414", "label": "API routes" },
+    { "value": "547", "label": "Operations REST" },
+    { "value": "68", "label": "Modeles MongoDB" },
+    { "value": "19", "label": "Conteneurs Docker" }
+  ],
+  "stack": {
+    "title": "La stack",
+    "subtitle": "Chaque brique est open-source. Zéro licence propriétaire.",
+    "layers": [
+      {
+        "name": "Frontend",
+        "items": ["React 19.2", "Vite 7.2", "Zustand 5.0", "Tailwind CSS 3.4", "React Router 7.10", "Lucide Icons", "Socket.io Client", "React Flow"]
+      },
+      {
+        "name": "Backend",
+        "items": ["Node.js 22", "Express 4.21", "Mongoose 8", "BullMQ", "Passport.js", "JWT"]
+      },
+      {
+        "name": "Data",
+        "items": ["MongoDB 8", "Redis 7", "MinIO S3", "PostgreSQL (Permify)"]
+      },
+      {
+        "name": "Infrastructure",
+        "items": ["Docker Compose", "Traefik 3", "Nginx", "Dozzle", "DocuSeal", "Bull Board"]
+      },
+      {
+        "name": "Sécurité",
+        "items": ["Permify (ReBAC)", "OAuth 2.0 (Google + Microsoft)", "Helmet", "Rate Limiting", "CORS"]
+      },
+      {
+        "name": "Integrations",
+        "items": ["Sarbacane", "Resend", "Mailchimp", "WhatsApp Cloud API", "GA4 Data API", "Metricool"]
+      }
+    ]
+  },
+  "architecture": {
+    "story": "Imaginez : la direction vous demande de <strong>gérer les contrats du staff</strong>. Dans un monde SaaS, ça veut dire : évaluer 5 outils, négocier, migrer, former. Avec Zeno, c'est <em>3 fichiers</em>. Le dataset, la fiche détail, le formulaire. Le stockage, la signature, les permissions, les notifications — <strong>tout est déjà là</strong>.",
+    "pipeline": [
+      {
+        "num": "1",
+        "title": "Le besoin",
+        "desc": "« On veut gérer les contrats RH »",
+        "bg": "var(--accent2)"
+      },
+      {
+        "num": "2",
+        "title": "Le config",
+        "desc": "Un fichier dataset.config.js",
+        "bg": "var(--accent2)"
+      },
+      {
+        "num": "3",
+        "title": "Les pages",
+        "desc": "Detail + Form en JSX",
+        "bg": "var(--accent2)"
+      },
+      {
+        "num": "4",
+        "title": "Les briques",
+        "desc": "DocuSeal, MinIO, Permify...",
+        "bg": "var(--accent2)"
+      },
+      {
+        "num": "check",
+        "title": "En prod",
+        "desc": "Visible par toute l'équipe",
+        "bg": "var(--accent2)"
+      }
+    ],
+    "bricks": [
+      { "color": "var(--accent)", "label": "Dataset Engine" },
+      { "color": "var(--cyan)", "label": "Recherche + Filtres" },
+      { "color": "var(--green)", "label": "Permissions Permify" },
+      { "color": "var(--amber)", "label": "Stockage MinIO" },
+      { "color": "var(--red)", "label": "Signature DocuSeal" },
+      { "color": "var(--accent2)", "label": "Templates PDF" },
+      { "color": "var(--cyan)", "label": "Portails" },
+      { "color": "var(--green)", "label": "Export CSV/PDF" },
+      { "color": "var(--amber)", "label": "Notifications" },
+      { "color": "var(--accent)", "label": "API REST auto" },
+      { "color": "var(--red)", "label": "Chat Socket.io" },
+      { "color": "var(--cyan)", "label": "URL State Hooks" }
+    ],
+    "upcoming": [
+      {
+        "title": "Contrats RH",
+        "desc": "Signature DocuSeal, archivage MinIO, historique par employe.",
+        "time": "~2-3 jours"
+      },
+      {
+        "title": "Conges & Absences",
+        "desc": "Workflow de validation, calendrier équipe, soldes temps réel.",
+        "time": "~2-3 jours"
+      },
+      {
+        "title": "Fiches de paie",
+        "desc": "Upload PDF, consultation portail employe, lien contrat.",
+        "time": "~2 jours"
+      },
+      {
+        "title": "Tickets maintenance",
+        "desc": "Kanban par salle/batiment, photos, notifications auto.",
+        "time": "~1-2 jours"
+      },
+      {
+        "title": "Bourses & Aides",
+        "desc": "Demande → validation → impact echeancier automatique.",
+        "time": "~2 jours"
+      },
+      {
+        "title": "Centre de notifications",
+        "desc": "Feed in-app, preferences par canal, dispatch email + push.",
+        "time": "~3-4 jours"
+      }
+    ]
+  },
+  "extensibility": {
+    "title": "Ajouter un module = 3 fichiers",
+    "subtitle": "Le Dataset Engine, les permissions Permify, le stockage MinIO, les notifications — tout est deja la. Vous ecrivez le metier, Zeno fournit l'infrastructure.",
+    "codeExamples": [
+      {
+        "filename": "contracts.config.js",
+        "language": "javascript",
+        "code": "export default {\n  entity: 'contracts',\n  label: 'Contrats',\n  icon: 'FileText',\n  apiEndpoint: '/api/contracts',\n  columns: [\n    { key: 'employee', label: 'Employe', type: 'entity', entity: 'users' },\n    { key: 'type', label: 'Type', type: 'badge' },\n    { key: 'startDate', label: 'Debut', type: 'date' },\n    { key: 'status', label: 'Statut', type: 'status' }\n  ],\n  filters: [\n    { key: 'type', label: 'Type', options: ['CDI','CDD','Stage'] },\n    { key: 'status', label: 'Statut', options: ['actif','expire','resilie'] }\n  ]\n}"
+      },
+      {
+        "filename": "ContractDetail.jsx",
+        "language": "jsx",
+        "code": "import { useEntityDetail } from '../../hooks/useEntityDetail';\nimport { Page, PageHeader, Tabs, Tab, TabPanel } from '../../components/ui';\n\nexport default function ContractDetail() {\n  const { entity, loading } = useEntityDetail('contracts', 'fetchContracts');\n  if (loading) return <LoadingState />;\n  return (\n    <Page>\n      <PageHeader title={entity.employee?.name} />\n      <Tabs>...</Tabs>\n    </Page>\n  );\n}"
+      }
+    ]
+  },
+  "contribute": {
+    "title": "Contribuer a Zeno",
+    "subtitle": "3 facons de participer — que vous soyez etudiant, alumni ou dev dans une autre ecole.",
+    "paths": [
+      {
+        "icon": "GraduationCap",
+        "title": "Etudiant Epitech",
+        "desc": "Contribue a l'outil que tu utilises chaque jour. Prends un ticket du backlog, code un module, ameliore l'UX.",
+        "cta": "Voir le backlog"
+      },
+      {
+        "icon": "Briefcase",
+        "title": "Alumni développeur",
+        "desc": "Ajoute un module en 2-3 jours grace au framework Dataset. Architecture documentee, tests en place.",
+        "cta": "Guide onboarding"
+      },
+      {
+        "icon": "School",
+        "title": "Autre ecole / campus",
+        "desc": "Forkez Zeno et adaptez-le a votre campus. Le code est open-source, la stack est standard.",
+        "cta": "Fork sur GitHub"
+      }
+    ]
+  },
+  "velocity": {
+    "title": "196 000 lignes en 81 jours",
+    "subtitle": "Premier commit le 7 janvier 2026. Rythme moyen : 2 422 lignes/jour.",
+    "weeks": [
+      { "label": "S2 — 7 jan.", "tag": "Jour 1", "desc": "Backend MongoDB + OAuth, API Express, tous les modeles, CRM contacts, DocuSeal, Quiz natif, MinIO." },
+      { "label": "S3 — 12 jan.", "tag": "49 commits", "desc": "Portail candidat, pipeline admissions, CRM, 60+ composants UI, portail etudiant, finance." },
+      { "label": "S4 — 19 jan.", "tag": "Production", "desc": "Premier déploiement Docker, CI/CD, les premiers candidats s'inscrivent." },
+      { "label": "S5 — 26 jan.", "tag": "Pedagogie", "desc": "45 pages pédagogie, 6 systèmes de notation, présences, perdiem, cursus, planning académique." },
+      { "label": "S6 — 3 fev.", "tag": "37 commits", "desc": "Permify ReBAC, Design System 60+ composants, Dataset framework, URL state hooks." },
+      { "label": "S7 — 10 fev.", "tag": "Framework", "desc": "Dataset Engine, Finance module, Campus events, Career center, 42 dataset configs." },
+      { "label": "S8 — 16 fev.", "tag": "58 commits — pic", "desc": "Chat Socket.io, Portail parent (10 pages), Retro-planning Gantt/Kanban/Table, Import generique." },
+      { "label": "S9-10 — 23 fev.", "tag": "Ops", "desc": "Cleanup, UX polish, Dozzle monitoring, VSCode Zeno Admin extension, CI/CD Node 22." },
+      { "label": "S11 — 12 mar.", "tag": "64 commits", "desc": "Marketing Intelligence (10 pages, GA4, Metricool, UTM, funnels), Scalar API docs (414 routes, 547 ops), Form Builder, Bull Board." },
+      { "label": "S12 — 18 mar.", "tag": "18 commits", "desc": "Module Rendez-vous universels, Portail Partenaire, CI/CD local, Permify Makefile, Traefik dev stack." },
+      { "label": "S13 — 20 mar.", "tag": "25 commits", "desc": "Portail Alumni (OAuth, matching emploi), Carrière Étudiant, QR Check-in événements, offres partenaires, dashboard marketing engagement." },
+      { "label": "S14 — 27 mar.", "tag": "cette semaine", "desc": "Architecture multi-portails par sous-domaine, landing pages par portail, login dédié OAuth par portail, Traefik SSL wildcard, rebranding Zeno, iPad-first design system, guided tour driver.js, CSV preview." }
+    ]
+  },
+  "comparisons": {
+    "title": "Zeno vs. le marche",
+    "subtitle": "Comparaison détaillée avec les outils que Zeno remplace ou complète.",
+    "source": "comparisons.json"
+  },
+  "roadmap": [
+    {
+      "effort": "done",
+      "title": "Moteur de triggers + Automations",
+      "desc": "9 actions, 8 triggers, BullMQ, Form Builder, Surveys — tout déployé en production."
+    },
+    {
+      "effort": "done",
+      "title": "Module Rendez-vous universels + Portail Partenaire",
+      "desc": "MeetingSlot, booking par token, invitations, notifications email + WhatsApp, rappels cron, portail partenaire avec auth dédiée — tout déployé."
+    },
+    {
+      "effort": "done",
+      "title": "Scoring decrochage",
+      "desc": "Dashboard decrochage avec alertes VERT/ORANGE/ROUGE, filtres par promotion, actions rapides (appel, email, WhatsApp). Route /dropout-scoring — en production."
+    },
+    {
+      "effort": "2j",
+      "title": "Dashboard completion onboarding",
+      "desc": "Taux de completion en temps reel : docs signes, comptes actives, formulaires remplis."
+    },
+    {
+      "effort": "done",
+      "title": "Pipeline Partners B2B",
+      "desc": "Dataset partenaires, fiche detail, formulaire, portail avec auth dediee — en production."
+    },
+    {
+      "effort": "1.5j",
+      "title": "Champs prescripteur + referralCode",
+      "desc": "Tracking prescripteurs et parrainage sur le modele Candidate."
+    },
+    {
+      "effort": "done",
+      "title": "Check-in digital événements",
+      "desc": "QR code scan + check-in manuel — toujours les deux disponibles. Scanner camera (html5-qrcode), toggle par nom, barre de progression temps reel. Deploye."
+    },
+    {
+      "effort": "done",
+      "title": "Stats par événement + Marketing Dashboard",
+      "desc": "Taux de présence, méthode de check-in (QR vs manuel), offres partenaires, rendez-vous 30j — widget engagement partenaires intégré au dashboard marketing."
+    },
+    {
+      "effort": "done",
+      "title": "Portail Alumni (OAuth)",
+      "desc": "6e portail — connexion Microsoft/Google, dashboard, profil editable, matching offres d'emploi, gestion d'experiences, reseau alumni avec filtre mentors. 11 tests."
+    },
+    {
+      "effort": "done",
+      "title": "Carriere Etudiant + Matching Competences",
+      "desc": "Page carriere dans le portail etudiant : toggle recherche de stage, competences calculees depuis les notes, offres correspondantes. Matching alumni + etudiants pour les partenaires."
+    },
+    {
+      "effort": "1-2j",
+      "title": "Integration SMS API Afrique",
+      "desc": "Connexion a un fournisseur SMS local pour envoi automatise."
+    },
+    {
+      "effort": "1j",
+      "title": "Backend projets étudiants",
+      "desc": "Model Mongoose + route CRUD + entity apiStore pour les projets étudiants. Les pages frontend existent déjà (Dataset, Détail, Form) — il manque seulement le backend et la persistance."
+    },
+    {
+      "effort": "3-5j",
+      "title": "Gestion multi-pays / multi-sites",
+      "desc": "Architecture multi-pays pour un groupe scolaire : config par site (devise, langue, fuseau horaire, réglementation), consolidation groupe, dashboards comparatifs inter-sites."
+    },
+    {
+      "effort": "2-3j",
+      "title": "Sync Zeno → Outlook Calendar",
+      "desc": "Push one-way des événements Zeno (cours, RDV, événements campus) vers Outlook via Microsoft Graph API. Catégorie 'Zeno' dédiée dans le calendrier utilisateur. Zeno ne lit pas le calendrier — il écrit uniquement."
+    }
+  ],
+  "releaseNotes": {
+    "tag": "Quoi de neuf ?",
+    "title": "Ce qu'on a livre <span class=\"gradient\">cette semaine</span>",
+    "subtitle": "Chaque semaine, Zeno évolue. Voici les dernières fonctionnalités déployées — testables en production.",
+    "releases": [
+      {
+        "version": "S14 — 29 mars 2026",
+        "badge": "NEW",
+        "badgeColor": "green",
+        "items": [
+          {
+            "title": "Architecture multi-portails par sous-domaine",
+            "desc": "Chaque portail sur son propre sous-domaine (etudiant., parent., candidat., partenaire., alumni., staff.) avec landing page dediee, login OAuth adapte et routing isole. Traefik SSL wildcard.",
+            "tags": ["architecture", "portals", "infra"]
+          },
+          {
+            "title": "Rebranding Zeno + iPad-first design",
+            "desc": "Nouvelle identite visuelle Zeno (mascotte, palette sage green), design system iPad-first, responsive sidebar, parallax guide.",
+            "tags": ["brand", "design", "ux"]
+          },
+          {
+            "title": "CSV Preview + Guided Tour",
+            "desc": "Preview macOS-style pour imports CSV, driver.js guided tour pour onboarding utilisateurs, corrections sidebar et routing.",
+            "tags": ["ux", "onboarding", "import"]
+          },
+          {
+            "title": "Grades & Attendance polish",
+            "desc": "Header controls unifies, carry-over promotions, inline grade editing, Zeno theme colors attendance, quick roll call par defaut.",
+            "tags": ["pedagogy", "grades", "attendance"]
+          }
+        ]
+      },
+      {
+        "version": "S13 — 20 mars 2026",
+        "badge": "RECENT",
+        "badgeColor": "blue",
+        "items": [
+          {
+            "title": "Portail Alumni",
+            "desc": "6e portail — connexion OAuth, dashboard, profil editable, matching offres d'emploi par competences, gestion d'experiences, reseau alumni avec filtre mentors.",
+            "tags": ["alumni", "oauth", "matching"]
+          },
+          {
+            "title": "Offres d'emploi partenaires",
+            "desc": "Les partenaires postent des offres depuis leur portail. Workflow de validation staff. Matching automatique avec alumni (skills) et etudiants (competences calculees depuis les notes).",
+            "tags": ["partner", "career", "matching"]
+          },
+          {
+            "title": "Événements + QR Check-in",
+            "desc": "Inscription aux événements depuis le portail partenaire. QR code unique par inscription. Page check-in staff avec scanner caméra + check-in manuel. Toujours les deux disponibles.",
+            "tags": ["events", "qr", "attendance"]
+          },
+          {
+            "title": "Carriere Etudiant",
+            "desc": "Nouvelle page dans le portail etudiant : toggle 'ouvert au stage', competences derivees des notes, offres d'emploi correspondantes avec score de matching.",
+            "tags": ["student", "career", "skills"]
+          },
+          {
+            "title": "Dashboard Marketing — Engagement Partenaires",
+            "desc": "Widget engagement partenaires : taux de présence événements, offres publiées, rendez-vous 30j, méthode de check-in (QR vs manuel).",
+            "tags": ["marketing", "analytics"]
+          },
+          {
+            "title": "QR Code local",
+            "desc": "Composants generiques QRCodeDisplay + QRScanner dans la librairie UI. Remplacement de l'API externe qrserver.com par generation locale (offline). UTM module migre.",
+            "tags": ["infra", "ui"]
+          }
+        ]
+      },
+      {
+        "version": "S12 — 18 mars 2026",
+        "badge": "RECENT",
+        "badgeColor": "blue",
+        "items": [
+          {
+            "title": "Module Rendez-vous universels",
+            "desc": "MeetingSlot avec lifecycle complet, booking par token public, invitations email + WhatsApp, rappels cron. Deploye sur 4 portails.",
+            "tags": ["meetings", "notifications"]
+          },
+          {
+            "title": "Portail Partenaire",
+            "desc": "Authentification dediee (mot de passe + magic link), dashboard, gestion des rendez-vous, profil entreprise.",
+            "tags": ["partner", "auth"]
+          },
+          {
+            "title": "CI/CD local + Permify",
+            "desc": "Pipeline make ci-quick, Makefile Permify, Traefik dev stack, tests meeting-slots.",
+            "tags": ["devops", "security"]
+          }
+        ]
+      },
+      {
+        "version": "S11 — 12 mars",
+        "badge": "64 commits",
+        "badgeColor": "blue",
+        "items": [
+          { "title": "Marketing Intelligence", "desc": "10 pages — GA4 Data API, Metricool (reseaux sociaux), UTM builder, funnels de conversion, personas, journey candidat.", "tags": ["marketing", "analytics"] },
+          { "title": "Scalar API Docs", "desc": "OpenAPI auto-généré — 414 routes, 547 opérations documentées. Thème Zeno.", "tags": ["api", "docs"] },
+          { "title": "Form Builder + Automations", "desc": "12 types de champs, drag & drop, logique conditionnelle, React Flow. 9 actions, 8 triggers, BullMQ.", "tags": ["forms", "automation"] }
+        ]
+      },
+      {
+        "version": "S8 — 16 fev.",
+        "badge": "58 commits — pic",
+        "badgeColor": "blue",
+        "items": [
+          { "title": "Chat temps reel", "desc": "Socket.io — messagerie interne entre staff, étudiants et parents. Conversations par équipe.", "tags": ["chat", "realtime"] },
+          { "title": "Portail parent complet", "desc": "10 sous-pages : notes, assiduite, EDT, documents, paiements, messagerie, rendez-vous.", "tags": ["parent", "portal"] },
+          { "title": "Retro-planning + Import generique", "desc": "Gestion de projets Gantt/Kanban/Table. Import CSV/JSON pour toutes les entites.", "tags": ["planning", "import"] }
+        ]
+      },
+      {
+        "version": "S6 — 3 fev.",
+        "badge": "37 commits",
+        "badgeColor": "blue",
+        "items": [
+          { "title": "Permify (ReBAC)", "desc": "Authorization service Zanzibar-inspired. Permissions par équipe, rôles, droits granulaires.", "tags": ["security", "rbac"] },
+          { "title": "Design System", "desc": "60+ composants UI, Dataset framework config-driven, URL state hooks, barrel imports.", "tags": ["ui", "framework"] }
+        ]
+      },
+      {
+        "version": "S4 — 19 jan.",
+        "badge": "EN PRODUCTION",
+        "badgeColor": "green",
+        "items": [
+          { "title": "Premier deploiement", "desc": "Docker CI/CD, pipeline admissions Kanban, portail candidat. Les premiers candidats s'inscrivent.", "tags": ["deploy", "admissions"] }
+        ]
+      },
+      {
+        "version": "S2 — 7 jan.",
+        "badge": "Jour 1",
+        "badgeColor": "blue",
+        "items": [
+          { "title": "Backend MongoDB + OAuth", "desc": "API Express, tous les modeles, CRM contacts, DocuSeal, Quiz natif, MinIO, OAuth Google + Microsoft.", "tags": ["api", "backend"] }
+        ]
+      }
+    ]
+  },
+  "docs": {
+    "title": "Documentation",
+    "links": [
+      { "title": "Quick Start", "desc": "Cloner, installer, lancer en 5 minutes", "href": "#quickstart" },
+      { "title": "Claude Commands", "desc": "17 commandes AI pour le developpement", "href": "#commands" },
+      { "title": "Design Guidelines", "desc": "Conventions UI, patterns, composants", "href": "/md-viewer.html?src=/docs/architecture/DESIGN_GUIDELINES.md" },
+      { "title": "Contributing", "desc": "Guide de contribution", "href": "/md-viewer.html?src=/docs/guides/CONTRIBUTING.md" },
+      { "title": "Backlog", "desc": "Issues et priorites", "href": "/md-viewer.html?src=/docs/BACKLOG.md" },
+      { "title": "API Reference", "desc": "414 routes, 547 operations — Scalar", "href": "/api/docs" }
+    ]
+  },
+  "quickStart": {
+    "tag": "Quick Start",
+    "title": "De zéro à opérationnel",
+    "subtitle": "5 etapes. 10 minutes. Zero config manuelle.",
+    "steps": [
+      { "title": "Cloner et initialiser", "cmd": "git clone git@github.com:EpitechAfrik/Zeno.git\ncd epitech-school-app\nmake init", "hint": "Copie les .env, build les images Docker, demarre tous les services." },
+      { "title": "Extension VS Code", "cmd": "code --install-extension .vscode/extensions/zeno-admin/zeno-admin-0.1.0.vsix", "hint": "4 panneaux : Services Docker, MongoDB Explorer, Redis Explorer, Quick Actions." },
+      { "title": "Verifier la stack", "cmd": "make status", "hint": "Tous les services doivent etre running (epitech-app, api, mongo, redis, traefik, minio)." },
+      { "title": "Lancer le dev", "cmd": "npm run dev", "hint": "Frontend sur http://localhost:5173/app/ — hot reload actif." },
+      { "title": "Premier module", "cmd": "claude /new-module mon-module", "hint": "Claude génère le dataset config, les pages, les routes. En prod dans la journée." }
+    ]
+  },
+  "pipeline": {
+    "tag": "Du code a la prod",
+    "title": "Chaque module passe par 8 etapes",
+    "subtitle": "Aucun raccourci. Tests, securite, audit UX — tout est automatise avant le push.",
+    "steps": [
+      { "num": "1", "label": "Kickoff", "cmd": "/team", "desc": "Plan + architecture", "color": "#5a9e8f" },
+      { "num": "2", "label": "Build", "cmd": "/backend + /fullstack", "desc": "API + pages React", "color": "#5a9e8f" },
+      { "num": "3", "label": "Design", "cmd": "/audit-ux", "desc": "Audit UX obligatoire", "color": "#5a9e8f" },
+      { "num": "4", "label": "Test", "cmd": "/qa test", "desc": "Vitest + Supertest", "color": "#5a9e8f" },
+      { "num": "5", "label": "Sécurité", "cmd": "/cybersec", "desc": "OWASP + deps audit", "color": "#5a9e8f" },
+      { "num": "6", "label": "Push", "cmd": "/git-push", "desc": "Pipeline qualite", "color": "#5a9e8f" },
+      { "num": "7", "label": "CI/CD", "cmd": "GitHub Actions", "desc": "Lint → Test → Build → Deploy", "color": "#5a9e8f" },
+      { "num": "✓", "label": "Prod", "cmd": "Health check", "desc": "HTTP 200 verified", "color": "#10b981" }
+    ],
+    "metrics": [
+      { "value": "OWASP A01–A10", "label": "Couverture securite" },
+      { "value": "5 couches", "label": "Defense en profondeur" },
+      { "value": "OAuth 2.0", "label": "Microsoft + Google" },
+      { "value": "Permify ReBAC", "label": "Permissions granulaires" },
+      { "value": "TLS", "label": "Traefik Let's Encrypt" },
+      { "value": "0 secrets", "label": "Dans le code source" }
+    ]
+  },
+  "commands": {
+    "tag": "Claude Code",
+    "title": "16 agents spécialisés",
+    "subtitle": "Chaque commande active un agent AI qui connait le codebase, le stack, et les conventions.",
+    "featured": [
+      { "cmd": "/fullstack", "role": "FULL", "img": "/zeno-fullstack-profile.png", "quote": "Donne-moi un nom de module, je te rends les pages, le store, les routes et le dataset config.", "desc": "Pages React, composants, store, routing" },
+      { "cmd": "/backend", "role": "BACK", "img": "/zeno-backend-profile.png", "quote": "Route, modele, test, Swagger — je livre les 4 ensemble, jamais separement.", "desc": "Routes Express, modeles Mongoose, tests, Swagger" },
+      { "cmd": "/designer", "role": "UX", "img": "/zeno-ux-agent.png", "quote": "Pas de HTML brut dans mes pages. Chaque pixel passe par le design system.", "desc": "Design system, audits UX, accessibilite" },
+      { "cmd": "/devops", "role": "OPS", "img": "/zeno-devops-profile.png", "quote": "Un git push, et c'est en prod. Docker, CI/CD, health check — je gère.", "desc": "Docker, CI/CD, deploiement, monitoring" },
+      { "cmd": "/qa", "role": "QA", "img": "/zeno-qa-profile.png", "quote": "42 tests, 0 fail, coverage 87%. Rien ne passe sans moi.", "desc": "Tests Vitest, detection bugs, quality gates" },
+      { "cmd": "/cybersec", "role": "SEC", "img": "/zeno-cybersec-profile.png", "quote": "Pas de .env dans git. Pas de route sans auth. Je veille.", "desc": "Audits sécurité, OWASP, vulnérabilités" }
+    ],
+    "categories": [
+      {
+        "name": "Developpement",
+        "badge": "9 agents",
+        "items": [
+          { "cmd": "/architect", "role": "ARCH", "desc": "Architecture, contrats API, modèles de données" },
+          { "cmd": "/backend", "role": "BACK", "desc": "Routes Express, modeles Mongoose, tests, Swagger" },
+          { "cmd": "/fullstack", "role": "FULL", "desc": "Pages React, composants, store, routing" },
+          { "cmd": "/designer", "role": "UX", "desc": "Design system, audits UX, accessibilite" },
+          { "cmd": "/devops", "role": "OPS", "desc": "Docker, CI/CD, déploiement, monitoring" },
+          { "cmd": "/cybersec", "role": "SEC", "desc": "Audits sécurité, OWASP, vulnérabilités" },
+          { "cmd": "/qa", "role": "QA", "desc": "Tests Vitest, detection bugs, quality gates" },
+          { "cmd": "/pm", "role": "PM", "desc": "Issues GitHub, milestones, roadmap, sprints" },
+          { "cmd": "/marketer", "role": "MKT", "desc": "Landing page, release notes, copywriting" }
+        ]
+      },
+      {
+        "name": "Orchestrateurs",
+        "badge": "5 commandes",
+        "items": [
+          { "cmd": "/team", "role": "ORCH", "desc": "Coordonne tous les agents pour les taches multi-roles" },
+          { "cmd": "/new-module", "role": "START", "desc": "Creation guidee de module fullstack — 3 phases" },
+          { "cmd": "/debug-module", "role": "FIX", "desc": "Investigation structuree de bugs — 4 phases" },
+          { "cmd": "/audit-ux", "role": "GATE", "desc": "Quality gate obligatoire avant toute PR frontend" },
+          { "cmd": "/git-push", "role": "PIPE", "desc": "Pipeline qualite complet avant push" }
+        ]
+      },
+      {
+        "name": "Documentation",
+        "badge": "2 commandes",
+        "items": [
+          { "cmd": "/update-docs", "role": "DOCS", "desc": "Sync docs avec le code apres chaque push" },
+          { "cmd": "/cost-estimate", "role": "COST", "desc": "Estimation cout de developpement du codebase" }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "tagline": "Zeno — 196K lignes · 390 commits · 81 jours · Open Source · Construit à Abidjan",
+    "credits": "Construit par Franck Birba + Claude AI — pair-programming dans le terminal, 81 jours non-stop."
+  }
+}

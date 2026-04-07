@@ -1,0 +1,16 @@
+{
+  "workers": 4,
+  "pollIntervalSeconds": 300,
+  "maxAttempts": 3,
+  "orchestratorPort": 3333,
+  "repo": "EpitechAfrik/Zeno",
+  "worktreeDir": ".worktrees",
+  "logFile": "scripts/team.log",
+  "labels": {
+    "bug": "bug",
+    "feature": "feature",
+    "inProgress": "in-progress",
+    "done": "done",
+    "escalated": "escalated"
+  }
+}

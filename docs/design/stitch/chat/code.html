@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Zeno | Messages</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Manrope', sans-serif;
+            background-color: #f7f9fb;
+        }
+        .font-headline {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-bright": "#f7f9fb",
+                        "surface-container-low": "#f2f4f6",
+                        "secondary-container": "#d5e3fd",
+                        "primary-fixed": "#bcedde",
+                        "background": "#f7f9fb",
+                        "surface-dim": "#d8dadc",
+                        "on-secondary-container": "#57657b",
+                        "surface-container": "#eceef0",
+                        "on-tertiary": "#ffffff",
+                        "on-surface": "#191c1e",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "inverse-on-surface": "#eff1f3",
+                        "surface": "#f7f9fb",
+                        "surface-container-high": "#e6e8ea",
+                        "surface-container-lowest": "#ffffff",
+                        "error": "#ba1a1a",
+                        "tertiary": "#7b563f",
+                        "on-primary-container": "#39665b",
+                        "inverse-surface": "#2d3133",
+                        "surface-tint": "#3a675c",
+                        "secondary-fixed": "#d5e3fd",
+                        "tertiary-container": "#ffceb1",
+                        "on-primary-fixed-variant": "#204e44",
+                        "tertiary-fixed-dim": "#ecbda0",
+                        "primary": "#3a675c",
+                        "on-tertiary-fixed": "#2e1504",
+                        "primary-container": "#b2e2d4",
+                        "secondary": "#515f74",
+                        "outline-variant": "#c0c8c4",
+                        "on-secondary-fixed": "#0d1c2f",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed-dim": "#b9c7e0",
+                        "primary-fixed-dim": "#a1d0c3",
+                        "on-tertiary-fixed-variant": "#603f2a",
+                        "on-secondary": "#ffffff",
+                        "inverse-primary": "#a1d0c3",
+                        "on-secondary-fixed-variant": "#3a485c",
+                        "outline": "#717976",
+                        "on-surface-variant": "#404846",
+                        "tertiary-fixed": "#ffdbc7",
+                        "surface-variant": "#e0e3e5",
+                        "on-tertiary-container": "#7a563f",
+                        "on-primary-fixed": "#00201a",
+                        "on-background": "#191c1e",
+                        "surface-container-highest": "#e0e3e5",
+                        "on-primary": "#ffffff"
+                    },
+                    fontFamily: {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Manrope"],
+                        "label": ["Manrope"]
+                    },
+                    borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-surface text-on-surface antialiased overflow-hidden">
+<aside class="h-screen w-64 fixed left-0 top-0 bg-[#F7F9FB] dark:bg-slate-950 flex flex-col p-4 gap-2 z-40">
+<div class="flex items-center gap-3 px-3 py-6 mb-4">
+<div class="w-10 h-10 bg-primary-container rounded-xl flex items-center justify-center">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">school</span>
+</div>
+<div>
+<h1 class="font-headline font-bold text-[#3A675C] text-lg leading-tight">Zeno Campus</h1>
+<p class="text-[10px] text-on-surface-variant font-medium tracking-wider uppercase">Academic Management</p>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 rounded-full hover:translate-x-1 transition-all active:scale-98" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label text-sm font-semibold">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-[#B2E2D4] dark:bg-[#3A675C] text-[#3A675C] dark:text-[#B2E2D4] rounded-full font-bold hover:translate-x-1 transition-all active:scale-98" href="#">
+<span class="material-symbols-outlined" data-icon="chat_bubble" style="font-variation-settings: 'FILL' 1;">chat_bubble</span>
+<span class="font-label text-sm">Messages</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 rounded-full hover:translate-x-1 transition-all active:scale-98" href="#">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+<span class="font-label text-sm font-semibold">Courses</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 rounded-full hover:translate-x-1 transition-all active:scale-98" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span class="font-label text-sm font-semibold">Schedule</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 rounded-full hover:translate-x-1 transition-all active:scale-98" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label text-sm font-semibold">Settings</span>
+</a>
+</nav>
+<button class="mt-auto bg-primary text-on-primary rounded-full py-4 px-6 font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:scale-[1.02] transition-transform active:scale-95">
+<span class="material-symbols-outlined text-sm">add</span>
+            New Message
+        </button>
+</aside>
+<header class="fixed top-0 right-0 left-64 h-16 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl z-30 flex justify-between items-center px-8 shadow-[0_10px_40px_-10px_rgba(25,28,30,0.06)]">
+<div class="flex items-center gap-4">
+<h2 class="font-headline text-xl font-bold text-[#3A675C] dark:text-[#B2E2D4]">Messages</h2>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative flex items-center bg-surface-container-low rounded-full px-4 py-2 w-64 group focus-within:ring-2 ring-primary-container transition-all">
+<span class="material-symbols-outlined text-on-surface-variant text-lg mr-2">search</span>
+<input class="bg-transparent border-none text-sm focus:ring-0 p-0 w-full placeholder:text-on-surface-variant/60" placeholder="Global search..." type="text"/>
+</div>
+<div class="flex items-center gap-2">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-slate-500 hover:bg-[#B2E2D4]/20 transition-colors active:scale-95">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-slate-500 hover:bg-[#B2E2D4]/20 transition-colors active:scale-95">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+<div class="h-10 w-10 rounded-full overflow-hidden border-2 border-primary-container ring-4 ring-primary-container/10">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="Close up portrait of a male professor" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDV95t3xHMaWOkVi7DNcS8WZBdvk8UIM6TNfSMaMQzS6-Hsy3CA6-3w-18IByooVtfM-e_HWac_1A_gRSfG-OX_h6jY8l6NbXddsloiRchxJtoO3DcJCkMtMY30VxCannoWICB8eYGb62sZckyWax0iev1o8uZlHiYnZ1yLwXei7qK5nv2eH5qnAT6DkkIXcLxdk208WJ6_R2yy4mONDFx__VD2DyUlJwMKAdzPoXuqXRLeghQT-TiXWytyUtYXQLEIWH_baKuldeoK"/>
+</div>
+</div>
+</header>
+<main class="pl-64 pt-16 h-screen flex">
+<section class="w-[400px] flex flex-col bg-surface border-r border-outline-variant/10">
+<div class="p-6 pb-4">
+<div class="bg-surface-container-high rounded-xl p-3 flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant">search</span>
+<input class="bg-transparent border-none p-0 text-sm focus:ring-0 w-full" placeholder="Search conversations" type="text"/>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto px-4 py-2 space-y-1">
+<div class="p-4 bg-primary-container/30 rounded-2xl flex items-center gap-4 border border-primary-container/20">
+<div class="relative">
+<img alt="Julian Thorne" class="w-12 h-12 rounded-full object-cover border-2 border-white" data-alt="Student headshot Julian Thorne" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDuzAWRzf88vbXYR182Zo0Tji_ML8hYyO2CiyK2FeEn6fYTKEzBHeMEErCs7CKMNsF636Hmx8nBj-zjg6aVYPeApsFUfa203AtbZhZFKB1VJYVZkzLVs0AUsfD_NW_uLLdhCgV_trtrYe0b3IQg8OvvjnOeqET2Xnw4B6rCuj8IB5_IgpRriqZosN_q6izh036Qk0rZqUKDkAERmTQKVeq53syPaXcogZnQ-1H_rSypJvVGY6vQjatqx4C6kZM3auew3H6B6MHsg1T"/>
+<div class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full"></div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<h3 class="font-headline font-bold text-sm text-on-surface truncate">Julian Thorne</h3>
+<span class="text-[10px] font-bold text-primary">JUST NOW</span>
+</div>
+<p class="text-xs text-on-surface-variant truncate font-semibold">Thank you, Professor. The GPA update...</p>
+</div>
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+</div>
+<div class="p-4 hover:bg-surface-container-low rounded-2xl flex items-center gap-4 transition-colors cursor-pointer group">
+<div class="relative">
+<img alt="Elena Rodriguez" class="w-12 h-12 rounded-full object-cover" data-alt="Staff member Elena Rodriguez headshot" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXtBiPEe7IQXQvDtM3IxduLaQtbpRBUxZcs-s-XkMMhew4Pc-W99dl96B6E3Qf-MqWrEBPNCFcxkCg3_Q4qqxomEoDY04VuWONBozr6IVMAa1Wh1Q9qsck9lMxRGmjeA78t9IBNL9NDFXukQU0NbBjxnDrOCT72CXO-UbDlFwL5xZQQBF6EQwxj6rzj1PtHQpPRlGW4LPCmls2ILav61X-0SIO30T7PM6yc920_3P1sFDvnpHtmAtPuYN0IETqZuPHZs-HlICXo1Rc"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<h3 class="font-headline font-semibold text-sm text-on-surface truncate">Elena Rodriguez</h3>
+<span class="text-[10px] text-on-surface-variant">2H AGO</span>
+</div>
+<p class="text-xs text-on-surface-variant truncate">Meeting schedule for faculty board...</p>
+</div>
+</div>
+<div class="p-4 hover:bg-surface-container-low rounded-2xl flex items-center gap-4 transition-colors cursor-pointer">
+<div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined">corporate_fare</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<h3 class="font-headline font-semibold text-sm text-on-surface truncate">Pearson Academic</h3>
+<span class="text-[10px] text-on-surface-variant">YESTERDAY</span>
+</div>
+<p class="text-xs text-on-surface-variant truncate">Updates to the digital textbook licenses.</p>
+</div>
+</div>
+<div class="p-4 hover:bg-surface-container-low rounded-2xl flex items-center gap-4 transition-colors cursor-pointer">
+<div class="relative">
+<img alt="Marcus Chen" class="w-12 h-12 rounded-full object-cover" data-alt="Student headshot Marcus Chen" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXluKFUBCPr_Hb5srki1ecfJTXxskZbdGi2nkXe7bl9tPFd__nFMBZsEXpOuhvhWiXEYjRSFIboYyFAgx2LQ_ctMN7dxdJUJWfTl6rX5hqTs0Wryl_GaDxah6hdTmyaWbUSmwnAHUyd6V5XcK7aSNWubRVdDENogfhQoWJm4dEpIBONX9XJwmtTIkrJIbFLs3SRYKwmooNVwHXAtHnDLsMzCfzUooTrkC-BK6HWoSYv6YArV4rt0MV3itEADoy7WR4XyLouPywfdtF"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<h3 class="font-headline font-semibold text-sm text-on-surface truncate">Marcus Chen</h3>
+<span class="text-[10px] text-on-surface-variant">TUE</span>
+</div>
+<p class="text-xs text-on-surface-variant truncate">Can I retake the mid-term quiz next week?</p>
+</div>
+</div>
+</div>
+</section>
+<section class="flex-1 flex flex-col bg-surface-container-lowest">
+<div class="p-6 border-b border-outline-variant/10 flex justify-between items-center">
+<div class="flex items-center gap-4">
+<img alt="Julian Thorne" class="w-11 h-11 rounded-full object-cover" data-alt="Active chat Julian Thorne" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmQ5oU951xAvxmsTFQuN69iifhJxDLulfV6o25ZndD1R7D8KCdSC_bwJ2cY-EKB0KDyY_K6gAZYkrGhLJhlc-IqxVKEawz9Kl5eRoE4NfchNLlT8kyaT-Pg766QFbif3mm_IIrKkPbKtCITxyTWtAwLWVoNj_daFVMfx1Czx7E_nbAN6YviizAgImdCTbTHc2YdPUA6XpJ-rmRyNLZjuZ2iOYh2xTsIu53Po7yCaveJPmggKCTXNZUq7HRuLcm1BUOh6r3kJ9gLueI"/>
+<div>
+<h3 class="font-headline font-bold text-lg text-on-surface">Julian Thorne</h3>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 bg-green-500 rounded-full"></span>
+<span class="text-xs font-semibold text-on-surface-variant">Online · Student ID: #29403</span>
+</div>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="p-2 rounded-full hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant">call</span>
+</button>
+<button class="p-2 rounded-full hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant">videocam</span>
+</button>
+<button class="p-2 rounded-full hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant">more_vert</span>
+</button>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto p-8 space-y-8">
+<div class="flex flex-col items-center gap-2">
+<span class="px-4 py-1 rounded-full bg-surface-container text-[10px] font-bold text-on-surface-variant tracking-widest uppercase">October 24, 2023</span>
+</div>
+<div class="flex items-end gap-3 max-w-[70%]">
+<img alt="Professor" class="w-8 h-8 rounded-full object-cover" data-alt="Professor avatar in chat" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3JdRDMAA2b9RmJwgVTdVx2KLI8wI3e_MLqSYnBnxFuYyYZ321u0Fc2mVH6h-gvrN8iTjlA5pzLHnmP-hJrw4Gpg5AhJ4Qo_JfRDiat9XmLoP9343FBDjBMvxAMEKkHv7RDFKbgb2fdwMOO6xGLEEZ7y1GFsXGTHv28wmYpm6meeC4D7zB51Dq_6-nhfpc3Q9DGvnhiJDB99ntjMm4hnicOJmYOPGKvfEq6W8ZSuVrYb06B7GAfRM6XsPK-Qddg8mKNVrZ0DgGI0KG"/>
+<div>
+<div class="bg-surface-container-low p-4 rounded-t-2xl rounded-br-2xl text-sm leading-relaxed text-on-surface">
+                            Hello Julian, I've finished reviewing your recent course performance and the updated GPA results from the mid-semester audits.
+                        </div>
+<span class="text-[10px] text-on-surface-variant/60 font-medium ml-1 mt-1 block">10:14 AM</span>
+</div>
+</div>
+<div class="flex items-end gap-3 max-w-[70%]">
+<div class="w-8 h-8 rounded-full opacity-0"></div>
+<div>
+<div class="bg-surface-container-low p-4 rounded-t-2xl rounded-br-2xl text-sm leading-relaxed text-on-surface space-y-3">
+<p>Great news: your GPA has risen from 3.4 to 3.7. Your performance in Advanced Calculus was the main driver here.</p>
+<div class="bg-white rounded-xl p-3 border border-outline-variant/20 flex items-center gap-3 group cursor-pointer hover:border-primary/30 transition-all shadow-sm">
+<div class="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center text-red-600">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">description</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="text-xs font-bold text-on-surface truncate">Academic_Performance_Report_Q3.pdf</p>
+<p class="text-[10px] text-on-surface-variant">2.4 MB · PDF Document</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">download</span>
+</div>
+</div>
+<span class="text-[10px] text-on-surface-variant/60 font-medium ml-1 mt-1 block">10:15 AM</span>
+</div>
+</div>
+<div class="flex flex-col items-end gap-2 ml-auto max-w-[70%]">
+<div class="bg-primary text-on-primary p-4 rounded-t-2xl rounded-bl-2xl text-sm shadow-md shadow-primary/10">
+                        That's incredible news! Thank you so much for the update, Professor. I've been working hard on those Calculus problem sets.
+                    </div>
+<span class="text-[10px] text-on-surface-variant/60 font-medium mr-1">10:20 AM · Read</span>
+</div>
+<div class="flex flex-col items-end gap-2 ml-auto max-w-[70%]">
+<div class="bg-primary text-on-primary p-4 rounded-t-2xl rounded-bl-2xl text-sm shadow-md shadow-primary/10">
+                        I've just downloaded the report. I noticed the feedback on my chemistry lab work—I'll make sure to prioritize those specific modules before the final.
+                    </div>
+<span class="text-[10px] text-on-surface-variant/60 font-medium mr-1">10:21 AM · Read</span>
+</div>
+<div class="flex items-end gap-3 max-w-[70%]">
+<img alt="Professor" class="w-8 h-8 rounded-full object-cover" data-alt="Professor avatar in chat" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4KFiOzsemqcxlgfLCg_BbTzl3VYGviIblZU5-_5jRKBpFIUBpMEwUaRo9YmP4bCDPYPM4D1LLbCZcFSwpmfglnNXgQQcDbfNMN-D-ZyFXh5fTXQEnokk8o-jx5aUP8nplwK8pOlJH2cAq6p4AJUadTF5IYCUXLZk-BWs5ybebaiVrVJS2hWwlvhUb6v1YJlMrUU8jkmZAoxeTPddrJEM9_ii0K4Tdo8-lCPC0Nfnahg9WbyaXo7zdVLgU2SNVgicNPq93YnzaCc_W"/>
+<div class="bg-surface-container-low px-4 py-2 rounded-full">
+<div class="flex gap-1">
+<span class="w-1.5 h-1.5 bg-on-surface-variant/30 rounded-full animate-pulse"></span>
+<span class="w-1.5 h-1.5 bg-on-surface-variant/30 rounded-full animate-pulse" style="animation-delay: 0.2s"></span>
+<span class="w-1.5 h-1.5 bg-on-surface-variant/30 rounded-full animate-pulse" style="animation-delay: 0.4s"></span>
+</div>
+</div>
+</div>
+</div>
+<div class="p-6 bg-surface-container-lowest">
+<div class="bg-surface-container-low rounded-xl overflow-hidden shadow-[0_-10px_40px_-10px_rgba(25,28,30,0.04)] ring-1 ring-outline-variant/10">
+<div class="flex items-center gap-1 p-2 border-b border-outline-variant/10">
+<button class="p-2 rounded-lg hover:bg-white text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[20px]">format_bold</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-white text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[20px]">format_italic</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-white text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[20px]">link</span>
+</button>
+<div class="w-px h-4 bg-outline-variant/30 mx-1"></div>
+<button class="p-2 rounded-lg hover:bg-white text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[20px]">format_list_bulleted</span>
+</button>
+</div>
+<div class="flex items-center p-4 gap-4">
+<button class="flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">attach_file</span>
+</button>
+<input class="flex-1 bg-transparent border-none p-0 text-sm focus:ring-0 placeholder:text-on-surface-variant/50" placeholder="Type your message to Julian..." type="text"/>
+<div class="flex items-center gap-2">
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">sentiment_satisfied</span>
+</button>
+<button class="bg-primary text-on-primary w-10 h-10 rounded-full flex items-center justify-center shadow-lg shadow-primary/20 hover:scale-110 active:scale-95 transition-all">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">send</span>
+</button>
+</div>
+</div>
+</div>
+<p class="text-center text-[10px] font-semibold text-on-surface-variant/40 mt-3 uppercase tracking-widest">End-to-end encrypted · Official Campus Channel</p>
+</div>
+</section>
+</main>
+</body></html>

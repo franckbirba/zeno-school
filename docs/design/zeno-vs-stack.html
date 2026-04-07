@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/x-icon" href="../public/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="../public/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../public/apple-touch-icon.png">
+<title>Zeno — L'OS de votre campus</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+  :root {
+    --bg: #FFFFFF;
+    --surface: #FAFBFA;
+    --surface2: #F3F6F5;
+    --surface3: #E8EDEB;
+    --text: #1a1a2e;
+    --muted: #5a6478;
+    --dim: #8892a8;
+    --accent: #ADD8CE;
+    --accent2: #5a9e8f;
+    --accent-glow: rgba(173,216,206,0.15);
+    --green: #ADD8CE;
+    --green-bg: rgba(173,216,206,0.1);
+    --green-border: rgba(173,216,206,0.3);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.08);
+    --red-border: rgba(239,68,68,0.2);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.1);
+    --blue: #3b82f6;
+    --cyan: #06b6d4;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+  a { color: var(--accent2); text-decoration: none; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  .full-bleed { max-width: 100%; padding: 0; }
+
+  /* ── Nav (trimmed to 5 items) ── */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(255,255,255,0.85); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-bottom: 1px solid var(--surface3); }
+  nav .container { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  nav .logo { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px; }
+  nav .logo img { height: 28px; width: 28px; border-radius: 6px; }
+  nav .logo span { color: var(--accent); }
+  nav .nav-links { display: flex; align-items: center; gap: 28px; }
+  nav .nav-links a { color: var(--muted); font-size: 0.85rem; font-weight: 500; transition: color 0.2s; }
+  nav .nav-links a:hover { color: var(--text); }
+  nav .nav-links .nav-tech { border: 1px solid var(--surface3); padding: 5px 14px; border-radius: 8px; transition: all 0.2s; }
+  nav .nav-links .nav-tech:hover { border-color: var(--accent); color: var(--accent2); }
+  nav .nav-cta { background: var(--text); color: #fff !important; padding: 7px 18px; border-radius: 8px; font-weight: 600; font-size: 0.82rem; transition: opacity 0.2s; }
+  nav .nav-cta:hover { opacity: 0.85; }
+
+  /* ── Hero (asymmetric) ── */
+  .hero { padding: 140px 0 48px; position: relative; overflow: hidden; }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+  .hero-left { text-align: left; }
+  .hero .badge { background: none; border: none; color: var(--accent2); font-size: 0.78rem; font-weight: 600; padding: 0; margin-bottom: 24px; letter-spacing: 0.5px; }
+  .hero .badge::before { content: '\25CF'; margin-right: 8px; font-size: 0.5rem; vertical-align: middle; color: var(--accent); }
+  .hero h1 { font-family: var(--display); font-size: 3.8rem; font-weight: 900; letter-spacing: -2.5px; line-height: 1.05; margin-bottom: 28px; text-align: left; }
+  .hero h1 .gradient { color: var(--accent2); }
+  .hero .subtitle { font-size: 1.15rem; color: var(--muted); max-width: 560px; margin-bottom: 16px; line-height: 1.7; }
+  .hero .hero-punch { font-size: 0.95rem; color: var(--muted); max-width: 520px; margin-bottom: 36px; line-height: 1.6; }
+  .hero .hero-punch strong { color: var(--text); }
+  .hero-proof { display: flex; gap: 20px; margin-bottom: 32px; flex-wrap: wrap; }
+  .hero-proof-item { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); }
+  .hero-proof-item::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .hero-cta-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--text); color: #fff; padding: 12px 28px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; text-decoration: none; transition: opacity 0.2s; }
+  .hero-cta-btn:hover { opacity: 0.85; }
+
+  /* Hero right — stats grid 2x2 */
+  .hero-right { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .hero-stat-card { padding: 24px; border-bottom: 1px solid rgba(0,0,0,0.06); }
+  .hero-stat-card:nth-child(odd) { border-right: 1px solid rgba(0,0,0,0.06); }
+  .hero-stat-card .num { font-family: var(--display); font-size: 2.8rem; font-weight: 800; letter-spacing: -2px; line-height: 1; margin-bottom: 4px; color: var(--text); }
+  .hero-stat-card .lbl { font-size: 0.75rem; color: var(--dim); letter-spacing: 0.5px; }
+
+  /* ── Stats strip ── */
+  .stats-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--surface3); border-radius: var(--radius); overflow: hidden; }
+  .stat-item { background: var(--surface); padding: 28px 16px; text-align: center; }
+  .stat-item .num { font-size: 2.2rem; font-weight: 800; color: var(--text); transition: none; }
+  .stat-item .num.counting { color: var(--green); }
+  .stat-item .lbl { font-size: 0.75rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ── Section headers ── */
+  .section-header { text-align: center; margin-bottom: 56px; }
+  .section-header.left { text-align: left; }
+  .section-header .tag { display: inline-block; color: var(--accent2); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+  .section-header h2 { font-family: var(--display); font-size: 2.4rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 16px; }
+  .section-header p { color: var(--muted); font-size: 1.05rem; max-width: 700px; }
+  .section-header.left p { margin: 0; }
+  .gradient { color: var(--accent2); }
+
+  /* ── Feature Domains (tabbed) ── */
+  .feat-tabs { display: flex; gap: 0; justify-content: flex-start; margin-bottom: 48px; flex-wrap: wrap; }
+  .feat-tab { display: flex; align-items: center; gap: 8px; background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 20px; color: var(--dim); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: color 0.2s, border-color 0.2s; -webkit-user-select: none; user-select: none; }
+  .feat-tab:hover { color: var(--text); }
+  .feat-tab.active { background: none; border-bottom-color: var(--accent2); color: var(--text); box-shadow: none; }
+  .feat-tab .ft-num { font-size: 0.72rem; opacity: 0.7; }
+  .feat-tab-progress { width: 100%; max-width: 480px; height: 3px; background: var(--surface3); border-radius: 4px; margin: -32px 0 32px 0; overflow: hidden; }
+  .feat-tab-progress-bar { height: 100%; background: var(--accent); border-radius: 4px; width: 0%; transition: width 0.1s linear; }
+  .feat-domain { margin-bottom: 64px; position: relative; }
+  .feat-domain:last-child { margin-bottom: 0; }
+  .feat-domain.feat-hidden { display: none; opacity: 0; }
+  .feat-domain.feat-visible { display: block; animation: featFadeIn 0.5s ease forwards; }
+  @keyframes featFadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .feat-domain-header { display: flex; align-items: flex-start; gap: 28px; margin-bottom: 36px; }
+  .feat-domain-num { font-family: var(--display); font-size: 5.5rem; font-weight: 900; line-height: 0.85; color: rgba(173,216,206,0.3); min-width: 100px; letter-spacing: -4px; }
+  .feat-domain-header h3 { font-family: var(--display); font-size: 1.7rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .feat-domain-header .feat-tagline { color: var(--muted); font-size: 1rem; line-height: 1.6; }
+  .feat-domain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .feat-story { background: transparent; border: none; border-bottom: 1px solid rgba(0,0,0,0.06); border-radius: 0; padding: 24px 0; transition: border-color 0.2s; position: relative; overflow: hidden; }
+  .feat-story:hover { border-color: rgba(0,0,0,0.08); }
+  .feat-story .feat-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; background: var(--surface2); color: var(--muted); }
+  .feat-story .feat-icon svg { width: 18px; height: 18px; }
+  .feat-story h4 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+  .feat-story .feat-hook { font-size: 0.88rem; color: var(--accent2); font-weight: 600; margin-bottom: 10px; font-style: italic; }
+  .feat-story .feat-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.6; }
+  .feat-story .feat-badge { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; color: var(--dim); padding: 0; margin-top: 12px; font-size: 0.72rem; font-weight: 600; }
+  .feat-manifesto { background: none; border: none; border-top: 1px solid rgba(0,0,0,0.06); border-radius: 0; padding: 36px 0 0; text-align: left; margin: 48px 0 0; }
+  .feat-manifesto p { font-size: 1.1rem; color: var(--muted); line-height: 1.8; margin: 0; max-width: none; }
+  .feat-manifesto strong { color: var(--text); }
+
+  /* ── Gallery (showcase layout — screenshot + mascot speech bubble) ── */
+  .gallery-section { padding: 120px 0 80px; background: var(--bg); }
+  .slider-wrap { position: relative; overflow: hidden; max-width: 1200px; margin: 0 auto; }
+  .slider-track { display: flex; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+  .slide { min-width: 100%; display: flex; flex-direction: column; gap: 0; }
+  /* Screenshot frame — full screenshot, no crop */
+  .slide-img { position: relative; overflow: hidden; background: linear-gradient(135deg, #f0f4f3 0%, #e8eeed 100%); border-radius: 16px; border: 1px solid var(--surface3); box-shadow: 0 8px 32px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04); margin: 0 20px; }
+  .slide-img img { width: 100%; height: auto; display: block; border-radius: 15px; transition: transform 0.6s ease-out; cursor: zoom-in; }
+  .slide.active .slide-img img { transform: scale(1.01); }
+  /* Mascot + speech bubble below screenshot */
+  .slide-body { display: flex; align-items: flex-start; gap: 16px; padding: 28px 24px 8px; max-width: 900px; margin: 0 auto; }
+  .slide-mascot { width: 72px; height: 72px; flex-shrink: 0; }
+  .slide-mascot img { width: 100%; height: 100%; object-fit: contain; }
+  .slide-bubble { flex: 1; background: var(--surface); border: 1px solid var(--surface3); border-radius: 16px; padding: 20px 24px; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .slide-bubble::before { content: ''; position: absolute; left: -8px; top: 24px; width: 16px; height: 16px; background: var(--surface); border-left: 1px solid var(--surface3); border-bottom: 1px solid var(--surface3); transform: rotate(45deg); }
+  .slide-category { display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; padding: 4px 12px; border-radius: 100px; width: fit-content; }
+  .slide-category.candidat { background: rgba(6,182,212,0.1); color: #0891b2; }
+  .slide-category.staff { background: rgba(173,216,206,0.15); color: var(--accent2); }
+  .slide-category.campus { background: rgba(16,185,129,0.1); color: #059669; }
+  .slide-bubble h3 { font-family: var(--display); font-size: 1.2rem; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 6px; }
+  .slide-bubble p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin-bottom: 8px; }
+  .slide-highlight { display: inline-block; background: var(--accent-glow); border: 1px solid var(--green-border); color: var(--accent2); font-size: 0.75rem; font-weight: 600; padding: 4px 12px; border-radius: 100px; }
+  /* Navigation */
+  .slider-nav { display: flex; gap: 12px; justify-content: center; align-items: center; margin-top: 24px; }
+  .slider-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 1px solid var(--surface3); color: var(--text); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .slider-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .slider-counter { font-size: 0.85rem; font-weight: 600; color: var(--muted); min-width: 50px; text-align: center; }
+  .slider-progress { width: 120px; height: 4px; border-radius: 2px; background: var(--surface3); overflow: hidden; }
+  .slider-progress-bar { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.5s ease; }
+  .slider-dots { display: none; }
+
+  /* Extra screens grid */
+  .screens-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 48px; max-width: 1200px; margin-left: auto; margin-right: auto; }
+  .screen-card { background: var(--surface); border: 1px solid var(--surface3); border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .screen-card:hover { border-color: var(--accent); box-shadow: 0 4px 16px rgba(0,0,0,0.08); transform: translateY(-2px); }
+  .screen-card img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
+  .screen-card-body { padding: 14px 18px; }
+  .screen-card-body h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
+  .screen-card-body p { font-size: 0.78rem; color: var(--muted); }
+
+  /* ── Lightbox ── */
+  .lightbox { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.92); z-index: 200; align-items: center; justify-content: center; cursor: zoom-out; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 85vw; max-height: 85vh; border-radius: var(--radius); transition: opacity 0.3s ease; cursor: default; }
+  .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.1); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.15); color: #fff; font-size: 1.3rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; z-index: 210; }
+  .lb-nav:hover { background: var(--accent); border-color: var(--accent); }
+  .lb-prev { left: 24px; }
+  .lb-next { right: 24px; }
+  .lb-counter { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.6); font-size: 0.85rem; font-weight: 600; z-index: 210; }
+  .lb-close { position: absolute; top: 24px; right: 24px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: #fff; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; z-index: 210; }
+  .lb-close:hover { background: var(--red); border-color: var(--red); }
+
+  /* ── Architecture — simplified ── */
+  .arch-section { padding: 80px 0; }
+  .arch-story { max-width: 740px; font-size: 1.1rem; color: var(--muted); line-height: 1.8; margin-bottom: 56px; font-family: inherit; border-left: 2px solid rgba(0,0,0,0.08); padding-left: 24px; }
+  .arch-story strong { color: var(--text); }
+
+  .ext-pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-bottom: 48px; position: relative; }
+  .ext-pipeline::before { content: ''; position: absolute; top: 28px; left: 10%; right: 10%; height: 1px; background: var(--surface3); z-index: 0; }
+  .ext-pipe-step { text-align: center; position: relative; z-index: 1; }
+  .ext-pipe-dot { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 800; background: var(--surface3) !important; color: var(--text); }
+  .ext-pipe-step:hover .ext-pipe-dot { background: var(--accent) !important; }
+  .ext-pipe-step h4 { font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
+  .ext-pipe-step p { font-size: 0.75rem; color: var(--dim); padding: 0 8px; }
+
+  /* ── Integrations row ── */
+  .int-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 40px; }
+  .int-pill { display: inline-flex; align-items: center; gap: 8px; background: none; border: none; border-radius: 0; padding: 6px 0; margin-right: 16px; font-size: 0.82rem; font-weight: 600; color: var(--muted); transition: color 0.2s; text-decoration: none; }
+  .int-pill:hover { color: var(--text); }
+  .int-pill img { width: 20px; height: 20px; border-radius: 4px; }
+
+  /* ── Cost simulator ── */
+  .cost-section { padding: 120px 0 80px; background: var(--bg); }
+  .sim-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .sim-card { background: var(--surface); border: 1px solid var(--surface3); border-radius: 12px; padding: 28px; }
+  .sim-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; }
+  .sim-slider-group { margin-bottom: 20px; }
+  .sim-slider-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .sim-slider-label span { font-size: 0.88rem; color: var(--muted); }
+  .sim-slider-label strong { font-size: 1rem; color: var(--accent2); min-width: 48px; text-align: right; }
+  .sim-note { font-size: 0.78rem; color: var(--dim); margin-top: 4px; }
+  input[type="range"] { width: 100%; height: 6px; -webkit-appearance: none; appearance: none; background: var(--surface3); border-radius: 3px; outline: none; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); cursor: pointer; border: 2px solid var(--bg); }
+  input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); cursor: pointer; border: 2px solid var(--bg); }
+  .sim-result { background: var(--surface2); border-radius: var(--radius-sm); padding: 20px; margin-top: 16px; }
+  .sim-result-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.88rem; align-items: center; }
+  .sim-result-row .sim-label { color: var(--muted); }
+  .sim-result-row .sim-value { font-weight: 600; white-space: nowrap; }
+  .sim-result-total { display: flex; justify-content: space-between; padding: 12px 0 0; margin-top: 8px; font-size: 1.1rem; font-weight: 800; border-top: 2px solid rgba(0,0,0,0.06); }
+
+  /* SaaS tool rows */
+  .saas-tool-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.04); transition: opacity 0.3s; }
+  .saas-tool-row.disabled { opacity: 0.35; }
+  .saas-tool-row.disabled .saas-tool-price { text-decoration: line-through; }
+  .saas-tool-check { position: relative; width: 18px; height: 18px; flex-shrink: 0; }
+  .saas-tool-check input { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; z-index: 2; margin: 0; }
+  .saas-tool-check .checkmark { width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--surface3); background: transparent; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .saas-tool-check input:checked + .checkmark { background: var(--accent); border-color: var(--accent); }
+  .saas-tool-check .checkmark::after { content: ''; display: none; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-top: -2px; }
+  .saas-tool-check input:checked + .checkmark::after { display: block; }
+  .saas-tool-logo { width: 22px; height: 22px; border-radius: 4px; object-fit: contain; flex-shrink: 0; }
+  .saas-tool-info { flex: 1; min-width: 0; }
+  .saas-tool-name { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+  .saas-tool-who { font-size: 0.7rem; color: var(--dim); }
+  .saas-tool-price { font-size: 0.85rem; font-weight: 700; color: var(--amber); white-space: nowrap; }
+  .saas-tool-na { font-size: 0.78rem; font-weight: 600; color: var(--red); white-space: nowrap; }
+  .saas-toggle-all { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--dim); cursor: pointer; margin-bottom: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--surface3); background: transparent; transition: all 0.2s; }
+  .saas-toggle-all:hover { border-color: var(--accent); color: var(--accent2); }
+
+  /* Staff badges */
+  .staff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 16px; }
+  .staff-badge { background: var(--surface3); border-radius: 8px; padding: 8px 10px; text-align: center; }
+  .staff-badge .sb-num { font-size: 1rem; font-weight: 800; color: var(--accent2); }
+  .staff-badge .sb-lbl { font-size: 0.65rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.5px; }
+  .staff-badge input.sb-input { width: 100%; background: transparent; border: none; border-bottom: 1px dashed rgba(173,216,206,0.5); font-size: 1rem; font-weight: 800; color: var(--accent2); text-align: center; padding: 0; outline: none; font-family: inherit; -moz-appearance: textfield; }
+  .staff-badge input.sb-input::-webkit-outer-spin-button,
+  .staff-badge input.sb-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .staff-badge input.sb-input:focus { border-bottom-color: var(--accent); }
+  .staff-badge.sb-edited { background: rgba(173,216,206,0.1); border: 1px solid rgba(173,216,206,0.3); }
+  .sb-reset { display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; color: var(--dim); cursor: pointer; margin-top: 8px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--surface3); background: transparent; transition: all 0.2s; }
+  .sb-reset:hover { border-color: var(--accent); color: var(--accent2); }
+
+  /* Versus banner */
+  .sim-versus { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0; align-items: stretch; margin-top: 32px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--surface3); }
+  .sim-versus-side { padding: 28px 32px; text-align: center; }
+  .sim-versus-side.zeno { background: rgba(173,216,206,0.1); }
+  .sim-versus-side.saas { background: rgba(239,68,68,0.05); }
+  .sim-versus-price { font-family: var(--display); font-size: 2.2rem; font-weight: 800; letter-spacing: -1px; }
+  .sim-versus-side.zeno .sim-versus-price { color: var(--green); }
+  .sim-versus-side.saas .sim-versus-price { color: var(--red); }
+  .sim-versus-label { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+  .sim-versus-center { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface3); padding: 16px 20px; min-width: 100px; }
+  .sim-versus-savings { font-size: 1.6rem; font-weight: 900; color: var(--green); }
+  .sim-versus-savings-label { font-size: 0.68rem; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* ── Release Notes ── */
+  .rn-section { padding: 80px 0; }
+  .rn-release { margin-bottom: 32px; }
+  .rn-version { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .rn-version span:first-child { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+  .rn-badge { padding: 3px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #fff; }
+  .rn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .rn-card { background: var(--surface2); border: 1px solid var(--surface3); border-radius: 14px; padding: 20px; transition: border-color 0.2s; }
+  .rn-card:hover { border-color: rgba(0,0,0,0.08); }
+  .rn-card h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+  .rn-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+  .rn-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .rn-tag { font-size: 0.68rem; padding: 2px 8px; border-radius: 99px; background: rgba(173,216,206,0.2); color: var(--accent2); font-weight: 600; }
+
+  /* ── "Ce qu'on construit ensuite" box ── */
+  .next-box { background: var(--surface2); border: 1px solid var(--surface3); border-radius: var(--radius); padding: 32px; margin-top: 48px; max-width: 700px; }
+  .next-box h3 { font-size: 1rem; font-weight: 700; margin-bottom: 16px; color: var(--accent2); }
+  .next-item { display: flex; align-items: center; gap: 14px; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.04); }
+  .next-item:last-child { border-bottom: none; }
+  .next-item .effort { background: var(--surface3); color: var(--muted); border-radius: 6px; padding: 4px 10px; font-weight: 700; font-size: 0.78rem; min-width: 44px; text-align: center; white-space: nowrap; }
+  .next-item h4 { font-size: 0.88rem; font-weight: 600; }
+  .next-item p { font-size: 0.78rem; color: var(--dim); }
+
+  /* ── Footer ── */
+  footer { padding: 48px 0; border-top: 1px solid var(--surface3); }
+  .footer-content { text-align: center; }
+  .footer-content p { color: var(--dim); font-size: 0.82rem; }
+  .footer-content .footer-tagline { font-size: 0.95rem; color: var(--muted); margin-bottom: 12px; }
+  .footer-built { font-size: 0.78rem; color: var(--dim); margin-top: 8px; }
+  .footer-built a { color: var(--accent2); }
+
+  /* ── Scroll reveal ── */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .hero h1 { font-size: 2.4rem; letter-spacing: -1.5px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+    .hero-right { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hero-stat-card { padding: 18px 14px; }
+    .hero-stat-card .num { font-size: 2rem; }
+    .stats-strip { grid-template-columns: repeat(2, 1fr); }
+    .feat-domain-header { flex-direction: column; gap: 12px; }
+    .feat-domain-num { font-size: 3.5rem; }
+    .feat-tabs { gap: 4px; }
+    .feat-tab { padding: 8px 14px; font-size: 0.78rem; }
+    .feat-tab .ft-num { display: none; }
+    .slide { grid-template-columns: 1fr; }
+    .slide-img { min-height: 240px; }
+    .slide-body { padding: 28px 20px; }
+    .screens-grid { grid-template-columns: 1fr; }
+    .ext-pipeline { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .ext-pipeline::before { display: none; }
+    .sim-layout { grid-template-columns: 1fr; }
+    .sim-versus { grid-template-columns: 1fr; }
+    .sim-versus-center { flex-direction: row; gap: 8px; padding: 12px; }
+    .staff-grid { grid-template-columns: repeat(2, 1fr); }
+    .rn-grid { grid-template-columns: 1fr; }
+    nav .nav-links { display: none; }
+    .lb-prev { left: 8px; }
+    .lb-next { right: 8px; }
+    .lb-nav { width: 36px; height: 36px; font-size: 1rem; }
+  }
+  @media print {
+    nav { display: none; }
+    body { background: #fff; color: #1a1a2e; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="logo"><img src="../public/zeno-logo.svg" alt="Zeno" onerror="this.src='/landing/zeno-logo.svg'"><span>Z</span>eno</div>
+    <div class="nav-links">
+      <a href="#features">Modules</a>
+      <a href="#gallery">Galerie</a>
+      <a href="#cost">Tarifs</a>
+      <a href="tech.html" class="nav-tech">Tech & Devs</a>
+      <a href="/app/login" class="nav-cta">Connexion</a>
+    </div>
+  </div>
+</nav>
+
+
+<!-- 1. HERO (asymmetric) -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid" data-render="hero"></div>
+  </div>
+</section>
+
+
+<!-- 2. FEATURES (tabbed domains) -->
+<section id="features" style="padding: 80px 0;">
+  <div class="container" data-render="features"></div>
+</section>
+
+
+<!-- 3. GALLERY (cinematic) -->
+<section id="gallery" class="gallery-section">
+  <div class="container" data-render="gallery"></div>
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <button class="lb-close" onclick="closeLightbox()" title="Fermer">&times;</button>
+  <button class="lb-nav lb-prev" onclick="event.stopPropagation();lbPrev()" title="Precedent">&#8592;</button>
+  <img id="lightbox-img" src="" alt="Apercu" onclick="event.stopPropagation()">
+  <button class="lb-nav lb-next" onclick="event.stopPropagation();lbNext()" title="Suivant">&#8594;</button>
+  <div class="lb-counter"><span id="lb-current">1</span> / <span id="lb-total">1</span></div>
+</div>
+
+
+<!-- 4. ARCHITECTURE (simplified) -->
+<section id="architecture" class="arch-section" data-render="architecture">
+  <div class="container">
+    <div class="section-header left">
+      <div class="tag">Extensibilite</div>
+      <h2>Lundi matin, le besoin.<br><span class="gradient">Mercredi soir, en production.</span></h2>
+    </div>
+    <div class="arch-story" data-render="arch-story"></div>
+    <div data-render="arch-pipeline"></div>
+  </div>
+</section>
+
+
+<!-- 5. COST SIMULATOR + Integrations -->
+<section id="cost" class="cost-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="tag">Analyse financiere</div>
+      <h2>Combien coute <span class="gradient">votre independance ?</span></h2>
+      <p>Configurez votre etablissement. Le simulateur calcule les effectifs, les couts Zeno, et la facture SaaS equivalente.</p>
+    </div>
+
+    <div class="sim-layout">
+      <!-- LEFT: Config + Zeno -->
+      <div>
+        <div class="sim-card" style="margin-bottom: 20px;">
+          <h3>Votre etablissement</h3>
+          <div class="sim-slider-group">
+            <div class="sim-slider-label"><span>Etudiants</span><strong id="sl-students-val">530</strong></div>
+            <input type="range" id="sl-students" min="50" max="5000" value="530" step="10" title="Nombre d'etudiants">
+          </div>
+          <div class="sim-slider-group" style="margin-bottom: 0;">
+            <div class="sim-slider-label"><span>Campus</span><strong id="sl-campus-val">2</strong></div>
+            <input type="range" id="sl-campus" min="1" max="10" value="2" title="Nombre de campus">
+          </div>
+          <div class="staff-grid">
+            <div class="staff-badge" id="badge-pedago"><input class="sb-input" type="number" min="0" id="der-pedago" value="0" oninput="onStaffEdit('pedago')"><div class="sb-lbl">Pedagogie</div></div>
+            <div class="staff-badge" id="badge-comm"><input class="sb-input" type="number" min="0" id="der-comm" value="0" oninput="onStaffEdit('comm')"><div class="sb-lbl">Comm</div></div>
+            <div class="staff-badge" id="badge-admissions"><input class="sb-input" type="number" min="0" id="der-admissions" value="0" oninput="onStaffEdit('admissions')"><div class="sb-lbl">Admissions</div></div>
+            <div class="staff-badge" id="badge-direction"><input class="sb-input" type="number" min="0" id="der-direction" value="0" oninput="onStaffEdit('direction')"><div class="sb-lbl">Direction</div></div>
+            <div class="staff-badge" id="badge-campus"><input class="sb-input" type="number" min="0" id="der-campus" value="0" oninput="onStaffEdit('campus')"><div class="sb-lbl">Campus</div></div>
+            <div class="staff-badge" id="badge-finance"><input class="sb-input" type="number" min="0" id="der-finance" value="0" oninput="onStaffEdit('finance')"><div class="sb-lbl">Finance</div></div>
+            <div class="staff-badge" id="badge-it"><input class="sb-input" type="number" min="0" id="der-it" value="0" oninput="onStaffEdit('it')"><div class="sb-lbl">IT / Dev</div></div>
+            <div class="staff-badge" style="border: 1px solid rgba(173,216,206,0.3);"><div class="sb-num" id="der-staff-total" style="color:var(--accent2);">&mdash;</div><div class="sb-lbl">Total staff</div></div>
+            <div class="staff-badge" style="border: 1px solid rgba(173,216,206,0.3);"><div class="sb-num" id="der-total" style="color:var(--accent2);">&mdash;</div><div class="sb-lbl">Total users</div></div>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 10px;">
+            <div class="sim-note">Valeurs auto-calculees, editables manuellement</div>
+            <button class="sb-reset" onclick="resetStaffOverrides()">Recalculer auto</button>
+          </div>
+        </div>
+
+        <div class="sim-card">
+          <h3 style="color: var(--green);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 6px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Zeno — couts reels
+          </h3>
+          <div class="sim-result">
+            <div class="sim-result-row"><span class="sim-label">Hebergement VPS</span><span class="sim-value" id="sim-hosting">&mdash;</span></div>
+            <div class="sim-result-row"><span class="sim-label">Resend (email transactionnel)</span><span class="sim-value" id="sim-resend">&mdash;</span></div>
+            <div class="sim-result-row"><span class="sim-label">Sarbacane (campagnes)</span><span class="sim-value">0 EUR</span></div>
+            <div class="sim-result-row"><span class="sim-label">Mailchimp (bulk)</span><span class="sim-value" id="sim-mailchimp">&mdash;</span></div>
+            <div class="sim-result-row"><span class="sim-label">WhatsApp utility</span><span class="sim-value" id="sim-wa-utility">&mdash;</span></div>
+            <div class="sim-result-row"><span class="sim-label">WhatsApp marketing</span><span class="sim-value" id="sim-wa-marketing">&mdash;</span></div>
+            <div class="sim-result-row"><span class="sim-label">WhatsApp service</span><span class="sim-value" id="sim-wa-service">&mdash;</span></div>
+            <div class="sim-result-row"><span class="sim-label">Metricool + Domaine + TLS</span><span class="sim-value">~21 EUR</span></div>
+            <div class="sim-result-row"><span class="sim-label">Self-hosted (Permify, DocuSeal, MinIO...)</span><span class="sim-value" style="color:var(--green);">0 EUR</span></div>
+            <div class="sim-result-total"><span>Total / mois</span><span id="sim-zeno-total" style="color: var(--green);">&mdash;</span></div>
+          </div>
+          <div class="sim-note" style="margin-top: 8px;">Pas de siege. Tous les utilisateurs inclus. Hors equipe dev.</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: SaaS tools -->
+      <div>
+        <div class="sim-card">
+          <h3 style="color: var(--amber);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 6px;"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            Stack SaaS equivalente
+          </h3>
+          <p style="color: var(--dim); font-size: 0.82rem; margin-bottom: 16px;">Cochez les outils dont vous auriez besoin.</p>
+          <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+            <button class="saas-toggle-all" onclick="toggleAllSaaS(true)">Tout cocher</button>
+            <button class="saas-toggle-all" onclick="toggleAllSaaS(false)">Tout decocher</button>
+          </div>
+          <div id="saas-tools-list">
+            <div class="saas-tool-row" data-tool="hubspot">
+              <label class="saas-tool-check"><input type="checkbox" checked onchange="calculate()"><span class="checkmark"></span></label>
+              <img class="saas-tool-logo" src="https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=128&url=http://hubspot.com" alt="">
+              <div class="saas-tool-info"><div class="saas-tool-name">HubSpot CRM Pro</div><div class="saas-tool-who" id="sim-hubspot-who">comm + admissions + direction</div></div>
+              <div class="saas-tool-price" id="sim-hubspot">&mdash;</div>
+            </div>
+            <div class="saas-tool-row" data-tool="make">
+              <label class="saas-tool-check"><input type="checkbox" checked onchange="calculate()"><span class="checkmark"></span></label>
+              <img class="saas-tool-logo" src="https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=128&url=http://make.com" alt="">
+              <div class="saas-tool-info"><div class="saas-tool-name">Make</div><div class="saas-tool-who">orchestration / automations</div></div>
+              <div class="saas-tool-price" id="sim-make">~100 EUR</div>
+            </div>
+            <div class="saas-tool-row" data-tool="brevo">
+              <label class="saas-tool-check"><input type="checkbox" checked onchange="calculate()"><span class="checkmark"></span></label>
+              <img class="saas-tool-logo" src="https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=128&url=http://brevo.com" alt="">
+              <div class="saas-tool-info"><div class="saas-tool-name">Brevo</div><div class="saas-tool-who">email + SMS transactionnel</div></div>
+              <div class="saas-tool-price" id="sim-brevo">&mdash;</div>
+            </div>
+            <div class="saas-tool-row" data-tool="fillout">
+              <label class="saas-tool-check"><input type="checkbox" checked onchange="calculate()"><span class="checkmark"></span></label>
+              <img class="saas-tool-logo" src="https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=128&url=http://fillout.com" alt="">
+              <div class="saas-tool-info"><div class="saas-tool-name">Fillout</div><div class="saas-tool-who" id="sim-fillout-who">comm + admissions</div></div>
+              <div class="saas-tool-price" id="sim-fillout">&mdash;</div>
+            </div>
+            <div class="saas-tool-row" data-tool="calendly">
+              <label class="saas-tool-check"><input type="checkbox" checked onchange="calculate()"><span class="checkmark"></span></label>
+              <img class="saas-tool-logo" src="https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=128&url=http://calendly.com" alt="">
+              <div class="saas-tool-info"><div class="saas-tool-name">Calendly</div><div class="saas-tool-who" id="sim-calendly-who">admissions + comm + direction</div></div>
+              <div class="saas-tool-price" id="sim-calendly">&mdash;</div>
+            </div>
+            <div class="saas-tool-row" data-tool="pandadoc">
+              <label class="saas-tool-check"><input type="checkbox" checked onchange="calculate()"><span class="checkmark"></span></label>
+              <img class="saas-tool-logo" src="https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=128&url=http://pandadoc.com" alt="">
+              <div class="saas-tool-info"><div class="saas-tool-name">PandaDoc</div><div class="saas-tool-who" id="sim-pandadoc-who">admissions + finance + direction</div></div>
+              <div class="saas-tool-price" id="sim-pandadoc">&mdash;</div>
+            </div>
+            <div class="saas-tool-row" data-tool="lemlist">
+              <label class="saas-tool-check"><input type="checkbox" checked onchange="calculate()"><span class="checkmark"></span></label>
+              <img class="saas-tool-logo" src="https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=128&url=http://lemlist.com" alt="">
+              <div class="saas-tool-info"><div class="saas-tool-name">Lemlist</div><div class="saas-tool-who" id="sim-lemlist-who">comm uniquement</div></div>
+              <div class="saas-tool-price" id="sim-lemlist">&mdash;</div>
+            </div>
+            <div class="saas-tool-row" data-tool="powerbi">
+              <label class="saas-tool-check"><input type="checkbox" checked onchange="calculate()"><span class="checkmark"></span></label>
+              <img class="saas-tool-logo" src="https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=128&url=http://powerbi.microsoft.com" alt="">
+              <div class="saas-tool-info"><div class="saas-tool-name">Power BI</div><div class="saas-tool-who" id="sim-powerbi-who">direction + finance + comm</div></div>
+              <div class="saas-tool-price" id="sim-powerbi">&mdash;</div>
+            </div>
+            <div class="saas-tool-row" data-tool="odoo">
+              <label class="saas-tool-check"><input type="checkbox" checked onchange="calculate()"><span class="checkmark"></span></label>
+              <img class="saas-tool-logo" src="https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=128&url=http://odoo.com" alt="">
+              <div class="saas-tool-info"><div class="saas-tool-name">Odoo Community + OpenEduCat</div><div class="saas-tool-who" id="sim-odoo-who">all staff</div></div>
+              <div class="saas-tool-price" id="sim-odoo">&mdash;</div>
+            </div>
+          </div>
+          <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.06);">
+            <div class="saas-tool-row" style="opacity: 0.5; border: none;">
+              <div style="width: 18px;"></div>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              <div class="saas-tool-info"><div class="saas-tool-name" style="color:var(--dim);">Portails etudiants / parents</div><div class="saas-tool-who">aucun equivalent SaaS</div></div>
+              <div class="saas-tool-na">N/A</div>
+            </div>
+            <div class="saas-tool-row" style="opacity: 0.5; border: none;">
+              <div style="width: 18px;"></div>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              <div class="saas-tool-info"><div class="saas-tool-name" style="color:var(--dim);">Pedagogie (notes, presences...)</div><div class="saas-tool-who">aucun equivalent SaaS</div></div>
+              <div class="saas-tool-na">N/A</div>
+            </div>
+          </div>
+          <div class="sim-result-total" style="margin-top: 16px;"><span>Total SaaS / mois</span><span id="sim-saas-total" style="color: var(--amber);">&mdash;</span></div>
+          <div class="sim-note" style="margin-top: 8px;">Tarifs publics mars 2026. Sieges calcules par role reel.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Versus banner -->
+    <div class="sim-versus" id="sim-comparison">
+      <div class="sim-versus-side zeno">
+        <div class="sim-versus-price" id="sim-zeno-final">&mdash;</div>
+        <div class="sim-versus-label">Zeno / mois</div>
+        <div class="sim-versus-label"><strong id="sim-zeno-users">&mdash;</strong> utilisateurs, tous modules</div>
+      </div>
+      <div class="sim-versus-center">
+        <div class="sim-versus-savings" id="sim-savings">&mdash;</div>
+        <div class="sim-versus-savings-label">economie</div>
+      </div>
+      <div class="sim-versus-side saas">
+        <div class="sim-versus-price" id="sim-saas-final">&mdash;</div>
+        <div class="sim-versus-label">Stack SaaS / mois</div>
+        <div class="sim-versus-label"><strong id="sim-saas-seats">&mdash;</strong> sieges staff, couverture partielle</div>
+      </div>
+    </div>
+
+    <p style="color: var(--dim); font-size: 0.82rem; margin-top: 20px; text-align: center; max-width: 900px; margin-left: auto; margin-right: auto;">
+      Le cout Zeno = infrastructure + services tiers. Le cout reel inclut l'equipe dev (non chiffre). Les SaaS ne couvrent ni la pedagogie ni les portails self-service.
+    </p>
+
+    <!-- Integrations row -->
+    <div data-render="integrations"></div>
+  </div>
+</section>
+
+
+<!-- 6. RELEASE NOTES -->
+<section id="release-notes" class="rn-section">
+  <div class="container" data-render="releaseNotes"></div>
+</section>
+
+
+<!-- 7. FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-content" data-render="footer"></div>
+  </div>
+</footer>
+
+
+<script>
+// ═══ DATA-DRIVEN RENDERER ═══
+
+var FEAT_SVGS = {
+  'grid': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+  'chart': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
+  'check-square': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>',
+  'form': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/><path d="M9 7h6"/><path d="M9 17h4"/></svg>',
+  'automation': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+  'users': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  'school': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 4 3 6 3s6-1 6-3v-5"/></svg>',
+  'alert': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M3.6 15.4l7-12.1a1.6 1.6 0 012.8 0l7 12.1a1.6 1.6 0 01-1.4 2.4H5a1.6 1.6 0 01-1.4-2.4z"/></svg>',
+  'calendar': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  'globe': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>',
+  'dollar': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>',
+  'users2': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>',
+  'home': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>',
+  'bar-chart': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>',
+  'shield': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  'mail': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>',
+  'message': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',
+  'trophy': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 010-5C7 4 7 7 7 7"/><path d="M18 9h1.5a2.5 2.5 0 000-5C17 4 17 7 17 7"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20 17 22"/><path d="M18 2H6v7a6 6 0 0012 0V2z"/></svg>',
+  'download': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+};
+
+function fav(domain) {
+  return 'https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=128&url=http://' + domain;
+}
+
+function _renderAll(DATA) {
+
+// ── HERO (asymmetric layout) ──
+(function() {
+  var h = DATA.hero, s = DATA.stats;
+  var el = document.querySelector('[data-render="hero"]');
+  if (!el) return;
+
+  var leftHtml =
+    '<div class="hero-left">' +
+      '<div class="badge">' + h.badge + '</div>' +
+      '<h1>' + h.titleLine1 + '<br><span class="gradient">' + h.titleGradient + '</span></h1>' +
+      '<p class="subtitle">' + h.subtitle + '</p>' +
+      '<p class="hero-punch">' + h.punch + '</p>' +
+      '<div class="hero-proof">' +
+        h.proofItems.map(function(item) {
+          return '<div class="hero-proof-item">' + item + '</div>';
+        }).join('') +
+      '</div>' +
+      '<a href="#features" class="hero-cta-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>Decouvrir les modules</a>' +
+    '</div>';
+
+  var rightHtml = '<div class="hero-right">';
+  s.forEach(function(st) {
+    rightHtml += '<div class="hero-stat-card"><div class="num" data-target="' + st.value + '">0</div><div class="lbl">' + st.label + '</div></div>';
+  });
+  rightHtml += '</div>';
+
+  el.innerHTML = leftHtml + rightHtml;
+
+  // Count-up animation for stat numbers
+  var nums = el.querySelectorAll('.hero-stat-card .num[data-target]');
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (!entry.isIntersecting) return;
+      nums.forEach(function(numEl) {
+        var raw = numEl.getAttribute('data-target');
+        var suffix = '';
+        var target = parseInt(raw.replace(/[^0-9]/g, ''), 10);
+        if (raw.indexOf('+') !== -1) suffix = '+';
+        if (isNaN(target)) { numEl.textContent = raw; return; }
+        var duration = 1200;
+        var start = performance.now();
+        function step(now) {
+          var elapsed = now - start;
+          var progress = Math.min(elapsed / duration, 1);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          numEl.textContent = Math.round(target * eased) + suffix;
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+      observer.disconnect();
+    });
+  }, { threshold: 0.3 });
+  observer.observe(el);
+})();
+
+// ── FEATURES (tabbed domains) ──
+(function() {
+  var f = DATA.features;
+  var el = document.querySelector('[data-render="features"]');
+  if (!el) return;
+
+  var html = '<div class="section-header left"><div class="tag">' + f.tag + '</div><h2>' + f.title + '</h2><p>' + f.subtitle + '</p></div>';
+  html += '<div class="feat-tabs" id="feat-tabs">';
+  f.tabs.forEach(function(t, i) {
+    html += '<button class="feat-tab' + (i === 0 ? ' active' : '') + '" data-domain="' + i + '"><span class="ft-num">0' + (i+1) + '</span> ' + t + '</button>';
+  });
+  html += '</div><div class="feat-tab-progress"><div class="feat-tab-progress-bar" id="feat-progress"></div></div>';
+
+  f.domains.forEach(function(dom, di) {
+    html += '<div class="feat-domain ' + (di === 0 ? 'feat-visible' : 'feat-hidden') + '" data-feat-idx="' + di + '">';
+    html += '<div class="feat-domain-header"><div class="feat-domain-num">' + dom.num + '</div><div><h3>' + dom.title + '</h3><p class="feat-tagline">' + dom.tagline + '</p></div></div>';
+    html += '<div class="feat-domain-grid">';
+    dom.items.forEach(function(item) {
+      html += '<div class="feat-story"><div class="feat-icon ' + item.ic + '">' + (FEAT_SVGS[item.svg] || '') + '</div>';
+      html += '<h4>' + item.t + '</h4><div class="feat-hook">' + item.h + '</div><p class="feat-desc">' + item.d + '</p>';
+      html += '<div class="feat-badge">' + item.b + '</div></div>';
+    });
+    html += '</div></div>';
+  });
+
+  html += '<div class="feat-manifesto"><p>' + f.manifesto + '</p></div>';
+  el.innerHTML = html;
+  _initFeatTabs();
+})();
+
+// ── GALLERY ──
+(function() {
+  var g = DATA.gallery;
+  var el = document.querySelector('[data-render="gallery"]');
+  if (!el) return;
+
+  var html = '<div class="section-header reveal"><div class="tag">Captures d\'ecran</div><h2>Ce que vos equipes voient au quotidien</h2><p>' + g.slides.length + ' ecrans en production — chaque module est pensé pour remplacer un outil existant.</p></div>';
+
+  html += '<div class="slider-wrap reveal">';
+  html += '<div class="slider-track" id="slider-track">';
+  g.slides.forEach(function(s, i) {
+    html += '<div class="slide' + (i === 0 ? ' active' : '') + '">';
+    html += '<div class="slide-img"><img src="' + s.img + '" alt="' + s.alt + '" onclick="openLightbox(this)"></div>';
+    html += '<div class="slide-body">';
+    html += '<div class="slide-mascot"><img src="../landing/dist/zeno-ux-agent.png" alt="Zeno" onerror="this.src=\'/landing/zeno-ux-agent.png\'"></div>';
+    html += '<div class="slide-bubble"><div class="slide-category ' + s.cat + '">' + s.catLabel + '</div>';
+    html += '<h3>' + s.title + '</h3><p>' + s.desc + '</p>';
+    if (s.hl) html += '<div class="slide-highlight">' + s.hl + '</div>';
+    html += '</div></div></div>';
+  });
+  html += '</div></div>';
+  html += '<div class="slider-nav"><button type="button" class="slider-btn" id="slider-prev">&#8592;</button><div class="slider-counter"><span id="slide-current">1</span> / <span id="slide-total">' + g.slides.length + '</span></div><button type="button" class="slider-btn" id="slider-next">&#8594;</button><div class="slider-progress"><div class="slider-progress-bar" id="slider-progress"></div></div></div>';
+  html += '<div class="slider-dots" id="slider-dots"></div>';
+
+  html += '<div class="screens-grid">';
+  g.extraScreens.forEach(function(s, i) {
+    var delay = 'reveal-delay-' + ((i % 3) + 1);
+    html += '<div class="screen-card reveal ' + delay + '" onclick="openLightbox(this.querySelector(\'img\'))">';
+    html += '<img src="' + s.img + '" alt="' + s.alt + '">';
+    html += '<div class="screen-card-body"><h4>' + s.title + '</h4><p>' + s.desc + '</p></div></div>';
+  });
+  html += '</div>';
+  el.innerHTML = html;
+  _initSlider();
+})();
+
+// ── ARCHITECTURE (story + pipeline only) ──
+(function() {
+  var arch = DATA.architecture;
+  if (!arch) return;
+
+  var storyEl = document.querySelector('[data-render="arch-story"]');
+  if (storyEl) {
+    storyEl.innerHTML = arch.story;
+  }
+
+  var pipeEl = document.querySelector('[data-render="arch-pipeline"]');
+  if (pipeEl && arch.pipeline) {
+    var html = '<div class="ext-pipeline">';
+    arch.pipeline.forEach(function(step) {
+      var inner = step.num === 'check'
+        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+        : step.num;
+      html += '<div class="ext-pipe-step">';
+      html += '<div class="ext-pipe-dot" style="background: ' + step.bg + ';">' + inner + '</div>';
+      html += '<h4>' + step.title + '</h4>';
+      html += '<p>' + step.desc + '</p>';
+      html += '</div>';
+    });
+    html += '</div>';
+    pipeEl.innerHTML = html;
+  }
+})();
+
+// ── INTEGRATIONS (pill row near cost) ──
+(function() {
+  var int = DATA.integrations;
+  var el = document.querySelector('[data-render="integrations"]');
+  if (!el || !int) return;
+
+  var html = '<div style="text-align:center; margin-top:56px;">';
+  html += '<div style="font-size:0.72rem; font-weight:600; color:var(--dim); text-transform:uppercase; letter-spacing:2px; margin-bottom:16px;">' + int.production.length + ' integrations en production</div>';
+  html += '<div class="int-row">';
+  int.production.forEach(function(item) {
+    html += '<a class="int-pill" href="' + item.url + '" target="_blank" rel="noopener">';
+    html += '<img src="' + fav(item.fav) + '" alt="' + item.name + '">';
+    html += item.name + '</a>';
+  });
+  html += '</div></div>';
+  el.innerHTML = html;
+})();
+
+// ── RELEASE NOTES ──
+(function() {
+  var rn = DATA.releaseNotes;
+  var el = document.querySelector('[data-render="releaseNotes"]');
+  if (!el || !rn) return;
+
+  var html = '<div class="section-header reveal"><div class="tag">' + rn.tag + '</div><h2>' + rn.title + '</h2><p>' + rn.subtitle + '</p></div>';
+
+  rn.releases.forEach(function(release) {
+    var badgeColor = release.badgeColor === 'green' ? 'var(--green)' : 'var(--accent)';
+    html += '<div class="rn-release reveal">';
+    html += '<div class="rn-version"><span>' + release.version + '</span><span class="rn-badge" style="background:' + badgeColor + ';">' + release.badge + '</span></div>';
+    html += '<div class="rn-grid">';
+    release.items.forEach(function(item) {
+      html += '<div class="rn-card"><h4>' + item.title + '</h4><p>' + item.desc + '</p>';
+      html += '<div class="rn-tags">' + item.tags.map(function(t) { return '<span class="rn-tag">' + t + '</span>'; }).join('') + '</div></div>';
+    });
+    html += '</div></div>';
+  });
+
+  // "Ce qu'on construit ensuite" box (limits + roadmap folded)
+  var rm = DATA.roadmap;
+  if (rm && rm.length > 0) {
+    html += '<div class="next-box reveal"><h3>Ce qu\'on construit ensuite</h3>';
+    rm.forEach(function(item) {
+      html += '<div class="next-item"><div class="effort">' + item.effort + '</div><div><h4>' + item.title + '</h4><p>' + item.desc + '</p></div></div>';
+    });
+    html += '</div>';
+  }
+
+  el.innerHTML = html;
+})();
+
+// ── FOOTER ──
+(function() {
+  var f = DATA.footer;
+  var el = document.querySelector('[data-render="footer"]');
+  if (!el) return;
+  el.innerHTML =
+    '<p class="footer-tagline">' + f.tagline + '</p>' +
+    '<p class="footer-built">Built in Abidjan. <a href="tech.html">Vous etes developpeur ? Voir la page technique</a></p>';
+})();
+
+// Re-observe reveal elements
+if (typeof _initReveal === 'function') _initReveal();
+
+}
+
+fetch('data/landing.json')
+  .then(function(r) { return r.json(); })
+  .then(_renderAll)
+  .catch(function(e) { console.error('[Zeno] Failed to load landing data:', e); });
+</script>
+
+<script>
+// ── Slider ──
+function _initSlider() {
+  var track = document.getElementById('slider-track');
+  if (!track) return;
+  var slides = track.querySelectorAll('.slide');
+  var total = slides.length;
+  var current = 0;
+  var dotsContainer = document.getElementById('slider-dots');
+  var autoplayTimer;
+
+  document.getElementById('slide-total').textContent = total;
+
+  for (var i = 0; i < total; i++) {
+    var dot = document.createElement('div');
+    dot.className = 'slider-dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('data-index', i);
+    dot.addEventListener('click', function() { goTo(+this.getAttribute('data-index')); });
+    dotsContainer.appendChild(dot);
+  }
+
+  function goTo(index) {
+    if (index < 0) index = total - 1;
+    if (index >= total) index = 0;
+    slides[current].classList.remove('active');
+    current = index;
+    slides[current].classList.add('active');
+    track.style.transform = 'translateX(-' + (current * 100) + '%)';
+    document.getElementById('slide-current').textContent = current + 1;
+    var progressBar = document.getElementById('slider-progress');
+    if (progressBar) progressBar.style.width = ((current + 1) / total * 100) + '%';
+    dotsContainer.querySelectorAll('.slider-dot').forEach(function(d, di) {
+      d.classList.toggle('active', di === current);
+    });
+    resetAutoplay();
+  }
+
+  document.getElementById('slider-prev').addEventListener('click', function() { goTo(current - 1); });
+  document.getElementById('slider-next').addEventListener('click', function() { goTo(current + 1); });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowLeft') goTo(current - 1);
+    if (e.key === 'ArrowRight') goTo(current + 1);
+  });
+
+  var startX = 0;
+  track.addEventListener('touchstart', function(e) { startX = e.touches[0].clientX; }, { passive: true });
+  track.addEventListener('touchend', function(e) {
+    var diff = startX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) goTo(current + (diff > 0 ? 1 : -1));
+  });
+
+  function resetAutoplay() {
+    clearInterval(autoplayTimer);
+    autoplayTimer = setInterval(function() { goTo(current + 1); }, 6000);
+  }
+  resetAutoplay();
+  track.addEventListener('mouseenter', function() { clearInterval(autoplayTimer); });
+  track.addEventListener('mouseleave', function() { resetAutoplay(); });
+}
+
+// ── Lightbox ──
+var lbImages = [];
+var lbIndex = 0;
+
+function collectLightboxImages() {
+  lbImages = [];
+  document.querySelectorAll('.slide-img img, .screen-card img').forEach(function(img) {
+    if (img.src) lbImages.push(img.src);
+  });
+}
+
+function openLightbox(img) {
+  collectLightboxImages();
+  var src = img.src;
+  lbIndex = lbImages.indexOf(src);
+  if (lbIndex === -1) { lbImages.push(src); lbIndex = lbImages.length - 1; }
+  showLbSlide();
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function showLbSlide() {
+  var imgEl = document.getElementById('lightbox-img');
+  imgEl.style.opacity = '0';
+  setTimeout(function() {
+    imgEl.src = lbImages[lbIndex];
+    imgEl.style.opacity = '1';
+  }, 150);
+  document.getElementById('lb-current').textContent = lbIndex + 1;
+  document.getElementById('lb-total').textContent = lbImages.length;
+}
+
+function lbPrev() { lbIndex = (lbIndex - 1 + lbImages.length) % lbImages.length; showLbSlide(); }
+function lbNext() { lbIndex = (lbIndex + 1) % lbImages.length; showLbSlide(); }
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', function(e) {
+  var lb = document.getElementById('lightbox');
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') lbPrev();
+  if (e.key === 'ArrowRight') lbNext();
+});
+
+(function() {
+  var lb = document.getElementById('lightbox');
+  var sx = 0;
+  lb.addEventListener('touchstart', function(e) { sx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', function(e) {
+    var diff = sx - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) { diff > 0 ? lbNext() : lbPrev(); }
+  });
+})();
+
+// ── Scroll Reveal ──
+function _initReveal() {
+  var reveals = document.querySelectorAll('.reveal:not(.visible)');
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  reveals.forEach(function(el) { observer.observe(el); });
+}
+_initReveal();
+
+// ── Parallax (hero fade + feature nums) ──
+(function() {
+  var isMobile = window.innerWidth < 900;
+  var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (isMobile || prefersReducedMotion) return;
+
+  var hero = document.querySelector('.hero .container');
+  var featNums = document.querySelectorAll('.feat-domain-num');
+  var screenCards = document.querySelectorAll('.screen-card');
+  var ticking = false;
+
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      requestAnimationFrame(function() {
+        var scrollY = window.pageYOffset;
+        if (hero && scrollY < window.innerHeight) {
+          hero.style.transform = 'translateY(' + (scrollY * 0.2) + 'px)';
+          hero.style.opacity = Math.max(0, 1 - scrollY / (window.innerHeight * 0.8));
+        }
+        featNums.forEach(function(el) {
+          var rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            var offset = (window.innerHeight / 2 - rect.top) * 0.06;
+            el.style.transform = 'translateY(' + offset + 'px)';
+          }
+        });
+        screenCards.forEach(function(card, i) {
+          var rect = card.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            var speed = 0.03 + (i % 3) * 0.015;
+            var offset = (window.innerHeight - rect.top) * speed;
+            card.style.transform = 'translateY(' + (-offset) + 'px)';
+          }
+        });
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+})();
+
+// ── Feature Tab Slider ──
+function _initFeatTabs() {
+  var tabs = document.querySelectorAll('.feat-tab');
+  var domains = document.querySelectorAll('.feat-domain[data-feat-idx]');
+  if (!tabs.length || !domains.length) return;
+  var progressBar = document.getElementById('feat-progress');
+  var currentFeat = 0;
+  var autoTimer = null;
+  var INTERVAL = 8000;
+  var startTime = 0;
+  var progressRAF = null;
+
+  function showDomain(idx) {
+    currentFeat = idx;
+    tabs.forEach(function(t, i) { t.classList.toggle('active', i === idx); });
+    domains.forEach(function(d, i) {
+      if (i === idx) { d.classList.remove('feat-hidden'); d.classList.add('feat-visible'); }
+      else { d.classList.remove('feat-visible'); d.classList.add('feat-hidden'); }
+    });
+    resetAutoplay();
+  }
+
+  function resetAutoplay() {
+    clearInterval(autoTimer);
+    cancelAnimationFrame(progressRAF);
+    startTime = performance.now();
+    animateProgress();
+    autoTimer = setInterval(function() { showDomain((currentFeat + 1) % domains.length); }, INTERVAL);
+  }
+
+  function animateProgress() {
+    var elapsed = performance.now() - startTime;
+    var pct = Math.min((elapsed / INTERVAL) * 100, 100);
+    if (progressBar) progressBar.style.width = pct + '%';
+    if (pct < 100) progressRAF = requestAnimationFrame(animateProgress);
+  }
+
+  tabs.forEach(function(tab, i) { tab.addEventListener('click', function() { showDomain(i); }); });
+
+  var featSection = document.getElementById('features');
+  if (featSection) {
+    featSection.addEventListener('mouseenter', function() { clearInterval(autoTimer); cancelAnimationFrame(progressRAF); });
+    featSection.addEventListener('mouseleave', function() { resetAutoplay(); });
+  }
+  resetAutoplay();
+}
+
+// ── Cost Simulator ──
+var PRICING = null;
+var staffOverrides = {};
+var staffFields = ['pedago', 'comm', 'admissions', 'direction', 'campus', 'finance', 'it'];
+
+function onStaffEdit(field) {
+  staffOverrides[field] = true;
+  var badge = document.getElementById('badge-' + field);
+  if (badge) badge.classList.add('sb-edited');
+  recalcFromStaff();
+}
+
+function resetStaffOverrides() {
+  staffOverrides = {};
+  staffFields.forEach(function(f) {
+    var badge = document.getElementById('badge-' + f);
+    if (badge) badge.classList.remove('sb-edited');
+  });
+  calculate();
+}
+
+function toggleAllSaaS(state) {
+  document.querySelectorAll('#saas-tools-list input[type="checkbox"]').forEach(function(cb) { cb.checked = state; });
+  calculate();
+}
+
+var slStudents = document.getElementById('sl-students');
+var slCampus = document.getElementById('sl-campus');
+
+function fmt(n) { return Math.round(n).toLocaleString('fr-FR') + ' EUR'; }
+
+function isToolChecked(tool) {
+  var row = document.querySelector('.saas-tool-row[data-tool="' + tool + '"]');
+  if (!row) return true;
+  var cb = row.querySelector('input[type="checkbox"]');
+  return cb ? cb.checked : true;
+}
+
+function getStaffVal(id) { return Math.max(0, +document.getElementById(id).value || 0); }
+
+function recalcFromStaff() {
+  var students = +slStudents.value;
+  var campuses = +slCampus.value;
+  var pedago = getStaffVal('der-pedago');
+  var comm = getStaffVal('der-comm');
+  var admissions = getStaffVal('der-admissions');
+  var direction = getStaffVal('der-direction');
+  var campusMgr = getStaffVal('der-campus');
+  var finance = getStaffVal('der-finance');
+  var it = getStaffVal('der-it');
+  var totalStaff = pedago + comm + admissions + direction + campusMgr + finance + it;
+  var parents = students * 2;
+  var partners = Math.ceil(students / 20);
+  var totalUsers = totalStaff + students + parents + partners;
+  document.getElementById('der-staff-total').textContent = totalStaff;
+  document.getElementById('der-total').textContent = totalUsers.toLocaleString('fr-FR');
+  computeCosts(students, campuses, pedago, comm, admissions, direction, campusMgr, finance, it, totalStaff, parents, partners, totalUsers);
+}
+
+function calculate() {
+  var students = +slStudents.value;
+  var campuses = +slCampus.value;
+  document.getElementById('sl-students-val').textContent = students;
+  document.getElementById('sl-campus-val').textContent = campuses;
+
+  var autoVals = {
+    pedago: Math.ceil(students / 50),
+    comm: Math.max(1, Math.ceil(students / 100)),
+    admissions: Math.max(1, Math.ceil(students / 150)),
+    direction: campuses + Math.max(1, Math.ceil(students / 500)),
+    campus: campuses,
+    finance: Math.max(1, Math.ceil(students / 300)),
+    it: Math.max(2, campuses + 1)
+  };
+
+  staffFields.forEach(function(f) {
+    if (!staffOverrides[f]) document.getElementById('der-' + f).value = autoVals[f];
+  });
+
+  var pedago = getStaffVal('der-pedago');
+  var comm = getStaffVal('der-comm');
+  var admissions = getStaffVal('der-admissions');
+  var direction = getStaffVal('der-direction');
+  var campusMgr = getStaffVal('der-campus');
+  var finance = getStaffVal('der-finance');
+  var it = getStaffVal('der-it');
+  var totalStaff = pedago + comm + admissions + direction + campusMgr + finance + it;
+  var parents = students * 2;
+  var partners = Math.ceil(students / 20);
+  var totalUsers = totalStaff + students + parents + partners;
+  document.getElementById('der-staff-total').textContent = totalStaff;
+  document.getElementById('der-total').textContent = totalUsers.toLocaleString('fr-FR');
+  computeCosts(students, campuses, pedago, comm, admissions, direction, campusMgr, finance, it, totalStaff, parents, partners, totalUsers);
+}
+
+function computeCosts(students, campuses, pedago, comm, admissions, direction, campusMgr, finance, it, totalStaff, parents, partners, totalUsers) {
+  var p = PRICING, z = p.zeno, s = p.saas, w = z.weights;
+
+  var weightedUsers = totalStaff * w.staff + students * w.student + parents * w.parent + partners * w.partner;
+  var hosting = 0;
+  for (var ti = 0; ti < z.hosting.length; ti++) {
+    var tier = z.hosting[ti];
+    if (tier.upTo === null || weightedUsers <= tier.upTo) {
+      hosting = tier.base + (weightedUsers - tier.over) * tier.rate;
+      break;
+    }
+  }
+  hosting = hosting * (1 + (campuses - 1) * z.campusMultiplier);
+
+  var monthlyEmails = totalStaff * 50 + students * 5 + parents * 2 + partners * 1;
+  var resend = monthlyEmails <= z.emailFreeThreshold ? 0 : Math.ceil((monthlyEmails - z.emailFreeThreshold) / 1000) * z.emailPerThousand;
+
+  var contacts = students + parents;
+  var mailchimp = 0;
+  for (var mi = 0; mi < z.mailchimp.length; mi++) {
+    var mt = z.mailchimp[mi];
+    if (mt.upTo === null) { mailchimp = mt.base + Math.ceil((contacts - mt.over) / mt.per) * mt.add; break; }
+    if (contacts <= mt.upTo) { mailchimp = mt.cost; break; }
+  }
+
+  var wa = z.whatsapp;
+  var waUtilityConv = students * 1 + parents * 0.5;
+  var waUtilityCost = waUtilityConv * wa.utilityRate;
+  var waMarketingConv = partners * 0.5 + students * 0.2;
+  var waMarketingCost = waMarketingConv * wa.marketingRate;
+  var waServiceConv = Math.round(students * 0.2);
+  var waServiceCost = waServiceConv <= wa.serviceFree ? 0 : (waServiceConv - wa.serviceFree) * wa.serviceRate;
+
+  var zenoTotal = hosting + resend + mailchimp + waUtilityCost + waMarketingCost + waServiceCost + z.baseMonthly;
+
+  document.getElementById('sim-hosting').textContent = '~' + fmt(hosting);
+  document.getElementById('sim-resend').textContent = resend === 0 ? '0 EUR' : '~' + fmt(resend);
+  document.getElementById('sim-mailchimp').textContent = mailchimp === 0 ? '0 EUR' : '~' + fmt(mailchimp);
+  document.getElementById('sim-wa-utility').textContent = '~' + fmt(waUtilityCost);
+  document.getElementById('sim-wa-marketing').textContent = '~' + fmt(waMarketingCost);
+  document.getElementById('sim-wa-service').textContent = waServiceCost === 0 ? '0 EUR' : '~' + fmt(waServiceCost);
+  document.getElementById('sim-zeno-total').textContent = '~' + fmt(zenoTotal);
+
+  var hubspotSeats = comm + admissions + direction + campusMgr;
+  var hubspot = hubspotSeats * s.hubspot.perSeat;
+  var brevo = contacts <= s.brevo.tier1.upTo ? 0 : (contacts <= s.brevo.tier2.upTo ? s.brevo.tier2.cost : s.brevo.tier3);
+  var makeC = s.make.flat;
+  var filloutSeats = comm + admissions;
+  var fillout = filloutSeats <= 1 ? s.fillout.base : s.fillout.base + (filloutSeats - 1) * s.fillout.perExtraSeat;
+  var calendlySeats = admissions + comm + direction;
+  var calendly = calendlySeats * s.calendly.perSeat;
+  var pandadocSeats = admissions + finance + direction;
+  var pandadoc = pandadocSeats * s.pandadoc.perSeat;
+  var lemlistSeats = comm;
+  var lemlist = lemlistSeats * s.lemlist.perSeat;
+  var powerbiSeats = direction + finance + comm + admissions;
+  var powerbi = powerbiSeats * s.powerbi.perSeat;
+
+  var od = s.odoo;
+  var odooHosting = od.hostingBase + (campuses - 1) * od.hostingPerCampus;
+  var openeducatLicence = Math.max(od.licenceMin, students * od.licencePerStudentAnnual) / 12;
+  var odooCustomization = od.maintenance;
+  var odooTotal = odooHosting + openeducatLicence + odooCustomization;
+
+  var toolData = {
+    hubspot: { cost: hubspot, label: '~' + fmt(hubspot), who: hubspotSeats + ' sieges' },
+    make: { cost: makeC, label: '~100 EUR', who: 'orchestration' },
+    brevo: { cost: brevo, label: '~' + fmt(brevo), who: contacts.toLocaleString('fr-FR') + ' contacts' },
+    fillout: { cost: fillout, label: '~' + fmt(fillout), who: filloutSeats + ' sieges' },
+    calendly: { cost: calendly, label: '~' + fmt(calendly), who: calendlySeats + ' sieges' },
+    pandadoc: { cost: pandadoc, label: '~' + fmt(pandadoc), who: pandadocSeats + ' sieges' },
+    lemlist: { cost: lemlist, label: '~' + fmt(lemlist), who: lemlistSeats + ' siege(s)' },
+    powerbi: { cost: powerbi, label: '~' + fmt(powerbi), who: powerbiSeats + ' sieges' },
+    odoo: { cost: odooTotal, label: '~' + fmt(odooTotal), who: 'hosting + licence' }
+  };
+
+  var saasTotal = 0;
+  Object.keys(toolData).forEach(function(tool) {
+    var d = toolData[tool];
+    var el = document.getElementById('sim-' + tool);
+    var whoEl = document.getElementById('sim-' + tool + '-who');
+    if (el) el.textContent = d.label;
+    if (whoEl) whoEl.textContent = d.who;
+    var checked = isToolChecked(tool);
+    var row = document.querySelector('.saas-tool-row[data-tool="' + tool + '"]');
+    if (row) row.classList.toggle('disabled', !checked);
+    if (checked) saasTotal += d.cost;
+  });
+
+  document.getElementById('sim-saas-total').textContent = '~' + fmt(saasTotal);
+  document.getElementById('sim-zeno-final').textContent = '~' + fmt(zenoTotal);
+  document.getElementById('sim-saas-final').textContent = '~' + fmt(saasTotal);
+  document.getElementById('sim-zeno-users').textContent = totalUsers.toLocaleString('fr-FR');
+  document.getElementById('sim-saas-seats').textContent = totalStaff + ' sieges max';
+
+  var savings = saasTotal - zenoTotal;
+  var savingsEl = document.getElementById('sim-savings');
+  if (savings > 0) {
+    savingsEl.textContent = '-' + Math.round((savings / saasTotal) * 100) + '%';
+    savingsEl.style.color = 'var(--green)';
+  } else {
+    savingsEl.textContent = '+' + Math.round(Math.abs(savings)) + '\u20AC';
+    savingsEl.style.color = 'var(--amber)';
+  }
+}
+
+slStudents.addEventListener('input', calculate);
+slCampus.addEventListener('input', calculate);
+
+fetch('data/pricing.json')
+  .then(function(r) { return r.json(); })
+  .then(function(data) { PRICING = data; calculate(); })
+  .catch(function(e) { console.error('[Zeno] Failed to load pricing data:', e); });
+</script>
+
+</body>
+</html>

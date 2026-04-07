@@ -1,0 +1,13 @@
+export { default as MarketingDashboard } from './MarketingDashboard';
+export { default as MarketingPipeline } from './Pipeline';
+export { default as MarketingFunnels } from './Funnels';
+export { default as MarketingPersonas } from './Personas';
+export { default as MarketingAnalyticsGA4 } from './AnalyticsGA4';
+export { default as MarketingSocialSeo } from './SocialSeo';
+export { default as MarketingEmailAutomation } from './EmailAutomation';
+export { default as MarketingUTMBuilder } from './UTMBuilder';
+export { default as UTMLinksDataset } from './UTMLinksDataset';
+export { default as UTMLinkDetail } from './UTMLinkDetail';
+export { default as MarketingUnifiedJourney } from './UnifiedJourney';
+export { default as MarketingArchitecture } from './Architecture';
+export { AutomationsDataset, AutomationDetail, AutomationForm } from './automations';
