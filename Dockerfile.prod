@@ -21,6 +21,8 @@ ARG VITE_API_URL
 ARG VITE_DOCUSEAL_URL
 ARG VITE_MOODLE_URL
 ARG VITE_MOODLE_API_URL
+ARG VITE_DEV_PANEL_URL
+ARG VITE_DEV_PANEL_API_KEY
 
 # Variables d'environnement pour le build de production
 ENV NODE_ENV=production
@@ -29,12 +31,15 @@ ENV VITE_API_URL=${VITE_API_URL}
 ENV VITE_DOCUSEAL_URL=${VITE_DOCUSEAL_URL}
 ENV VITE_MOODLE_URL=${VITE_MOODLE_URL}
 ENV VITE_MOODLE_API_URL=${VITE_MOODLE_API_URL}
+ENV VITE_DEV_PANEL_URL=${VITE_DEV_PANEL_URL}
+ENV VITE_DEV_PANEL_API_KEY=${VITE_DEV_PANEL_API_KEY}
 
 # Vérification des variables avant build
 RUN echo "Build-time environment:" && \
     echo "VITE_API_URL=${VITE_API_URL}" && \
     echo "VITE_DOCUSEAL_URL=${VITE_DOCUSEAL_URL}" && \
     echo "VITE_MOODLE_URL=${VITE_MOODLE_URL}" && \
+    echo "VITE_DEV_PANEL_URL=${VITE_DEV_PANEL_URL}" && \
     echo "NODE_ENV=${NODE_ENV}"
 
 # Build l'application pour la production
