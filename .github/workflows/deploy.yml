@@ -60,6 +60,8 @@ jobs:
           --build-arg VITE_DOCUSEAL_URL=https://zeno.epitools.bj/docuseal \
           --build-arg VITE_MOODLE_URL=https://zeno.epitools.bj/moodle \
           --build-arg VITE_MOODLE_API_URL=https://zeno.epitools.bj/moodle/webservice/rest/server.php \
+          --build-arg VITE_DEV_PANEL_URL=https://devpanl.dev \
+          --build-arg VITE_DEV_PANEL_API_KEY=${{ secrets.VITE_DEV_PANEL_API_KEY }} \
           -t epitech-app:latest .
         docker build -f server/Dockerfile --no-cache -t epitech-api:latest ./server
         echo "📋 Images créées:"
