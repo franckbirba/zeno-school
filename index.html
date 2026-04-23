@@ -21,5 +21,13 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+    <!-- DevPanel widget — bug/feature reporter for staff. Loaded from
+         devpanl.dev/widget.js. Config baked at build time via Vite's
+         %VITE_*% HTML token replacement. In local dev the tokens stay
+         literal; widget bootstrap no-ops on the missing apiKey. -->
+    <script src="%VITE_DEV_PANEL_URL%/widget.js"
+            data-api-key="%VITE_DEV_PANEL_API_KEY%"
+            data-api-url="%VITE_DEV_PANEL_URL%"
+            async></script>
   </body>
 </html>
